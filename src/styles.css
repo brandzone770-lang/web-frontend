@@ -1,0 +1,67 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-accent: var(--brand-accent);
+  --color-button-background: var(--button-background);
+  --color-button-text: var(--button-text);
+  --color-link: var(--link-color);
+  --color-brand-muted: var(--brand-muted);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --font-display: "Archivo Black", sans-serif;
+  --font-body: "Hind", sans-serif;
+}
+
+:root {
+  --background: #f5f0e0;
+  --foreground: #064e3b;
+  --brand-dark: #064e3b;
+  --brand-accent: #c9a84c;
+  --brand-muted: #0d7a5f;
+  --muted: #ece6d2;
+  --muted-foreground: #5a6b5e;
+  --border: #d9d2bd;
+  --header-background: var(--background);
+  --footer-background: var(--brand-dark);
+  --button-background: var(--brand-dark);
+  --button-text: var(--background);
+  --link-color: var(--brand-muted);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html, body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: "Hind", system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+  img { max-width: 100%; }
+  button, a, input, select, textarea { touch-action: manipulation; }
+  a { color: inherit; }
+  a.bg-brand-dark, button.bg-brand-dark {
+    background-color: var(--button-background);
+    color: var(--button-text);
+  }
+  nav.site-header {
+    background-color: color-mix(in srgb, var(--header-background) 90%, transparent);
+  }
+  footer.site-footer {
+    background-color: var(--footer-background);
+  }
+  a:not([class*="text-"]) { color: var(--link-color); }
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: "Archivo Black", system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+}

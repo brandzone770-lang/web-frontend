@@ -1,0 +1,365 @@
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { PageShell } from "@/components/page-shell";
+import { ProductGrid } from "@/components/product-card";
+import { formatPrice, type Product } from "@/lib/catalog";
+import { getProducts, getProductBySlug } from "@/lib/products";
+import { useCart, useWishlist } from "@/lib/store";
+import { Heart, Share2, Truck, Undo2, Ruler, ImageOff } from "lucide-react";
+
+const genderRoutes = {
+  men: "/men",
+  women: "/women",
+  kids: "/kids",
+} as const;
+
+const categoryRoutes = {
+  men: "/men/$category",
+  women: "/women/$category",
+  kids: "/kids/$category",
+} as const;
+
+export const Route = createFileRoute("/product/$slug")({
+  loader: async ({ params }) => {
+    const products = await getProducts();
+
+    const product = products.find((item) => item.slug === params.slug);
+
+    if (!product) {
+      throw notFound();
+    }
+
+    const related = products
+      .filter(
+        (item) =>
+          item.id !== product.id &&
+          (item.gender === product.gender || item.categorySlug === product.categorySlug),
+      )
+      .slice(0, 4);
+
+    return {
+      product,
+      related,
+    };
+  },
+  head: ({ loaderData }) => ({
+    meta: [
+      { title: `${loaderData?.product.name ?? "Product"} — Brand Zone` },
+      { name: "description", content: loaderData?.product.description ?? "" },
+      { property: "og:image", content: loaderData?.product.img ?? "" },
+    ],
+  }),
+  component: ProductPage,
+});
+
+function ProductPage() {
+  const { product, related } = Route.useLoaderData();
+  const navigate = useNavigate();
+  const cart = useCart();
+  const wl = useWishlist();
+  const initialVariant =
+    product.variants?.find((variant) => variant.stock > 0) ?? product.variants?.[0];
+  const [activeImg, setActiveImg] = useState(product.gallery[0]);
+  const [imageFailed, setImageFailed] = useState(false);
+  const [size, setSize] = useState(initialVariant?.size ?? product.sizes[2] ?? product.sizes[0]);
+  const [color, setColor] = useState(initialVariant?.color ?? product.colors[0]);
+  const [qty, setQty] = useState(1);
+  const [zoom, setZoom] = useState(false);
+
+  const selectedVariant = product.variants?.find(
+    (variant) => variant.size === size && variant.color === color,
+  );
+  const selectedStock = product.variants ? (selectedVariant?.stock ?? 0) : product.stock;
+  const isSelectionInStock = selectedStock > 0;
+  const hasVariant = (variantSize: string, variantColor: string) =>
+    product.variants?.some(
+      (variant) =>
+        variant.size === variantSize && variant.color === variantColor && variant.stock > 0,
+    ) ?? true;
+  const add = () => cart.add({ productId: product.id, size, color, quantity: qty });
+  const buyNow = () => {
+    add();
+    navigate({ to: "/checkout" });
+  };
+  const share = async () => {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: product.name, url });
+      } catch {
+        return;
+      }
+    } else {
+      await navigator.clipboard.writeText(url);
+      alert("Link copied");
+    }
+  };
+
+  return (
+    <PageShell>
+      <div className="max-w-7xl mx-auto px-6 md:px-8 py-10 md:py-16">
+        <nav className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex gap-2 mb-8 flex-wrap">
+          <Link to="/" className="hover:text-brand-dark">
+            Home
+          </Link>
+          <span>/</span>
+          <Link
+            to={genderRoutes[product.gender as keyof typeof genderRoutes]}
+            className="hover:text-brand-dark capitalize"
+          >
+            {product.gender}
+          </Link>
+          <span>/</span>
+          <Link
+            to={categoryRoutes[product.gender as keyof typeof categoryRoutes]}
+            params={{ category: product.categorySlug }}
+            className="hover:text-brand-dark"
+          >
+            {product.categorySlug}
+          </Link>
+          <span>/</span>
+          <span className="text-brand-dark">{product.name}</span>
+        </nav>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
+          <div>
+            <div
+              className={`relative aspect-[4/5] bg-muted overflow-hidden mb-4 cursor-zoom-in ${zoom ? "cursor-zoom-out" : ""}`}
+              onClick={() => setZoom((z) => !z)}
+            >
+              {activeImg && !imageFailed ? (
+                <img
+                  src={activeImg}
+                  alt={product.name}
+                  onError={() => setImageFailed(true)}
+                  className={`w-full h-full object-cover transition-transform duration-500 ${zoom ? "scale-150" : ""}`}
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                  <ImageOff className="h-10 w-10" />
+                </div>
+              )}
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              {product.gallery.filter(Boolean).map((g: string, i: number) => (
+                <button
+                  key={i}
+                  onClick={() => {
+                    setActiveImg(g);
+                    setImageFailed(false);
+                  }}
+                  className={`aspect-square bg-muted overflow-hidden border-2 ${activeImg === g ? "border-brand-dark" : "border-transparent"}`}
+                >
+                  <img src={g} alt="" className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            {product.isNew && (
+              <span className="inline-block bg-brand-accent text-brand-dark px-3 py-1 text-[10px] font-bold uppercase tracking-widest mb-3">
+                New Arrival
+              </span>
+            )}
+            <h1 className="text-4xl md:text-5xl uppercase tracking-tighter">{product.name}</h1>
+            <div className="flex items-baseline gap-3 mt-3">
+              <span className="text-2xl font-bold">{formatPrice(product.price)}</span>
+              {product.compareAtPrice && (
+                <span className="text-base text-muted-foreground line-through">
+                  {formatPrice(product.compareAtPrice)}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2 mt-2 text-sm">
+              <span className="text-brand-accent">{"★".repeat(Math.round(product.rating))}</span>
+              <span className="text-muted-foreground">
+                {product.rating.toFixed(1)} · {product.reviewCount} reviews
+              </span>
+            </div>
+            <p
+              className={`mt-3 text-xs font-bold uppercase tracking-widest ${isSelectionInStock ? "text-brand-muted" : "text-red-700"}`}
+            >
+              {isSelectionInStock
+                ? `${selectedStock} available for this size and colour`
+                : "Selected size and colour sold out"}
+            </p>
+
+            <div className="mt-8">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-xs font-bold uppercase tracking-widest">Size</p>
+                <button className="text-xs font-bold uppercase tracking-widest text-brand-muted hover:text-brand-dark flex items-center gap-1">
+                  <Ruler className="w-3 h-3" /> Size Guide
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {product.sizes.map((s: string) => (
+                  <button
+                    key={s}
+                    disabled={
+                      product.variants
+                        ? !product.variants.some(
+                            (variant) => variant.size === s && variant.stock > 0,
+                          )
+                        : false
+                    }
+                    onClick={() => {
+                      setSize(s);
+                      setQty(1);
+                    }}
+                    className={`px-4 py-2 text-xs font-bold uppercase tracking-widest border disabled:opacity-40 disabled:cursor-not-allowed ${size === s ? "bg-brand-dark text-background border-brand-dark" : "border-brand-dark/20 hover:border-brand-dark"}`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-6">
+              <p className="text-xs font-bold uppercase tracking-widest mb-3">Color</p>
+              <div className="flex flex-wrap gap-2">
+                {product.colors.map((c: string) => (
+                  <button
+                    key={c}
+                    disabled={!hasVariant(size, c)}
+                    onClick={() => {
+                      setColor(c);
+                      setQty(1);
+                    }}
+                    className={`px-4 py-2 text-xs font-bold uppercase tracking-widest border disabled:opacity-40 disabled:cursor-not-allowed ${color === c ? "bg-brand-dark text-background border-brand-dark" : "border-brand-dark/20 hover:border-brand-dark"}`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-6">
+              <p className="text-xs font-bold uppercase tracking-widest mb-3">Quantity</p>
+              <div className="inline-flex border border-brand-dark/20">
+                <button
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  className="px-4 py-2 hover:bg-brand-dark hover:text-background"
+                >
+                  −
+                </button>
+                <span className="px-6 py-2 font-bold">{qty}</span>
+                <button
+                  disabled={!isSelectionInStock || qty >= selectedStock}
+                  onClick={() => setQty((q) => Math.min(selectedStock, q + 1))}
+                  className="px-4 py-2 hover:bg-brand-dark hover:text-background disabled:opacity-40"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-8 flex flex-col gap-3">
+              <button
+                disabled={!isSelectionInStock || qty > selectedStock}
+                onClick={add}
+                className="bg-brand-dark text-background px-8 py-4 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-accent hover:text-brand-dark transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Add to Cart
+              </button>
+              <button
+                disabled={!isSelectionInStock || qty > selectedStock}
+                onClick={buyNow}
+                className="border-2 border-brand-dark text-brand-dark px-8 py-4 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-dark hover:text-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Buy Now
+              </button>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <button
+                  onClick={() => wl.toggle(product.id)}
+                  className="flex-1 flex items-center justify-center gap-2 border border-brand-dark/20 px-4 py-3 text-xs font-bold uppercase tracking-widest hover:border-brand-dark"
+                >
+                  <Heart className={`w-4 h-4 ${wl.has(product.id) ? "fill-brand-dark" : ""}`} />
+                  {wl.has(product.id) ? "In Wishlist" : "Add to Wishlist"}
+                </button>
+                <button
+                  onClick={share}
+                  className="flex-1 flex items-center justify-center gap-2 border border-brand-dark/20 px-4 py-3 text-xs font-bold uppercase tracking-widest hover:border-brand-dark"
+                >
+                  <Share2 className="w-4 h-4" /> Share
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+              <div className="flex items-start gap-2 p-3 border border-brand-dark/10">
+                <Truck className="w-4 h-4 mt-0.5 text-brand-muted" />
+                <div>
+                  <p className="font-bold uppercase tracking-widest text-xs">Delivery</p>
+                  <p className="text-muted-foreground text-xs">Est. 3–5 days</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2 p-3 border border-brand-dark/10">
+                <Undo2 className="w-4 h-4 mt-0.5 text-brand-muted" />
+                <div>
+                  <p className="font-bold uppercase tracking-widest text-xs">Returns</p>
+                  <p className="text-muted-foreground text-xs">14-day window</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-20 grid grid-cols-1 md:grid-cols-2 gap-10">
+          <div>
+            <h2 className="text-2xl uppercase tracking-tighter mb-4">Description</h2>
+            <p className="text-brand-dark/80 leading-relaxed">{product.description}</p>
+          </div>
+          <div>
+            <h2 className="text-2xl uppercase tracking-tighter mb-4">Specifications</h2>
+            <dl className="text-sm">
+              {[
+                ["Category", product.categorySlug],
+                ["Sizes", product.sizes.join(" · ")],
+                ["Colors", product.colors.join(" · ")],
+                ["Material", "Premium cotton blend"],
+                ["Care", "Machine wash cold · Tumble dry low"],
+              ].map(([k, v]) => (
+                <div
+                  key={k as string}
+                  className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 border-b border-brand-dark/10"
+                >
+                  <dt className="font-bold uppercase tracking-widest text-xs">{k}</dt>
+                  <dd className="min-w-0 break-words text-right text-brand-dark/80">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+
+        <div className="mt-16">
+          <h2 className="text-2xl uppercase tracking-tighter mb-6">Customer Reviews</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              "Outstanding fit and finish.",
+              "Worth every rupee — quality is unmatched.",
+              "Looks even better in person.",
+            ].map((q, i) => (
+              <div key={i} className="border border-brand-dark/10 p-5">
+                <div className="text-brand-accent mb-2">★★★★★</div>
+                <p className="italic text-brand-dark/80" style={{ fontFamily: "Georgia, serif" }}>
+                  "{q}"
+                </p>
+                <p className="mt-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                  Verified Buyer
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-20">
+          <h2 className="text-2xl md:text-3xl uppercase tracking-tighter mb-8">
+            You may also like
+          </h2>
+          <ProductGrid products={related} />
+        </div>
+      </div>
+    </PageShell>
+  );
+}
