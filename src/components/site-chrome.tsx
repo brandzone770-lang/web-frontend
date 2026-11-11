@@ -181,19 +181,22 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-background/10 py-5 px-6 md:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-[10px] uppercase tracking-[0.3em] font-bold text-background/55">
         <p>© 2026 Brand Zone · All Rights Reserved</p>
-        <a
-          href="https://www.code-ministry.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Code Ministry"
-          className="inline-flex items-center rounded-sm transition-opacity hover:opacity-80"
-        >
-          <img
-            src="/code-ministry-logo.png"
-            alt="Code Ministry"
-            className="h-7 w-auto max-w-[10rem] object-contain"
-          />
-        </a>
+        <div className="inline-flex items-center gap-2">
+          <span>Created by</span>
+          <a
+            href="https://www.code-ministry.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Code Ministry"
+            className="inline-flex items-center rounded-sm transition-opacity hover:opacity-80"
+          >
+            <img
+              src="/code-ministry-logo.png"
+              alt="Code Ministry"
+              className="h-8 w-auto max-w-[11rem] object-contain"
+            />
+          </a>
+        </div>
       </div>
     </footer>
   );
