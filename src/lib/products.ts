@@ -23,6 +23,8 @@ type BackendProduct = {
   images?: Array<{ url: string; sortOrder?: number }>;
 };
 
+const pendingProductRequests = new Map<string, Promise<Product[]>>();
+
 function mapProduct(product: BackendProduct): Product {
   const gallery = (product.images ?? []).map((image) => image.url).filter(Boolean);
 
@@ -70,13 +72,22 @@ export function getCollectionProducts(products: Product[], slug: string): Produc
 
 export async function getProducts(categorySlug?: string): Promise<Product[]> {
   const query = categorySlug ? `?categorySlug=${encodeURIComponent(categorySlug)}` : "";
-  const response = await api.get<{
-    products: BackendProduct[];
-  }>(`/api/products${query}`, {
-    auth: false,
-  });
+  const pendingRequest = pendingProductRequests.get(query);
+  if (pendingRequest) return pendingRequest;
 
-  return response.products.map(mapProduct);
+  const request = api
+    .get<{ products: BackendProduct[] }>(`/api/products${query}`, {
+      auth: false,
+    })
+    .then((response) => response.products.map(mapProduct))
+    .finally(() => {
+      if (pendingProductRequests.get(query) === request) {
+        pendingProductRequests.delete(query);
+      }
+    });
+
+  pendingProductRequests.set(query, request);
+  return request;
 }
 
 export async function getProductById(id: string): Promise<Product> {

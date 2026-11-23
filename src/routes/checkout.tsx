@@ -165,6 +165,12 @@ function CheckoutPage() {
         couponCode: appliedCoupon || undefined,
       });
 
+      try {
+        await cart.clear();
+      } catch {
+        // Backend transaction already cleared the database cart items
+      }
+
       navigate({
         to: "/order-confirmation",
         search: {

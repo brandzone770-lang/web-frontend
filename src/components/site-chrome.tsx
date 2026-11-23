@@ -34,8 +34,9 @@ export function SiteNav() {
 
   return (
     <nav className="site-header flex items-center justify-between px-6 md:px-8 py-5 sticky top-0 bg-background/90 backdrop-blur-md z-50 border-b border-black/5">
-      <Link to="/" className="text-2xl font-black tracking-tighter uppercase text-brand-dark">
-        {storefront?.settings?.logoUrl ? <img src={storefront.settings.logoUrl} alt={storeName} className="max-h-10 max-w-40 object-contain" /> : storeName}
+      <Link to="/" className="inline-flex items-center gap-2 text-brand-dark">
+        <img src="/brand-logo.png" alt={storeName} className="h-12 w-auto max-w-16 object-contain" />
+        <span className="text-xl font-black tracking-tighter uppercase">Brand Zone</span>
       </Link>
 
       <div className="hidden md:flex items-center gap-5 lg:gap-7 text-xs lg:text-sm font-bold uppercase tracking-widest text-brand-dark">
@@ -78,8 +79,9 @@ export function SiteNav() {
           <SheetContent side="right" className="w-[min(280px,calc(100vw-1rem))] bg-background border-l border-black/5 p-0">
             <div className="flex flex-col h-full">
               <div className="p-6 border-b border-black/5">
-                <Link to="/" className="text-2xl font-black tracking-tighter uppercase text-brand-dark">
-                  {storeName}
+                <Link to="/" className="inline-flex items-center gap-2 text-brand-dark">
+                  <img src="/brand-logo.png" alt={storeName} className="h-12 w-auto max-w-16 object-contain" />
+                  <span className="text-xl font-black tracking-tighter uppercase">Brand Zone</span>
                 </Link>
                 <p className="text-xs text-muted-foreground mt-1 font-medium tracking-widest uppercase">
                   Gonawala Clothing Store

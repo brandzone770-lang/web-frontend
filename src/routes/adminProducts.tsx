@@ -172,6 +172,8 @@ export default function App() {
   const [analytics, setAnalytics] = useState<any>(null);
 
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
+  const [newProductGender, setNewProductGender] = useState<"men" | "women" | "kids">("men");
+  const [newProductCategoryId, setNewProductCategoryId] = useState("");
   const [isAddCouponOpen, setIsAddCouponOpen] = useState(false);
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
@@ -193,6 +195,33 @@ export default function App() {
   const [orderStatusFilter, setOrderStatusFilter] = useState("ALL");
   const [inventorySearch, setInventorySearch] = useState("");
   const [customerSearch, setCustomerSearch] = useState("");
+
+  const productCategories = useMemo(
+    () => {
+      const categoriesById = new Map(categories.map((category) => [category.id, category]));
+
+      const belongsToGender = (category: Category) => {
+        const visited = new Set<string>();
+        let current: Category | undefined = category;
+
+        while (current && !visited.has(current.id)) {
+          visited.add(current.id);
+          if (current.slug === newProductGender) return true;
+          current = current.parentId ? categoriesById.get(current.parentId) : undefined;
+        }
+
+        return false;
+      };
+
+      return categories.filter(
+        (category) =>
+          category.active &&
+          !category._count?.children &&
+          belongsToGender(category),
+      );
+    },
+    [categories, newProductGender],
+  );
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -613,21 +642,34 @@ export default function App() {
     const name = String(formData.get("name") ?? "").trim();
     const id = String(formData.get("sku") ?? "").trim();
     const categoryId = String(formData.get("categoryId") ?? "");
-    const selectedCategory = categories.find((category) => category.id === categoryId);
+    const selectedCategory = productCategories.find((category) => category.id === categoryId);
     const categorySlug = selectedCategory?.slug ?? "";
     const gender = String(formData.get("gender") ?? "men").toLowerCase();
     const price = Number(formData.get("price"));
     const imageFiles = formData
       .getAll("productImages")
       .filter((value): value is File => value instanceof File && value.size > 0);
-    if (!name || !id || !selectedCategory || !Number.isFinite(price) || price < 0) {
-      showToast("Enter a valid name, SKU, price, and category.");
+    const compareAtPriceValue = String(formData.get("compareAtPrice") ?? "").trim();
+    const compareAtPrice = compareAtPriceValue ? Number(compareAtPriceValue) : null;
+    const stock = Number(formData.get("stock") ?? 0);
+    const description = String(formData.get("description") ?? "").trim();
+    const meta = String(formData.get("meta") ?? "").trim();
+    if (
+      !name ||
+      !selectedCategory ||
+      !Number.isFinite(price) ||
+      price < 0 ||
+      (compareAtPrice !== null && (!Number.isFinite(compareAtPrice) || compareAtPrice < 0)) ||
+      !Number.isInteger(stock) ||
+      stock < 0
+    ) {
+      showToast("Enter a valid name, price, stock, and active category.");
       return;
     }
     const slug = name
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
+      .replace(/^-|-$/g, "") + `-${Date.now().toString().slice(-6)}`;
     const uploadedImages: Array<{ url: string; key: string }> = [];
     setImageUploadProgress(imageFiles.length ? 0 : null);
     try {
@@ -638,18 +680,21 @@ export default function App() {
         uploadedImages.push({ url: image.url, key: image.publicId });
       }
       const response = await api.post<{ product: AdminProductData }>("/api/admin/products", {
-        id,
+        ...(id ? { id } : {}),
         name,
         slug,
         categorySlug,
         categoryId,
         gender,
         price,
-        stock: 0,
+        compareAtPrice,
+        stock,
         lowStockThreshold: 5,
         active: true,
         sizes: [],
         colors: [],
+        meta: meta || name,
+        description,
         img: uploadedImages[0]?.url ?? "",
         images: uploadedImages,
       });
@@ -661,6 +706,7 @@ export default function App() {
       form.reset();
       showToast(`Product "${created.name}" created successfully`);
     } catch (error) {
+      setImageUploadProgress(null);
       try {
         await deleteCloudinaryImages(uploadedImages.map((image) => image.key));
       } catch {
@@ -1181,7 +1227,11 @@ export default function App() {
                   </select>
                 </div>
                 <button
-                  onClick={() => setIsAddProductOpen(true)}
+                  onClick={() => {
+                    setNewProductGender("men");
+                    setNewProductCategoryId("");
+                    setIsAddProductOpen(true);
+                  }}
                   className="px-4 py-2 bg-[#1b3b2b] text-[#f1ede6] font-extrabold text-xs uppercase rounded-lg hover:bg-[#1b3b2b]/90 flex items-center gap-2"
                 >
                   <Plus className="w-4 h-4" />
@@ -1778,16 +1828,12 @@ export default function App() {
                   <select
                     name="categoryId"
                     required
+                    value={newProductCategoryId}
+                    onChange={(event) => setNewProductCategoryId(event.target.value)}
                     className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
                   >
                     <option value="">Select category</option>
-                    {categories
-                      .filter(
-                        (category) =>
-                          category.active &&
-                          Boolean(category.parentId) &&
-                          !category._count?.children,
-                      )
+                    {productCategories
                       .map((category) => (
                         <option key={category.id} value={category.id}>
                           {category.parent?.name ? `${category.parent.name} / ` : ""}
@@ -1802,8 +1848,7 @@ export default function App() {
                   </label>
                   <input
                     name="sku"
-                    required
-                    placeholder="BZ-APP-037"
+                    placeholder="Optional — generated automatically"
                     className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
                   />
                 </div>
@@ -1815,13 +1860,60 @@ export default function App() {
                 <select
                   name="gender"
                   required
-                  defaultValue="men"
+                  value={newProductGender}
+                  onChange={(event) => {
+                    const gender = event.target.value as "men" | "women" | "kids";
+                    setNewProductGender(gender);
+                    setNewProductCategoryId("");
+                  }}
                   className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
                 >
                   <option value="men">Men</option>
                   <option value="women">Women</option>
                   <option value="kids">Kids</option>
                 </select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
+                    Compare-at price (LKR)
+                  </label>
+                  <input
+                    name="compareAtPrice"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="Optional"
+                    className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
+                    Initial stock
+                  </label>
+                  <input
+                    name="stock"
+                    type="number"
+                    min="0"
+                    step="1"
+                    defaultValue="0"
+                    required
+                    className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <input
+                  name="meta"
+                  placeholder="Short product label"
+                  className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs"
+                />
+                <textarea
+                  name="description"
+                  placeholder="Product description"
+                  rows={2}
+                  className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs"
+                />
               </div>
               <div>
                 <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">

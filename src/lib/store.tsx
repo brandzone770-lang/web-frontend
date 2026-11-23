@@ -541,6 +541,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Record<string, Product>>({});
 
   useEffect(() => {
+    if (!user) {
+      setProducts({});
+      return;
+    }
+
     const loadProducts = async () => {
       try {
         const productList = await getProducts();
@@ -558,7 +563,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
 
     void loadProducts();
-  }, []);
+  }, [user]);
 
   const loadCart = useCallback(async () => {
     if (!user) {
@@ -767,6 +772,11 @@ export function WishlistProvider({
   const [products, setProducts] = useState<Record<string, Product>>({});
 
   useEffect(() => {
+    if (!user) {
+      setProducts({});
+      return;
+    }
+
     const loadProducts = async () => {
       try {
         const productList = await getProducts();
@@ -787,7 +797,7 @@ export function WishlistProvider({
     };
 
     void loadProducts();
-  }, []);
+  }, [user]);
 
   const loadWishlist = useCallback(async () => {
     if (!user) {
