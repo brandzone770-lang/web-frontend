@@ -18,8 +18,15 @@ function ContactPage() {
     <PageShell>
       <PageHero eyebrow="Get in Touch" title="Contact" subtitle="Visit the store, give us a call, or send a note." />
       <section className="max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-20 grid grid-cols-1 md:grid-cols-2 gap-12">
-        <div>
-          <img src={mapImg} alt="Map to Brand Zone" className="w-full aspect-square object-cover grayscale border border-brand-dark/15" />
+        <div className="relative aspect-square w-full overflow-hidden border border-brand-dark/15 bg-brand-dark/5">
+          <iframe
+            title="Brand Zone Location on Google Maps"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.334!2d79.9400832!3d6.9763233!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae257003d8b5b8f%3A0x6e00c4da1b0b9438!2sBRAND%20ZONE!5e0!3m2!1sen!2slk!4v1700000000000!5m2!1sen!2slk"
+            className="h-full w-full border-0"
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
         </div>
         <div className="space-y-8">
           <div className="flex gap-4">

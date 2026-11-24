@@ -191,8 +191,17 @@ function Home() {
         <h2 className="text-4xl md:text-6xl uppercase mb-12">Visit the Zone</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16">
           <div className="relative">
-            <img src={mapImg} alt="Map showing Brand Zone location in Gonawala" loading="lazy" className="w-full aspect-square object-cover border border-brand-dark/15 grayscale" />
-            <div className="absolute -bottom-4 right-0 sm:-right-4 bg-brand-accent text-brand-dark p-5 max-w-[calc(100%-1rem)] sm:max-w-[260px] shadow-xl">
+            <div className="relative aspect-square w-full overflow-hidden border border-brand-dark/15 bg-brand-dark/5">
+              <iframe
+                title="Brand Zone Location on Google Maps"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.334!2d79.9400832!3d6.9763233!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae257003d8b5b8f%3A0x6e00c4da1b0b9438!2sBRAND%20ZONE!5e0!3m2!1sen!2slk!4v1700000000000!5m2!1sen!2slk"
+                className="h-full w-full border-0"
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+            <div className="absolute -bottom-4 right-0 sm:-right-4 bg-brand-accent text-brand-dark p-5 max-w-[calc(100%-1rem)] sm:max-w-[260px] shadow-xl pointer-events-none">
               <p className="text-[10px] uppercase tracking-[0.3em] font-bold mb-2">Reader Letter</p>
               <p className="text-sm leading-snug italic" style={{ fontFamily: "Georgia, serif" }}>"Best collection in Gonawala. The quality is unmatched for the price."</p>
               <p className="mt-2 text-[10px] font-bold uppercase tracking-widest">— Google Verified</p>
@@ -213,6 +222,7 @@ function Home() {
             </div>
             <div className="flex flex-wrap gap-3 pt-2">
               <a href="tel:0755290926" className="bg-brand-dark text-background px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-accent hover:text-brand-dark transition-colors">Call Now</a>
+              <a href="https://maps.app.goo.gl/4Yu7VsA77wNzwNHB9" target="_blank" rel="noopener noreferrer" className="border-2 border-brand-dark text-brand-dark px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-dark hover:text-background transition-colors">Get Directions ↗</a>
               <Link to="/contact" className="border-2 border-brand-dark text-brand-dark px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-dark hover:text-background transition-colors">Contact Us</Link>
             </div>
           </div>
