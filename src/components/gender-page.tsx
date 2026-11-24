@@ -11,6 +11,16 @@ import menAccessoriesImg from "@/assets/men-accessories.jpg";
 import womenClothingImg from "@/assets/women-clothing.jpg";
 import womenShoesImg from "@/assets/women-shoes.jpg";
 import womenAccessoriesImg from "@/assets/women-accessories.jpg";
+import kidsBoysClothingImg from "@/assets/kids-boys-clothing.jpg";
+import kidsGirlsClothingImg from "@/assets/kids-girls-clothing.jpg";
+import kidsBabyClothingImg from "@/assets/kids-baby-clothing.jpg";
+import kidsSchoolWearImg from "@/assets/kids-school-wear.jpg";
+import kidsPartyWearImg from "@/assets/kids-party-wear.jpg";
+import kidsCasualWearImg from "@/assets/kids-casual-wear.jpg";
+import kidsActivewearImg from "@/assets/kids-activewear.jpg";
+import kidsShoesImg from "@/assets/kids-shoes.jpg";
+import kidsBagsBackpacksImg from "@/assets/kids-bags-backpacks.jpg";
+import kidsAccessoriesImg from "@/assets/kids-accessories.jpg";
 
 const categoryDefaultImages: Record<string, string> = {
   "men-clothing": menClothingImg,
@@ -22,6 +32,24 @@ const categoryDefaultImages: Record<string, string> = {
   clothing: menClothingImg,
   shoes: menShoesImg,
   accessories: menAccessoriesImg,
+  "kids-boys-clothing": kidsBoysClothingImg,
+  "boys-clothing": kidsBoysClothingImg,
+  "kids-girls-clothing": kidsGirlsClothingImg,
+  "girls-clothing": kidsGirlsClothingImg,
+  "kids-baby-clothing": kidsBabyClothingImg,
+  "baby-clothing": kidsBabyClothingImg,
+  "kids-school-wear": kidsSchoolWearImg,
+  "school-wear": kidsSchoolWearImg,
+  "kids-party-wear": kidsPartyWearImg,
+  "party-wear": kidsPartyWearImg,
+  "kids-casual-wear": kidsCasualWearImg,
+  "casual-wear": kidsCasualWearImg,
+  "kids-activewear": kidsActivewearImg,
+  "activewear": kidsActivewearImg,
+  "kids-shoes": kidsShoesImg,
+  "kids-bags-backpacks": kidsBagsBackpacksImg,
+  "bags-backpacks": kidsBagsBackpacksImg,
+  "kids-accessories": kidsAccessoriesImg,
 };
 
 const genderRoutes = {
