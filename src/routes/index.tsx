@@ -3,6 +3,9 @@ import hero from "@/assets/hero.jpg";
 import tee from "@/assets/product-tee.jpg";
 import denim from "@/assets/product-denim.jpg";
 import cargo from "@/assets/product-cargo.jpg";
+import deptMen from "@/assets/department-men.jpg";
+import deptWomen from "@/assets/department-women.jpg";
+import deptKids from "@/assets/department-kids.jpg";
 import mapImg from "@/assets/map.jpg";
 import { PageShell } from "@/components/page-shell";
 import { getProducts } from "@/lib/products";
@@ -121,7 +124,7 @@ function Home() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
           <Link to="/men" className="md:col-span-7 group block">
             <div className="relative aspect-[5/4] overflow-hidden bg-brand-dark mb-4">
-              <img src={denim} alt="Men" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+              <img src={deptMen} alt="Men" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
               <span className="absolute top-4 left-4 bg-background text-brand-dark px-2 py-1 text-[10px] font-bold uppercase tracking-widest">Feature</span>
             </div>
             <p className="text-[11px] uppercase tracking-[0.25em] text-brand-muted font-bold">Department / 01</p>
@@ -131,7 +134,7 @@ function Home() {
           <div className="md:col-span-5 grid grid-cols-1 gap-6 md:gap-8">
             <Link to="/women" className="group block">
               <div className="relative aspect-[16/10] overflow-hidden bg-brand-dark mb-3">
-                <img src={tee} alt="Women" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                <img src={deptWomen} alt="Women" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
               </div>
               <p className="text-[11px] uppercase tracking-[0.25em] text-brand-muted font-bold">Department / 02</p>
               <h3 className="text-2xl md:text-3xl uppercase mt-1">Women's Atelier</h3>
@@ -139,7 +142,7 @@ function Home() {
             </Link>
             <Link to="/kids" className="group block">
               <div className="relative aspect-[16/10] overflow-hidden bg-brand-dark mb-3">
-                <img src={cargo} alt="Kids" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                <img src={deptKids} alt="Kids" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
               </div>
               <p className="text-[11px] uppercase tracking-[0.25em] text-brand-muted font-bold">Department / 03</p>
               <h3 className="text-2xl md:text-3xl uppercase mt-1">Little Citizens</h3>
