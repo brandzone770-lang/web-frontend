@@ -8,11 +8,17 @@ import { useEffect, useMemo, useState } from "react";
 import menClothingImg from "@/assets/men-clothing.jpg";
 import menShoesImg from "@/assets/men-shoes.jpg";
 import menAccessoriesImg from "@/assets/men-accessories.jpg";
+import womenClothingImg from "@/assets/women-clothing.jpg";
+import womenShoesImg from "@/assets/women-shoes.jpg";
+import womenAccessoriesImg from "@/assets/women-accessories.jpg";
 
 const categoryDefaultImages: Record<string, string> = {
   "men-clothing": menClothingImg,
   "men-shoes": menShoesImg,
   "men-accessories": menAccessoriesImg,
+  "women-clothing": womenClothingImg,
+  "women-shoes": womenShoesImg,
+  "women-accessories": womenAccessoriesImg,
   clothing: menClothingImg,
   shoes: menShoesImg,
   accessories: menAccessoriesImg,
