@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/store";
@@ -52,6 +52,8 @@ interface Product {
   name: string;
   categoryId?: string;
   category: string;
+  categorySlug?: string;
+  gender: "men" | "women" | "kids";
   price: number;
   stock: number;
   sku: string;
@@ -96,6 +98,7 @@ interface AdminProductData {
   categorySlug?: string;
   categoryId?: string | null;
   category?: { slug?: string; name?: string } | null;
+  gender?: string;
   price?: number | string;
   stock?: number | string;
   sku?: string;
@@ -154,6 +157,8 @@ interface Category {
   _count?: { products: number; children: number };
 }
 
+type Gender = "men" | "women" | "kids";
+
 export default function App() {
   const { user, loading: authLoading, logout } = useAuth();
   const navigate = useNavigate();
@@ -172,18 +177,23 @@ export default function App() {
   const [analytics, setAnalytics] = useState<any>(null);
 
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
-  const [newProductGender, setNewProductGender] = useState<"men" | "women" | "kids">("men");
+  const [newProductGender, setNewProductGender] = useState<Gender>("men");
   const [newProductCategoryId, setNewProductCategoryId] = useState("");
   const [isAddCouponOpen, setIsAddCouponOpen] = useState(false);
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [categoryImage, setCategoryImage] = useState<UploadedImage>({ url: "", publicId: "" });
+  const [categoryGender, setCategoryGender] = useState<Gender>("men");
+  const [categoryParentId, setCategoryParentId] = useState("");
+  const [categoryPathIds, setCategoryPathIds] = useState<string[]>([]);
   const [imageManagerProduct, setImageManagerProduct] = useState<Product | null>(null);
   const [productImageDrafts, setProductImageDrafts] = useState<
     Array<{ url: string; key: string; isNew?: boolean }>
   >([]);
   const [variantManagerProduct, setVariantManagerProduct] = useState<Product | null>(null);
   const [variantDrafts, setVariantDrafts] = useState<ProductVariant[]>([]);
+  const [variantSizeDraft, setVariantSizeDraft] = useState("");
+  const [variantColorDraft, setVariantColorDraft] = useState("");
   const [originalProductImageIds, setOriginalProductImageIds] = useState<string[]>([]);
   const [newProductImageIds, setNewProductImageIds] = useState<string[]>([]);
   const [imageUploadProgress, setImageUploadProgress] = useState<number | null>(null);
@@ -191,6 +201,7 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const [productCatFilter, setProductCatFilter] = useState("ALL");
+  const [productGenderFilter, setProductGenderFilter] = useState<Gender | "ALL">("ALL");
   const [productSortFilter, setProductSortFilter] = useState("name");
   const [orderStatusFilter, setOrderStatusFilter] = useState("ALL");
   const [inventorySearch, setInventorySearch] = useState("");
@@ -216,12 +227,40 @@ export default function App() {
       return categories.filter(
         (category) =>
           category.active &&
-          !category._count?.children &&
           belongsToGender(category),
       );
     },
     [categories, newProductGender],
   );
+
+  const categoryDepartments = useMemo(
+    () => categories.filter((category) => !category.parentId && ["men", "women", "kids"].includes(category.slug)),
+    [categories],
+  );
+
+  const categoryParents = useMemo(() => {
+    const selectedDepartment = categoryDepartments.find((department) => department.slug === categoryGender);
+    if (!selectedDepartment) return [];
+
+    const belongsToDepartment = (category: Category) => {
+      let current: Category | undefined = category;
+      const visited = new Set<string>();
+      while (current && !visited.has(current.id)) {
+        visited.add(current.id);
+        if (current.id === selectedDepartment.id) return true;
+        current = current.parentId ? categories.find((item) => item.id === current?.parentId) : undefined;
+      }
+      return false;
+    };
+
+    return categories.filter(
+      (category) =>
+        category.active &&
+        category.id !== selectedDepartment.id &&
+        category.parentId &&
+        belongsToDepartment(category),
+    );
+  }, [categories, categoryDepartments, categoryGender]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -241,6 +280,9 @@ export default function App() {
     name: String(p.name ?? ""),
     category: formatCategory(p.categorySlug ?? p.category?.slug ?? p.category?.name),
     categoryId: p.categoryId ? String(p.categoryId) : undefined,
+    gender: ["men", "women", "kids"].includes(String(p.gender).toLowerCase())
+      ? (String(p.gender).toLowerCase() as Gender)
+      : "men",
     price: Number(p.price ?? 0),
     stock: Number(p.stock ?? 0),
     // This backend uses Product.id as the store identifier/SKU.
@@ -396,17 +438,28 @@ export default function App() {
       return;
     }
     try {
+      const selectedParentId = String(formData.get("parentId") ?? "") || null;
+      const departmentId = categoryDepartments.find(
+        (department) => department.slug === categoryGender,
+      )?.id;
+      let parentId: string | null = null;
+      if (editingCategory?.parentId) {
+        parentId = categoryPathIds.at(-1) ?? selectedParentId ?? editingCategory.parentId;
+      } else {
+        parentId = categoryPathIds.at(-1) ?? selectedParentId ?? departmentId ?? null;
+      }
       const body = {
         name,
         slug,
         description: String(formData.get("description") ?? ""),
         image: categoryImage.url || null,
         imagePublicId: categoryImage.publicId || null,
-        parentId: String(formData.get("parentId") ?? "") || null,
+        parentId,
         displayOrder: Number(formData.get("displayOrder") ?? 0),
         seoTitle: String(formData.get("seoTitle") ?? "") || null,
         seoDescription: String(formData.get("seoDescription") ?? "") || null,
         active: editingCategory?.active ?? true,
+        department: categoryGender,
       };
       if (editingCategory) {
         await api.put(`/api/admin/categories/${editingCategory.id}`, body);
@@ -570,31 +623,27 @@ export default function App() {
       .toUpperCase()
       .replace(/[^A-Z0-9._-]/g, "")
       .slice(0, 24);
+    const safePrefix = prefix || "VARIANT";
     const sizeCode = size
       .toUpperCase()
       .replace(/[^A-Z0-9]/g, "")
       .slice(0, 8);
+    const safeSizeCode = sizeCode || "SIZE";
     const colorCode = color
       .toUpperCase()
       .replace(/[^A-Z0-9]/g, "")
       .slice(0, 16);
-    return `${prefix}-${sizeCode}-${colorCode}`;
+    const safeColorCode = colorCode || "COLOR";
+    return `${safePrefix}-${safeSizeCode}-${safeColorCode}`;
   };
 
   const openVariantManager = (product: Product) => {
     const drafts = product.variants.length
       ? product.variants.map((variant) => ({ ...variant }))
-      : product.sizes.flatMap((size) =>
-          product.colors.map((color) => ({
-            size,
-            color,
-            sku: makeVariantSku(product.sku, size, color),
-            stock: 0,
-            lowStockThreshold: 5,
-            active: true,
-          })),
-        );
+      : [];
     setVariantDrafts(drafts);
+    setVariantSizeDraft("");
+    setVariantColorDraft("");
     setVariantManagerProduct(product);
   };
 
@@ -817,6 +866,9 @@ export default function App() {
         p.name.toLowerCase().includes(globalSearch.toLowerCase()) ||
         p.sku.toLowerCase().includes(globalSearch.toLowerCase()),
     );
+    if (productGenderFilter !== "ALL") {
+      result = result.filter((p) => p.gender === productGenderFilter);
+    }
     if (productCatFilter !== "ALL") {
       result = result.filter(
         (p) => p.category.toLowerCase().replace(/\s+/g, "-") === productCatFilter,
@@ -826,7 +878,7 @@ export default function App() {
     if (productSortFilter === "price-desc") result.sort((a, b) => b.price - a.price);
     if (productSortFilter === "stock") result.sort((a, b) => a.stock - b.stock);
     return result;
-  }, [products, globalSearch, productCatFilter, productSortFilter]);
+  }, [products, globalSearch, productGenderFilter, productCatFilter, productSortFilter]);
 
   // Navigation Items
   const navItems = [
@@ -1204,6 +1256,16 @@ export default function App() {
               <div className="flex flex-wrap items-center justify-between gap-4 bg-[#ece6da] p-4 rounded-lg border border-[#ded6c4]">
                 <div className="flex items-center gap-3 flex-wrap">
                   <select
+                    value={productGenderFilter}
+                    onChange={(event) => setProductGenderFilter(event.target.value as Gender | "ALL")}
+                    className="bg-[#f1ede6] border border-[#ded6c4] rounded-md px-3 py-1.5 text-xs font-bold text-[#1b3b2b] focus:outline-none"
+                  >
+                    <option value="ALL">All Departments</option>
+                    <option value="men">Men</option>
+                    <option value="women">Women</option>
+                    <option value="kids">Kids</option>
+                  </select>
+                  <select
                     value={productCatFilter}
                     onChange={(e) => setProductCatFilter(e.target.value)}
                     className="bg-[#f1ede6] border border-[#ded6c4] rounded-md px-3 py-1.5 text-xs font-bold text-[#1b3b2b] focus:outline-none"
@@ -1268,7 +1330,15 @@ export default function App() {
                               (category) =>
                                 category.active &&
                                 Boolean(category.parentId) &&
-                                !category._count?.children,
+                                (() => {
+                                  let root: Category | undefined = category;
+                                  const visited = new Set<string>();
+                                  while (root && root.parentId && !visited.has(root.id)) {
+                                    visited.add(root.id);
+                                    root = categories.find((item) => item.id === root?.parentId);
+                                  }
+                                  return root?.slug === p.gender;
+                                })(),
                             )
                             .map((category) => (
                               <option key={category.id} value={category.id}>
@@ -1332,6 +1402,9 @@ export default function App() {
                   onClick={() => {
                     setEditingCategory(null);
                     setCategoryImage({ url: "", publicId: "" });
+                    setCategoryGender("men");
+                    setCategoryParentId("");
+                    setCategoryPathIds([]);
                     setIsCategoryOpen(true);
                   }}
                   className="px-4 py-2 bg-[#1b3b2b] text-[#f1ede6] font-extrabold text-xs uppercase rounded-lg flex items-center gap-2"
@@ -1380,6 +1453,21 @@ export default function App() {
                                 url: category.image ?? "",
                                 publicId: category.imagePublicId ?? "",
                               });
+                              let root: Category | undefined = category;
+                              const visited = new Set<string>();
+                              while (root && root.parentId && !visited.has(root.id)) {
+                                visited.add(root.id);
+                                root = categories.find((item) => item.id === root?.parentId);
+                              }
+                              setCategoryGender(
+                                root?.slug === "women" || root?.slug === "kids" ? root.slug : "men",
+                              );
+                              setCategoryParentId(category.parentId ?? "");
+                              setCategoryPathIds(
+                                category.parentId
+                                  ? [category.parentId]
+                                  : [],
+                              );
                               setIsCategoryOpen(true);
                             }}
                             className="font-extrabold uppercase text-[10px] hover:underline"
@@ -1823,6 +1911,26 @@ export default function App() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
+                    Gender
+                  </label>
+                  <select
+                    name="gender"
+                    required
+                    value={newProductGender}
+                    onChange={(event) => {
+                      const gender = event.target.value as Gender;
+                      setNewProductGender(gender);
+                      setNewProductCategoryId("");
+                    }}
+                    className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
+                  >
+                    <option value="men">Men</option>
+                    <option value="women">Women</option>
+                    <option value="kids">Kids</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
                     Category
                   </label>
                   <select
@@ -1852,26 +1960,6 @@ export default function App() {
                     className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
                   />
                 </div>
-              </div>
-              <div>
-                <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
-                  Gender
-                </label>
-                <select
-                  name="gender"
-                  required
-                  value={newProductGender}
-                  onChange={(event) => {
-                    const gender = event.target.value as "men" | "women" | "kids";
-                    setNewProductGender(gender);
-                    setNewProductCategoryId("");
-                  }}
-                  className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
-                >
-                  <option value="men">Men</option>
-                  <option value="women">Women</option>
-                  <option value="kids">Kids</option>
-                </select>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -1985,9 +2073,56 @@ export default function App() {
               </button>
             </div>
             <p className="mb-4 text-xs text-[#726e63]">
-              Enable only combinations you sell. Every active combination needs a unique SKU and its
-              own on-hand quantity.
+              Choose or enter a size and colour, then add the stock combination you sell.
             </p>
+            <div className="mb-4 grid grid-cols-1 gap-2 rounded border border-[#ded6c4] bg-[#e8e0d3] p-3 sm:grid-cols-[1fr_1fr_auto]">
+              <input
+                value={variantSizeDraft}
+                onChange={(event) => setVariantSizeDraft(event.target.value)}
+                placeholder="Enter size"
+                className="rounded border border-[#ded6c4] bg-[#f1ede6] px-3 py-2 text-xs"
+              />
+              <input
+                value={variantColorDraft}
+                onChange={(event) => setVariantColorDraft(event.target.value)}
+                placeholder="Enter colour"
+                className="rounded border border-[#ded6c4] bg-[#f1ede6] px-3 py-2 text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const size = variantSizeDraft.trim();
+                  const color = variantColorDraft.trim();
+                  if (!size || !color) {
+                    showToast("Enter both a size and a colour.");
+                    return;
+                  }
+                  if (variantDrafts.some((variant) =>
+                    variant.size.toLowerCase() === size.toLowerCase() &&
+                    variant.color.toLowerCase() === color.toLowerCase()
+                  )) {
+                    showToast("That size and colour combination already exists.");
+                    return;
+                  }
+                  setVariantDrafts((previous) => [
+                    ...previous,
+                    {
+                      size,
+                      color,
+                      sku: makeVariantSku(variantManagerProduct?.sku ?? "", size, color),
+                      stock: 0,
+                      lowStockThreshold: 5,
+                      active: true,
+                    },
+                  ]);
+                  setVariantSizeDraft("");
+                  setVariantColorDraft("");
+                }}
+                className="rounded bg-[#1b3b2b] px-4 py-2 text-xs font-extrabold uppercase text-[#f1ede6]"
+              >
+                Add combination
+              </button>
+            </div>
             <div className="overflow-x-auto border border-[#ded6c4]">
               <table className="w-full min-w-[640px] text-left text-xs text-[#1b3b2b]">
                 <thead className="bg-[#e8e0d3] text-[10px] uppercase text-[#726e63]">
@@ -2017,8 +2152,32 @@ export default function App() {
                           }
                         />
                       </td>
-                      <td className="p-3 font-bold">{variant.size}</td>
-                      <td className="p-3">{variant.color}</td>
+                      <td className="p-2">
+                        <input
+                          value={variant.size}
+                          onChange={(event) =>
+                            setVariantDrafts((previous) =>
+                              previous.map((item, row) =>
+                                row === index ? { ...item, size: event.target.value } : item,
+                              ),
+                            )
+                          }
+                          className="w-24 rounded border border-[#ded6c4] bg-[#f1ede6] px-2 py-1.5 font-bold"
+                        />
+                      </td>
+                      <td className="p-2">
+                        <input
+                          value={variant.color}
+                          onChange={(event) =>
+                            setVariantDrafts((previous) =>
+                              previous.map((item, row) =>
+                                row === index ? { ...item, color: event.target.value } : item,
+                              ),
+                            )
+                          }
+                          className="w-28 rounded border border-[#ded6c4] bg-[#f1ede6] px-2 py-1.5"
+                        />
+                      </td>
                       <td className="p-2">
                         <input
                           value={variant.sku}
@@ -2155,21 +2314,104 @@ export default function App() {
                 Use men, women, or kids as top-level department slugs; add products to active
                 subcategories.
               </p>
-              <select
-                name="parentId"
-                defaultValue={editingCategory?.parentId ?? ""}
-                className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs"
-              >
-                <option value="">Department (no parent)</option>
-                {categories
-                  .filter((category) => category.active && category.id !== editingCategory?.id)
-                  .map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.parent ? `${category.parent.name} / ` : ""}
-                      {category.name}
-                    </option>
-                  ))}
-              </select>
+              <div>
+                <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
+                  Department
+                </label>
+                <select
+                  value={categoryGender}
+                  onChange={(event) => {
+                    setCategoryGender(event.target.value as Gender);
+                    setCategoryParentId("");
+                    setCategoryPathIds([]);
+                    setCategoryOptionType("inherit");
+                  }}
+                  className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs"
+                >
+                  <option value="men">Men</option>
+                  <option value="women">Women</option>
+                  <option value="kids">Kids</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
+                  Place inside
+                </label>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategoryPathIds([]);
+                      setCategoryParentId("");
+                    }}
+                    className={`w-full text-left border rounded px-3 py-2 text-xs ${
+                      categoryPathIds.length === 0
+                        ? "border-[#1b3b2b] bg-[#1b3b2b] text-white"
+                        : "border-[#ded6c4] bg-[#f1ede6]"
+                    }`}
+                  >
+                    {categoryGender[0].toUpperCase() + categoryGender.slice(1)} department
+                    <span className="block text-[9px] opacity-70">Add a main category</span>
+                  </button>
+                  {(() => {
+                    const department = categoryDepartments.find(
+                      (item) => item.slug === categoryGender,
+                    );
+                    let parentId = department?.id ?? null;
+                    const selects: React.ReactNode[] = [];
+
+                    for (let depth = 0; depth < 8; depth++) {
+                      const selectedId = categoryPathIds[depth] ?? "";
+                      const children = categories.filter(
+                        (category) =>
+                          category.active &&
+                          category.parentId === parentId &&
+                          category.id !== editingCategory?.id,
+                      );
+                      if (!children.length) break;
+
+                      const parentName =
+                        depth === 0
+                          ? `${categoryGender[0].toUpperCase()}${categoryGender.slice(1)}`
+                          : categories.find((category) => category.id === parentId)?.name ?? "Category";
+
+                      selects.push(
+                        <select
+                          key={`${depth}-${parentId ?? "department"}`}
+                          value={selectedId}
+                          onChange={(event) => {
+                            const nextId = event.target.value;
+                            setCategoryPathIds((previous) =>
+                              nextId
+                                ? [...previous.slice(0, depth), nextId]
+                                : previous.slice(0, depth),
+                            );
+                            setCategoryParentId(nextId);
+                          }}
+                          className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs"
+                        >
+                          <option value="" disabled>
+                            Select an existing category under {parentName}
+                          </option>
+                          {children
+                            .slice()
+                            .sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name))
+                            .map((category) => (
+                              <option key={category.id} value={category.id}>
+                                {category.name}
+                              </option>
+                            ))}
+                        </select>,
+                      );
+
+                      if (!selectedId) break;
+                      parentId = selectedId;
+                    }
+                    return selects;
+                  })()}
+                </div>
+                <input type="hidden" name="parentId" value={categoryPathIds.at(-1) ?? ""} />
+              </div>
               <input
                 name="displayOrder"
                 type="number"

@@ -70,8 +70,14 @@ export function getCollectionProducts(products: Product[], slug: string): Produc
   }
 }
 
-export async function getProducts(categorySlug?: string): Promise<Product[]> {
-  const query = categorySlug ? `?categorySlug=${encodeURIComponent(categorySlug)}` : "";
+export async function getProducts(
+  categorySlug?: string,
+  gender?: "men" | "women" | "kids",
+): Promise<Product[]> {
+  const params = new URLSearchParams();
+  if (categorySlug) params.set("categorySlug", categorySlug);
+  if (gender) params.set("gender", gender);
+  const query = params.toString() ? `?${params.toString()}` : "";
   const pendingRequest = pendingProductRequests.get(query);
   if (pendingRequest) return pendingRequest;
 

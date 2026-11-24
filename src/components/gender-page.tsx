@@ -77,7 +77,11 @@ export function GenderView({ slug }: { slug: "men" | "women" | "kids" }) {
   }, [slug]);
 
   const department = { men: "Men", women: "Women", kids: "Kids" }[slug];
-  const groups = categories.filter((category) => category.parent?.slug === slug);
+  const groups = categories.filter(
+    (category) =>
+      category.parent?.slug === slug ||
+      (category.parentId && categories.find((c) => c.id === category.parentId)?.slug === slug),
+  );
   return (
     <PageShell>
       <PageHero
@@ -157,10 +161,14 @@ export function CategoryView({
         const categories = await getCategories(slug);
         const category =
           categories.find(
-            (item) => item.slug === categorySlug || item.legacySlug === categorySlug,
+            (item) =>
+              item.slug === categorySlug ||
+              item.legacySlug === categorySlug ||
+              item.slug === `${slug}-${categorySlug}` ||
+              (item.legacySlug && item.legacySlug === `${slug}-${categorySlug}`),
           ) ?? null;
         if (!category) throw new Error("Category not found");
-        const backendProducts = await getProducts(category.slug);
+        const backendProducts = await getProducts(category.slug, slug);
 
         if (!cancelled) {
           setFound(category);

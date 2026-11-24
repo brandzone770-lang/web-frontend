@@ -1,10 +1,11 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PageShell } from "@/components/page-shell";
 import { ProductGrid } from "@/components/product-card";
 import { formatPrice, type Product } from "@/lib/catalog";
 import { getProducts, getProductBySlug } from "@/lib/products";
-import { useCart, useWishlist } from "@/lib/store";
+import { useAuth, useCart, useWishlist } from "@/lib/store";
+import { api } from "@/lib/api";
 import { Heart, Share2, Truck, Undo2, Ruler, ImageOff } from "lucide-react";
 
 const genderRoutes = {
@@ -55,6 +56,7 @@ export const Route = createFileRoute("/product/$slug")({
 function ProductPage() {
   const { product, related } = Route.useLoaderData();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const cart = useCart();
   const wl = useWishlist();
   const initialVariant =
@@ -65,6 +67,33 @@ function ProductPage() {
   const [color, setColor] = useState(initialVariant?.color ?? product.colors[0]);
   const [qty, setQty] = useState(1);
   const [zoom, setZoom] = useState(false);
+  const [reviews, setReviews] = useState<Array<{
+    id: string;
+    rating: number;
+    comment: string;
+    createdAt: string;
+    name: string;
+    verifiedBuyer: boolean;
+  }>>([]);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewMessage, setReviewMessage] = useState("");
+  const [submittingReview, setSubmittingReview] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get<{ reviews: typeof reviews }>(`/api/products/${encodeURIComponent(product.id)}/reviews`, { auth: false })
+      .then((response) => {
+        if (!cancelled) setReviews(response.reviews);
+      })
+      .catch(() => {
+        if (!cancelled) setReviews([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [product.id]);
 
   const selectedVariant = product.variants?.find(
     (variant) => variant.size === size && variant.color === color,
@@ -315,10 +344,8 @@ function ProductPage() {
             <dl className="text-sm">
               {[
                 ["Category", product.categorySlug],
-                ["Sizes", product.sizes.join(" · ")],
-                ["Colors", product.colors.join(" · ")],
-                ["Material", "Premium cotton blend"],
-                ["Care", "Machine wash cold · Tumble dry low"],
+                ["Sizes", product.sizes.length ? product.sizes.join(" · ") : "Not configured"],
+                ["Colors", product.colors.length ? product.colors.join(" · ") : "Not configured"],
               ].map(([k, v]) => (
                 <div
                   key={k as string}
@@ -334,23 +361,105 @@ function ProductPage() {
 
         <div className="mt-16">
           <h2 className="text-2xl uppercase tracking-tighter mb-6">Customer Reviews</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              "Outstanding fit and finish.",
-              "Worth every rupee — quality is unmatched.",
-              "Looks even better in person.",
-            ].map((q, i) => (
-              <div key={i} className="border border-brand-dark/10 p-5">
-                <div className="text-brand-accent mb-2">★★★★★</div>
-                <p className="italic text-brand-dark/80" style={{ fontFamily: "Georgia, serif" }}>
-                  "{q}"
-                </p>
-                <p className="mt-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                  Verified Buyer
-                </p>
-              </div>
-            ))}
-          </div>
+          {reviews.length ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {reviews.map((review) => (
+                <div key={review.id} className="border border-brand-dark/10 p-5">
+                  <div className="text-brand-accent mb-2">
+                    {"★".repeat(review.rating)}
+                    <span className="text-brand-dark/20">{"★".repeat(5 - review.rating)}</span>
+                  </div>
+                  <p className="italic text-brand-dark/80" style={{ fontFamily: "Georgia, serif" }}>
+                    "{review.comment}"
+                  </p>
+                  <p className="mt-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                    {review.name}
+                    {review.verifiedBuyer ? " · Verified Buyer" : ""}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="border border-brand-dark/10 p-5 text-sm text-muted-foreground">
+              No reviews yet. Be the first to review this product.
+            </p>
+          )}
+
+          {user ? (
+            <form
+              className="mt-8 max-w-xl border border-brand-dark/10 p-5"
+              onSubmit={async (event) => {
+                event.preventDefault();
+                setSubmittingReview(true);
+                setReviewMessage("");
+                try {
+                  const response = await api.post<{
+                    review: {
+                      id: string;
+                      rating: number;
+                      comment: string;
+                      createdAt: string;
+                      name: string;
+                      verifiedBuyer: boolean;
+                    };
+                  }>(`/api/products/${encodeURIComponent(product.id)}/reviews`, {
+                    rating: reviewRating,
+                    comment: reviewComment,
+                  });
+                  setReviews((current) => [response.review, ...current.filter((review) =>
+                    review.id !== response.review.id
+                  )]);
+                  setReviewComment("");
+                  setReviewMessage("Review submitted successfully.");
+                } catch (error) {
+                  setReviewMessage(error instanceof Error ? error.message : "Unable to submit review.");
+                } finally {
+                  setSubmittingReview(false);
+                }
+              }}
+            >
+              <h3 className="text-sm font-bold uppercase tracking-widest mb-4">Write a review</h3>
+              <label className="block text-xs font-bold uppercase tracking-widest mb-2">
+                Rating
+                <select
+                  value={reviewRating}
+                  onChange={(event) => setReviewRating(Number(event.target.value))}
+                  className="mt-2 block w-full border border-brand-dark/20 px-3 py-2"
+                >
+                  {[5, 4, 3, 2, 1].map((rating) => (
+                    <option key={rating} value={rating}>{rating} star{rating !== 1 ? "s" : ""}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="block text-xs font-bold uppercase tracking-widest mt-4 mb-2">
+                Review
+                <textarea
+                  value={reviewComment}
+                  onChange={(event) => setReviewComment(event.target.value)}
+                  minLength={3}
+                  maxLength={1000}
+                  required
+                  rows={4}
+                  className="mt-2 block w-full border border-brand-dark/20 px-3 py-2 normal-case"
+                  placeholder="Share your experience"
+                />
+              </label>
+              {reviewMessage && (
+                <p className="mb-3 text-xs font-bold text-brand-dark">{reviewMessage}</p>
+              )}
+              <button
+                type="submit"
+                disabled={submittingReview}
+                className="bg-brand-dark text-background px-5 py-3 text-xs font-bold uppercase tracking-widest disabled:opacity-50"
+              >
+                {submittingReview ? "Submitting..." : "Submit review"}
+              </button>
+            </form>
+          ) : (
+            <p className="mt-6 text-sm text-muted-foreground">
+              <Link to="/login" className="font-bold text-brand-dark underline">Sign in</Link> to write a review.
+            </p>
+          )}
         </div>
 
         <div className="mt-20">
