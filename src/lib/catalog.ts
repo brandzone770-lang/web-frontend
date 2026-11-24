@@ -2,6 +2,9 @@ import tee from "@/assets/product-tee.jpg";
 import denim from "@/assets/product-denim.jpg";
 import cargo from "@/assets/product-cargo.jpg";
 import hero from "@/assets/hero.jpg";
+import heavyweightTeesImg from "@/assets/collection-heavyweight-tees.jpg";
+import bestSellersImg from "@/assets/collection-best-sellers.jpg";
+import seasonalPicksImg from "@/assets/collection-seasonal-picks.jpg";
 
 export type Product = {
   id: string;
@@ -59,19 +62,19 @@ export const COLLECTIONS: Collection[] = [
     slug: "heavyweight-tees",
     name: "Heavyweight Tees",
     blurb: "Premium cotton, built to last.",
-    cover: tee,
+    cover: heavyweightTeesImg,
   },
   {
     slug: "best-sellers",
     name: "Best Sellers",
     blurb: "The pieces flying off the rack.",
-    cover: tee,
+    cover: bestSellersImg,
   },
   {
     slug: "seasonal-picks",
     name: "Seasonal Picks",
     blurb: "Of-the-moment statement layers.",
-    cover: denim,
+    cover: seasonalPicksImg,
   },
 ];
 
