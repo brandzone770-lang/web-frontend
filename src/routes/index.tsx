@@ -84,7 +84,7 @@ function Home() {
             </div>
             <div className="mt-10 pt-6 border-t border-brand-dark/15 grid grid-cols-3 gap-4 text-center">
               <div><div className="text-2xl text-brand-accent">5.0★</div><div className="text-[10px] uppercase tracking-widest text-brand-dark/60 mt-1">Google Rated</div></div>
-              <div><div className="text-2xl text-brand-accent">200+</div><div className="text-[10px] uppercase tracking-widest text-brand-dark/60 mt-1">Pieces in Store</div></div>
+              <div><div className="text-2xl text-brand-accent">1000+</div><div className="text-[10px] uppercase tracking-widest text-brand-dark/60 mt-1">Pieces in Store</div></div>
               <div><div className="text-2xl text-brand-accent">'24</div><div className="text-[10px] uppercase tracking-widest text-brand-dark/60 mt-1">Est. Gonawala</div></div>
             </div>
           </div>
