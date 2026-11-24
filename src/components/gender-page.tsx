@@ -108,7 +108,7 @@ export function GenderView({ slug }: { slug: "men" | "women" | "kids" }) {
                     src={imageSrc}
                     alt={cat.name}
                     loading="lazy"
-                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
                   />
                 ) : (
                   <div className="absolute inset-0 bg-brand-dark/20" aria-hidden="true" />
