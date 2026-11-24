@@ -27,6 +27,9 @@ export type Product = {
   rating: number;
   reviewCount: number;
   createdAt?: string;
+  sizeGuideImageUrl?: string;
+  sizeGuideImagePublicId?: string;
+  sizeGuide?: Array<{ size: string; chest: string; waist: string; hip: string }>;
 };
 
 export type ProductVariant = {
@@ -35,6 +38,8 @@ export type ProductVariant = {
   size: string;
   color: string;
   stock: number;
+  imageUrl?: string;
+  imagePublicId?: string;
 };
 
 export type Collection = {

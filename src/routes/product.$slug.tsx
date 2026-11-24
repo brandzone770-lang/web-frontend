@@ -6,7 +6,7 @@ import { formatPrice, type Product } from "@/lib/catalog";
 import { getProducts, getProductBySlug } from "@/lib/products";
 import { useAuth, useCart, useWishlist } from "@/lib/store";
 import { api } from "@/lib/api";
-import { Heart, Share2, Truck, Undo2, Ruler, ImageOff } from "lucide-react";
+import { Heart, Share2, Truck, Undo2, Ruler, ImageOff, X } from "lucide-react";
 
 const genderRoutes = {
   men: "/men",
@@ -67,6 +67,7 @@ function ProductPage() {
   const [color, setColor] = useState(initialVariant?.color ?? product.colors[0]);
   const [qty, setQty] = useState(1);
   const [zoom, setZoom] = useState(false);
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [reviews, setReviews] = useState<Array<{
     id: string;
     rating: number;
@@ -100,6 +101,15 @@ function ProductPage() {
   );
   const selectedStock = product.variants ? (selectedVariant?.stock ?? 0) : product.stock;
   const isSelectionInStock = selectedStock > 0;
+  const guideSizes = Array.from(
+    new Set([
+      ...(product.sizeGuide?.map((row) => row.size).filter(Boolean) ?? []),
+      ...(product.sizes ?? []),
+    ]),
+  );
+  const selectedSizeGuide = product.sizeGuide?.find(
+    (row) => row.size.toLowerCase() === size.toLowerCase(),
+  );
   const hasVariant = (variantSize: string, variantColor: string) =>
     product.variants?.some(
       (variant) =>
@@ -169,7 +179,7 @@ function ProductPage() {
                 </div>
               )}
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="flex max-w-full gap-2 overflow-x-auto pb-1">
               {product.gallery.filter(Boolean).map((g: string, i: number) => (
                 <button
                   key={i}
@@ -177,7 +187,7 @@ function ProductPage() {
                     setActiveImg(g);
                     setImageFailed(false);
                   }}
-                  className={`aspect-square bg-muted overflow-hidden border-2 ${activeImg === g ? "border-brand-dark" : "border-transparent"}`}
+                  className={`h-16 w-16 shrink-0 overflow-hidden border-2 bg-muted sm:h-20 sm:w-20 ${activeImg === g ? "border-brand-dark" : "border-transparent"}`}
                 >
                   <img src={g} alt="" className="w-full h-full object-cover" />
                 </button>
@@ -217,7 +227,11 @@ function ProductPage() {
             <div className="mt-8">
               <div className="flex items-center justify-between mb-3">
                 <p className="text-xs font-bold uppercase tracking-widest">Size</p>
-                <button className="text-xs font-bold uppercase tracking-widest text-brand-muted hover:text-brand-dark flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setSizeGuideOpen(true)}
+                  className="text-xs font-bold uppercase tracking-widest text-brand-muted hover:text-brand-dark flex items-center gap-1"
+                >
                   <Ruler className="w-3 h-3" /> Size Guide
                 </button>
               </div>
@@ -235,6 +249,13 @@ function ProductPage() {
                     onClick={() => {
                       setSize(s);
                       setQty(1);
+                      const matchingVariant = product.variants?.find(
+                        (variant) => variant.size === s && variant.imageUrl,
+                      );
+                      if (matchingVariant?.imageUrl) {
+                        setActiveImg(matchingVariant.imageUrl);
+                        setImageFailed(false);
+                      }
                     }}
                     className={`px-4 py-2 text-xs font-bold uppercase tracking-widest border disabled:opacity-40 disabled:cursor-not-allowed ${size === s ? "bg-brand-dark text-background border-brand-dark" : "border-brand-dark/20 hover:border-brand-dark"}`}
                   >
@@ -469,6 +490,73 @@ function ProductPage() {
           <ProductGrid products={related} />
         </div>
       </div>
+      {sizeGuideOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-brand-dark/50"
+            onClick={() => setSizeGuideOpen(false)}
+          />
+          <div className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-auto border-2 border-brand-dark bg-background p-6">
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="text-xl font-bold uppercase tracking-tight">Size guide</h2>
+              <button type="button" onClick={() => setSizeGuideOpen(false)} aria-label="Close size guide">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            {product.sizeGuideImageUrl && (
+              <img
+                src={product.sizeGuideImageUrl}
+                alt={`${product.name} size guide`}
+                className="mb-5 max-h-72 w-full rounded border object-contain"
+              />
+            )}
+            {guideSizes.length > 0 && (
+              <div className="mb-5 flex flex-wrap gap-2">
+                {guideSizes.map((guideSize) => (
+                  <button
+                    key={guideSize}
+                    type="button"
+                    onClick={() => setSize(guideSize)}
+                    className={`border px-3 py-2 text-xs font-bold uppercase tracking-widest ${
+                      size.toLowerCase() === guideSize.toLowerCase()
+                        ? "border-brand-dark bg-brand-dark text-background"
+                        : "border-brand-dark/20 hover:border-brand-dark"
+                    }`}
+                  >
+                    {guideSize}
+                  </button>
+                ))}
+              </div>
+            )}
+            {selectedSizeGuide ? (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="bg-muted text-xs uppercase tracking-widest">
+                      <th className="border p-3">Size</th>
+                      <th className="border p-3">Chest</th>
+                      <th className="border p-3">Waist</th>
+                      <th className="border p-3">Hip</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td className="border p-3 font-bold">{selectedSizeGuide.size}</td>
+                      <td className="border p-3">{selectedSizeGuide.chest || "—"}{selectedSizeGuide.chest ? " cm" : ""}</td>
+                      <td className="border p-3">{selectedSizeGuide.waist || "—"}{selectedSizeGuide.waist ? " cm" : ""}</td>
+                      <td className="border p-3">{selectedSizeGuide.hip || "—"}{selectedSizeGuide.hip ? " cm" : ""}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No measurements have been added for {size || "this size"}.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
     </PageShell>
   );
 }

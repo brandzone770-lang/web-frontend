@@ -64,6 +64,9 @@ interface Product {
   variants: ProductVariant[];
   img?: string;
   images?: Array<{ url: string; key: string; sortOrder?: number }>;
+  sizeGuideImageUrl?: string;
+  sizeGuideImagePublicId?: string;
+  sizeGuide?: Array<{ size: string; chest: string; waist: string; hip: string }>;
 }
 
 interface ProductVariant {
@@ -74,6 +77,8 @@ interface ProductVariant {
   stock: number;
   lowStockThreshold: number;
   active?: boolean;
+  imageUrl?: string;
+  imagePublicId?: string;
 }
 
 interface AdminProductVariant {
@@ -84,6 +89,8 @@ interface AdminProductVariant {
   stock: number;
   lowStockThreshold: number;
   active: boolean;
+  imageUrl?: string;
+  imagePublicId?: string;
 }
 
 interface AdminProductImage {
@@ -109,6 +116,9 @@ interface AdminProductData {
   variants?: AdminProductVariant[];
   img?: string;
   images?: AdminProductImage[];
+  sizeGuideImageUrl?: string;
+  sizeGuideImagePublicId?: string;
+  sizeGuide?: Array<{ size: string; chest: string; waist: string; hip: string }>;
 }
 
 interface Order {
@@ -192,6 +202,8 @@ export default function App() {
   >([]);
   const [variantManagerProduct, setVariantManagerProduct] = useState<Product | null>(null);
   const [variantDrafts, setVariantDrafts] = useState<ProductVariant[]>([]);
+  const [sizeGuideImage, setSizeGuideImage] = useState<UploadedImage>({ url: "", publicId: "" });
+  const [sizeGuideRows, setSizeGuideRows] = useState<Array<{ size: string; chest: string; waist: string; hip: string }>>([]);
   const [variantSizeDraft, setVariantSizeDraft] = useState("");
   const [variantColorDraft, setVariantColorDraft] = useState("");
   const [originalProductImageIds, setOriginalProductImageIds] = useState<string[]>([]);
@@ -300,9 +312,14 @@ export default function App() {
           stock: Number(variant.stock ?? 0),
           lowStockThreshold: Number(variant.lowStockThreshold ?? 5),
           active: Boolean(variant.active),
+          imageUrl: variant.imageUrl ? String(variant.imageUrl) : undefined,
+          imagePublicId: variant.imagePublicId ? String(variant.imagePublicId) : undefined,
         }))
       : [],
     img: String(p.img ?? ""),
+    sizeGuideImageUrl: p.sizeGuideImageUrl ? String(p.sizeGuideImageUrl) : undefined,
+    sizeGuideImagePublicId: p.sizeGuideImagePublicId ? String(p.sizeGuideImagePublicId) : undefined,
+    sizeGuide: Array.isArray(p.sizeGuide) ? p.sizeGuide : undefined,
     images: Array.isArray(p.images)
       ? p.images.map((image) => ({
           url: String(image.url),
@@ -641,6 +658,16 @@ export default function App() {
     const drafts = product.variants.length
       ? product.variants.map((variant) => ({ ...variant }))
       : [];
+    const uniqueSizes = Array.from(new Set(drafts.map((variant) => variant.size).filter(Boolean)));
+    setSizeGuideImage({
+      url: (product as Product & { sizeGuideImageUrl?: string }).sizeGuideImageUrl ?? "",
+      publicId: (product as Product & { sizeGuideImagePublicId?: string }).sizeGuideImagePublicId ?? "",
+    });
+    setSizeGuideRows(
+      product.sizeGuide?.length
+        ? product.sizeGuide
+        : uniqueSizes.map((size) => ({ size, chest: "", waist: "", hip: "" })),
+    );
     setVariantDrafts(drafts);
     setVariantSizeDraft("");
     setVariantColorDraft("");
@@ -657,7 +684,12 @@ export default function App() {
     try {
       const response = await api.put<{ product: AdminProductData }>(
         `/api/admin/products/${encodeURIComponent(variantManagerProduct.id)}/variants`,
-        { variants: activeVariants },
+        {
+          variants: activeVariants,
+          sizeGuideImageUrl: sizeGuideImage.url || null,
+          sizeGuideImagePublicId: sizeGuideImage.publicId || null,
+          sizeGuide: sizeGuideRows,
+        },
       );
       const updated = mapProduct(response.product);
       setProducts((previous) =>
@@ -718,7 +750,7 @@ export default function App() {
     const slug = name
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "") + `-${Date.now().toString().slice(-6)}`;
+      .replace(/^-|-$/g, "");
     const uploadedImages: Array<{ url: string; key: string }> = [];
     setImageUploadProgress(imageFiles.length ? 0 : null);
     try {
@@ -2075,6 +2107,63 @@ export default function App() {
             <p className="mb-4 text-xs text-[#726e63]">
               Choose or enter a size and colour, then add the stock combination you sell.
             </p>
+            <div className="mb-5 grid gap-3 rounded border border-[#ded6c4] bg-[#e8e0d3] p-4">
+              <CloudinaryImageUpload
+                label="Size guide image"
+                folder="products"
+                value={sizeGuideImage}
+                onChange={setSizeGuideImage}
+              />
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[520px] text-left text-xs">
+                  <thead className="uppercase text-[10px] text-[#726e63]">
+                    <tr>
+                      <th className="p-2">Size</th>
+                      <th className="p-2">Chest (cm)</th>
+                      <th className="p-2">Waist (cm)</th>
+                      <th className="p-2">Hip (cm)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sizeGuideRows.map((row, index) => (
+                      <tr key={`${row.size}-${index}`} className="border-t border-[#ded6c4]">
+                        <td className="p-2">
+                          <input
+                            value={row.size}
+                            onChange={(event) =>
+                              setSizeGuideRows((previous) =>
+                                previous.map((item, rowIndex) =>
+                                  rowIndex === index ? { ...item, size: event.target.value } : item,
+                                ),
+                              )
+                            }
+                            className="w-20 rounded border border-[#ded6c4] bg-white px-2 py-1.5"
+                          />
+                        </td>
+                        {(["chest", "waist", "hip"] as const).map((field) => (
+                          <td key={field} className="p-2">
+                            <input
+                              value={row[field]}
+                              onChange={(event) =>
+                                setSizeGuideRows((previous) =>
+                                  previous.map((item, rowIndex) =>
+                                    rowIndex === index
+                                      ? { ...item, [field]: event.target.value }
+                                      : item,
+                                  ),
+                                )
+                              }
+                              placeholder="—"
+                              className="w-24 rounded border border-[#ded6c4] bg-white px-2 py-1.5"
+                            />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
             <div className="mb-4 grid grid-cols-1 gap-2 rounded border border-[#ded6c4] bg-[#e8e0d3] p-3 sm:grid-cols-[1fr_1fr_auto]">
               <input
                 value={variantSizeDraft}
@@ -2115,6 +2204,11 @@ export default function App() {
                       active: true,
                     },
                   ]);
+                  setSizeGuideRows((previous) =>
+                    previous.some((row) => row.size.toLowerCase() === size.toLowerCase())
+                      ? previous
+                      : [...previous, { size, chest: "", waist: "", hip: "" }],
+                  );
                   setVariantSizeDraft("");
                   setVariantColorDraft("");
                 }}
@@ -2130,6 +2224,7 @@ export default function App() {
                     <th className="p-3">Active</th>
                     <th className="p-3">Size</th>
                     <th className="p-3">Colour</th>
+                    <th className="p-3">Product image</th>
                     <th className="p-3">Variant SKU</th>
                     <th className="p-3">Stock</th>
                     <th className="p-3">Low-stock alert</th>
@@ -2155,13 +2250,29 @@ export default function App() {
                       <td className="p-2">
                         <input
                           value={variant.size}
-                          onChange={(event) =>
+                          onChange={(event) => {
+                            const previousSize = variant.size;
+                            const nextSize = event.target.value;
                             setVariantDrafts((previous) =>
                               previous.map((item, row) =>
-                                row === index ? { ...item, size: event.target.value } : item,
+                                row === index ? { ...item, size: nextSize } : item,
                               ),
-                            )
-                          }
+                            );
+                            setSizeGuideRows((previous) => {
+                              if (!nextSize) return previous.filter((row) => row.size !== previousSize);
+                              const existing = previous.find(
+                                (row) => row.size.toLowerCase() === previousSize.toLowerCase(),
+                              );
+                              if (existing) {
+                                return previous.map((row) =>
+                                  row.size.toLowerCase() === previousSize.toLowerCase()
+                                    ? { ...row, size: nextSize }
+                                    : row,
+                                );
+                              }
+                              return [...previous, { size: nextSize, chest: "", waist: "", hip: "" }];
+                            });
+                          }}
                           className="w-24 rounded border border-[#ded6c4] bg-[#f1ede6] px-2 py-1.5 font-bold"
                         />
                       </td>
@@ -2176,6 +2287,34 @@ export default function App() {
                             )
                           }
                           className="w-28 rounded border border-[#ded6c4] bg-[#f1ede6] px-2 py-1.5"
+                        />
+                      </td>
+                      <td className="p-2">
+                        {variant.imageUrl && (
+                          <img src={variant.imageUrl} alt="" className="mb-2 h-12 w-12 rounded border object-cover" />
+                        )}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={async (event) => {
+                            const file = event.currentTarget.files?.[0];
+                            if (!file) return;
+                            try {
+                              const uploaded = await uploadCloudinaryImage(file, "products");
+                              setVariantDrafts((previous) =>
+                                previous.map((item, row) =>
+                                  row === index
+                                    ? { ...item, imageUrl: uploaded.url, imagePublicId: uploaded.publicId }
+                                    : item,
+                                ),
+                              );
+                            } catch (error) {
+                              showToast(error instanceof Error ? error.message : "Image upload failed.");
+                            } finally {
+                              event.currentTarget.value = "";
+                            }
+                          }}
+                          className="w-32 text-[10px]"
                         />
                       </td>
                       <td className="p-2">

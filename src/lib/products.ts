@@ -21,6 +21,9 @@ type BackendProduct = {
   rating: number;
   reviewCount: number;
   images?: Array<{ url: string; sortOrder?: number }>;
+  sizeGuideImageUrl?: string;
+  sizeGuideImagePublicId?: string;
+  sizeGuide?: Array<{ size: string; chest: string; waist: string; hip: string }>;
 };
 
 const pendingProductRequests = new Map<string, Promise<Product[]>>();
@@ -49,6 +52,9 @@ function mapProduct(product: BackendProduct): Product {
     rating: product.rating,
     reviewCount: product.reviewCount,
     createdAt: product.createdAt,
+    sizeGuideImageUrl: product.sizeGuideImageUrl,
+    sizeGuideImagePublicId: product.sizeGuideImagePublicId,
+    sizeGuide: product.sizeGuide,
   };
 }
 
