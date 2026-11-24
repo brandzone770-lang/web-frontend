@@ -123,8 +123,8 @@ function Home() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
           <Link to="/men" className="md:col-span-7 group block">
-            <div className="relative aspect-[4/5] overflow-hidden bg-brand-dark mb-4">
-              <img src={deptMen} alt="Men" className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700" />
+            <div className="relative aspect-[5/4] overflow-hidden bg-brand-dark mb-4">
+              <img src={deptMen} alt="Men" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
               <span className="absolute top-4 left-4 bg-background text-brand-dark px-2 py-1 text-[10px] font-bold uppercase tracking-widest">Feature</span>
             </div>
             <p className="text-[11px] uppercase tracking-[0.25em] text-brand-muted font-bold">Department / 01</p>
