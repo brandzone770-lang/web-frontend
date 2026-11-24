@@ -5,6 +5,18 @@ import { getProducts } from "@/lib/products";
 import { PageShell, PageHero } from "@/components/page-shell";
 import { ProductGrid } from "@/components/product-card";
 import { useEffect, useMemo, useState } from "react";
+import menClothingImg from "@/assets/men-clothing.jpg";
+import menShoesImg from "@/assets/men-shoes.jpg";
+import menAccessoriesImg from "@/assets/men-accessories.jpg";
+
+const categoryDefaultImages: Record<string, string> = {
+  "men-clothing": menClothingImg,
+  "men-shoes": menShoesImg,
+  "men-accessories": menAccessoriesImg,
+  clothing: menClothingImg,
+  shoes: menShoesImg,
+  accessories: menAccessoriesImg,
+};
 
 const genderRoutes = {
   men: "/men",
@@ -45,6 +57,11 @@ export function GenderView({ slug }: { slug: "men" | "women" | "kids" }) {
         {error && <p className="text-sm text-red-700">{error}</p>}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
           {groups.map((cat) => {
+            const imageSrc =
+              cat.image ||
+              categoryDefaultImages[cat.slug] ||
+              categoryDefaultImages[cat.legacySlug || ""] ||
+              categoryDefaultImages[`${slug}-${cat.slug}`];
             return (
               <Link
                 key={cat.id}
@@ -52,9 +69,9 @@ export function GenderView({ slug }: { slug: "men" | "women" | "kids" }) {
                 params={{ category: cat.slug }}
                 className="group block relative overflow-hidden bg-muted aspect-[4/5]"
               >
-                {cat.image ? (
+                {imageSrc ? (
                   <img
-                    src={cat.image}
+                    src={imageSrc}
                     alt={cat.name}
                     loading="lazy"
                     className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
