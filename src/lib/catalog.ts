@@ -50,7 +50,7 @@ export type Collection = {
 };
 
 export const COLLECTIONS: Collection[] = [
-  { slug: "the-edit", name: "The Edit", blurb: "The buying team's seasonal picks.", cover: hero },
+  { slug: "the-edit", name: "The Edit", blurb: "The buying team's seasonal picks.", cover: "/images/brandzone-hero.webp" },
   {
     slug: "premium-denim",
     name: "Premium Denim",
@@ -67,19 +67,19 @@ export const COLLECTIONS: Collection[] = [
     slug: "heavyweight-tees",
     name: "Heavyweight Tees",
     blurb: "Premium cotton, built to last.",
-    cover: heavyweightTeesImg,
+    cover: "/images/product-black-tshirt.webp",
   },
   {
     slug: "best-sellers",
     name: "Best Sellers",
     blurb: "The pieces flying off the rack.",
-    cover: bestSellersImg,
+    cover: "/images/mens-floor.webp",
   },
   {
     slug: "seasonal-picks",
     name: "Seasonal Picks",
     blurb: "Of-the-moment statement layers.",
-    cover: seasonalPicksImg,
+    cover: "/images/womens-atelier.webp",
   },
 ];
 
