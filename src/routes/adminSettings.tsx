@@ -1,7 +1,23 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ChangeEvent } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/store";
+import { BrandLogo } from "@/components/brand-logo";
+import {
+  BarChart3,
+  Boxes,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Package,
+  Percent,
+  Search,
+  Settings,
+  ShoppingBag,
+  Store,
+  Users,
+  X,
+} from "lucide-react";
 import type {
   AnnouncementBar,
   HomepageHero,
@@ -12,6 +28,17 @@ import type {
 import { useStorefrontData } from "@/lib/storefront-state";
 import { CloudinaryImageUpload, type UploadedImage } from "@/components/admin-image-upload";
 import { deleteCloudinaryImages } from "@/lib/cloudinary";
+
+const navItems = [
+  ["Dashboard", "/admin", LayoutDashboard],
+  ["Products", "/adminProducts", Package],
+  ["Inventory", "/adminInventry", Boxes],
+  ["Orders", "/adminOrder", ShoppingBag],
+  ["Customers", "/adminCustomer", Users],
+  ["Promotions", "/adminPromo", Percent],
+  ["Analytics", "/adminAnalytics", BarChart3],
+  ["Settings", "/adminSettings", Settings],
+] as const;
 
 type SettingsForm = StorefrontSettings & {
   timezone: string;
@@ -60,10 +87,16 @@ export const Route = createFileRoute("/adminSettings")({
 });
 
 function AdminSettingsPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, logout } = useAuth();
   const { refresh: refreshStorefront } = useStorefrontData();
   const navigate = useNavigate();
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [settings, setSettings] = useState<SettingsForm | null>(null);
+
+  const signOut = async () => {
+    await logout();
+    void navigate({ to: "/" });
+  };
   const [theme, setTheme] = useState<StorefrontTheme | null>(null);
   const [hero, setHero] = useState<HomepageHero | null>(null);
   const [announcement, setAnnouncement] = useState<AnnouncementForm | null>(null);
@@ -279,69 +312,236 @@ function AdminSettingsPage() {
 
   if (authLoading || loading)
     return (
-      <div className="min-h-screen bg-[#F5F5F2] p-10 text-sm uppercase tracking-widest text-neutral-500 font-sans">
+      <div className="min-h-screen bg-[#F5F5F2] flex items-center justify-center p-10 text-xs font-display font-bold uppercase tracking-widest text-neutral-400">
         Loading store settings...
       </div>
     );
   if (!user || user.role !== "ADMIN") return null;
   if (!settings || !theme || !hero || !announcement) {
     return (
-      <main className="min-h-screen bg-[#F5F5F2] px-4 py-8 text-[#111111] md:px-10">
-        <div className="mx-auto max-w-6xl">
-          <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-6">
+      <div className="min-h-screen bg-[#F5F5F2] text-[#111111]">
+        {/* Mobile Backdrop */}
+        {mobileOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs md:hidden"
+            onClick={() => setMobileOpen(false)}
+          />
+        )}
+
+        {/* Persistent Left Sidebar */}
+        <aside
+          className={`fixed top-0 bottom-0 left-0 z-50 flex w-72 flex-col bg-[#111111] p-6 text-white transition-transform duration-300 md:translate-x-0 ${
+            mobileOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          <div className="flex items-center justify-between border-b border-neutral-800 pb-6">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-500 font-sans">
-                Admin / Store
+              <BrandLogo size="default" />
+              <p className="mt-1 text-[10px] font-display font-extrabold uppercase tracking-[0.28em] text-[#FFD000]">
+                Owner Workspace
               </p>
-              <h1 className="mt-2 text-3xl font-black uppercase">Store Settings</h1>
             </div>
-            <a
-              href="/admin"
-              className="border border-[#111111] px-4 py-2 text-xs font-bold uppercase tracking-widest"
+            <button
+              className="md:hidden text-neutral-400 hover:text-white"
+              aria-label="Close menu"
+              onClick={() => setMobileOpen(false)}
             >
-              Back to dashboard
-            </a>
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          <nav className="mt-10 space-y-1.5">
+            {navItems.map(([label, path, Icon]) => (
+              <button
+                key={label}
+                onClick={() => {
+                  setMobileOpen(false);
+                  void navigate({ to: path });
+                }}
+                className={`flex w-full items-center gap-3.5 px-4 py-3 rounded-xl text-left text-xs font-display font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  label === "Settings"
+                    ? "bg-[#FFD000] text-[#111111] font-black shadow-sm"
+                    : "text-neutral-400 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <Icon className="h-4 w-4" /> {label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="mt-auto space-y-1.5 border-t border-neutral-800 pt-5">
+            <Link
+              to="/"
+              className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-display font-bold uppercase tracking-wider text-neutral-400 hover:text-[#FFD000] hover:bg-white/5 transition-colors"
+            >
+              <Store className="h-4 w-4" /> View Storefront
+            </Link>
+            <button
+              onClick={signOut}
+              className="flex w-full items-center gap-3 px-4 py-2.5 rounded-xl text-left text-xs font-display font-bold uppercase tracking-wider text-neutral-400 hover:text-red-400 hover:bg-white/5 transition-colors cursor-pointer"
+            >
+              <LogOut className="h-4 w-4" /> Sign Out
+            </button>
+          </div>
+        </aside>
+
+        <main className="min-h-screen md:pl-72">
+          <header className="flex items-center justify-between border-b border-neutral-200 bg-white/95 px-6 py-5 backdrop-blur-md md:px-10 sticky top-0 z-20">
+            <div className="flex items-center gap-4">
+              <button
+                className="md:hidden p-2 rounded-lg bg-[#F5F5F2] text-[#111111]"
+                aria-label="Open menu"
+                onClick={() => setMobileOpen(true)}
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+              <div>
+                <p className="text-[10px] font-display font-bold uppercase tracking-[0.25em] text-neutral-400">
+                  Workspace / Settings
+                </p>
+                <h1 className="mt-0.5 font-display font-black text-2xl uppercase tracking-tight md:text-3xl text-[#111111]">
+                  Store Settings
+                </h1>
+              </div>
+            </div>
           </header>
-          <p role="alert" className="border border-red-300 bg-red-50 p-4 text-sm text-red-800">
-            {error || "Store settings could not be loaded."}
-          </p>
-        </div>
-      </main>
+          <div className="p-8">
+            <p role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-5 text-sm text-red-800">
+              {error || "Store settings could not be loaded."}
+            </p>
+          </div>
+        </main>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#F5F5F2] px-4 py-8 text-[#111111] md:px-10">
-      <div className="mx-auto max-w-6xl">
-        <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-6">
+    <div className="min-h-screen bg-[#F5F5F2] text-[#111111]">
+      {/* Mobile Backdrop */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs md:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
+      {/* Persistent Left Sidebar */}
+      <aside
+        className={`fixed top-0 bottom-0 left-0 z-50 flex w-72 flex-col bg-[#111111] p-6 text-white transition-transform duration-300 md:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-neutral-800 pb-6">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-500 font-sans">
-              Admin / Store
+            <BrandLogo size="default" />
+            <p className="mt-1 text-[10px] font-display font-extrabold uppercase tracking-[0.28em] text-[#FFD000]">
+              Owner Workspace
             </p>
-            <h1 className="mt-2 text-3xl font-black uppercase">Store Settings</h1>
           </div>
-          <a
-            href="/admin"
-            className="border border-[#111111] px-4 py-2 text-xs font-bold uppercase tracking-widest"
+          <button
+            className="md:hidden text-neutral-400 hover:text-white"
+            aria-label="Close menu"
+            onClick={() => setMobileOpen(false)}
           >
-            Back to dashboard
-          </a>
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <nav className="mt-10 space-y-1.5">
+          {navItems.map(([label, path, Icon]) => (
+            <button
+              key={label}
+              onClick={() => {
+                setMobileOpen(false);
+                void navigate({ to: path });
+              }}
+              className={`flex w-full items-center gap-3.5 px-4 py-3 rounded-xl text-left text-xs font-display font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                label === "Settings"
+                  ? "bg-[#FFD000] text-[#111111] font-black shadow-sm"
+                  : "text-neutral-400 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <Icon className="h-4 w-4" /> {label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="mt-auto space-y-1.5 border-t border-neutral-800 pt-5">
+          <Link
+            to="/"
+            className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-display font-bold uppercase tracking-wider text-neutral-400 hover:text-[#FFD000] hover:bg-white/5 transition-colors"
+          >
+            <Store className="h-4 w-4" /> View Storefront
+          </Link>
+          <button
+            onClick={signOut}
+            className="flex w-full items-center gap-3 px-4 py-2.5 rounded-xl text-left text-xs font-display font-bold uppercase tracking-wider text-neutral-400 hover:text-red-400 hover:bg-white/5 transition-colors cursor-pointer"
+          >
+            <LogOut className="h-4 w-4" /> Sign Out
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <main className="min-h-screen md:pl-72">
+        <header className="flex items-center justify-between border-b border-neutral-200 bg-white/95 px-6 py-5 backdrop-blur-md md:px-10 sticky top-0 z-20">
+          <div className="flex items-center gap-4">
+            <button
+              className="md:hidden p-2 rounded-lg bg-[#F5F5F2] text-[#111111]"
+              aria-label="Open menu"
+              onClick={() => setMobileOpen(true)}
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div>
+              <p className="text-[10px] font-display font-bold uppercase tracking-[0.25em] text-neutral-400">
+                Workspace / Settings
+              </p>
+              <h1 className="mt-0.5 font-display font-black text-2xl uppercase tracking-tight md:text-3xl text-[#111111]">
+                Store Settings
+              </h1>
+            </div>
+          </div>
+
+          <div className="hidden items-center gap-5 md:flex">
+            <div className="flex items-center gap-2 rounded-full bg-[#F5F5F2] px-4 py-2 text-xs">
+              <Search className="h-4 w-4 text-neutral-400" />
+              <input
+                aria-label="Search"
+                placeholder="Search settings..."
+                className="w-48 bg-transparent text-xs font-sans outline-none placeholder:text-neutral-400 text-[#111111]"
+              />
+            </div>
+            <div className="text-right">
+              <span className="block text-xs font-display font-black uppercase text-[#111111]">{user.name}</span>
+              <span className="block text-[10px] text-neutral-500 font-sans">Administrator</span>
+            </div>
+            <button
+              onClick={() => navigate({ to: "/" })}
+              className="bg-[#111111] text-white px-5 py-2.5 rounded-full text-[10px] font-display font-black uppercase tracking-wider hover:bg-[#FFD000] hover:text-[#111111] transition-all cursor-pointer shadow-xs"
+            >
+              View Store
+            </button>
+          </div>
         </header>
-        {error && (
-          <p role="alert" className="mb-5 border border-red-300 bg-red-50 p-4 text-sm text-red-800">
-            {error}
-          </p>
-        )}
-        {notice && (
-          <p
-            role="status"
-            className="mb-5 border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900"
-          >
-            {notice}
-          </p>
-        )}
+
+        <div className="px-6 py-8 md:px-10 md:py-10 max-w-6xl">
+          {error && (
+            <p role="alert" className="mb-5 rounded-2xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p
+              role="status"
+              className="mb-5 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900 font-bold"
+            >
+              {notice}
+            </p>
+          )}
 
         <section className="mb-6 border border-neutral-200 bg-white rounded-2xl shadow-xs border border-neutral-200/80 p-5 md:p-7">
+          <div className="w-8 h-1 bg-[#FFD000] mb-2" />
           <h2 className="mb-5 text-xl font-black uppercase">General Store Settings</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <TextField
@@ -443,6 +643,7 @@ function AdminSettingsPage() {
         </section>
 
         <section className="mb-6 border border-neutral-200 bg-white rounded-2xl shadow-xs border border-neutral-200/80 p-5 md:p-7">
+          <div className="w-8 h-1 bg-[#FFD000] mb-2" />
           <h2 className="mb-5 text-xl font-black uppercase">Store Configuration</h2>
           <div className="grid gap-4 md:grid-cols-3">
             <NumberField
@@ -482,6 +683,7 @@ function AdminSettingsPage() {
         </section>
 
         <section className="mb-6 border border-neutral-200 bg-white rounded-2xl shadow-xs border border-neutral-200/80 p-5 md:p-7">
+          <div className="w-8 h-1 bg-[#FFD000] mb-2" />
           <h2 className="mb-5 text-xl font-black uppercase">Policies and Information</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <TextArea
@@ -533,6 +735,7 @@ function AdminSettingsPage() {
         </section>
 
         <section className="mb-6 border border-neutral-200 bg-white rounded-2xl shadow-xs border border-neutral-200/80 p-5 md:p-7">
+          <div className="w-8 h-1 bg-[#FFD000] mb-2" />
           <h2 className="mb-2 text-xl font-black uppercase">Website Appearance</h2>
           <p className="mb-5 text-sm text-neutral-500 font-sans">
             HEX colors are validated and checked for readable text contrast.
@@ -644,6 +847,7 @@ function AdminSettingsPage() {
         </section>
 
         <section className="mb-6 border border-neutral-200 bg-white rounded-2xl shadow-xs border border-neutral-200/80 p-5 md:p-7">
+          <div className="w-8 h-1 bg-[#FFD000] mb-2" />
           <h2 className="mb-2 text-xl font-black uppercase">Homepage Hero</h2>
           <p className="mb-5 text-sm text-neutral-500 font-sans">
             Upload or replace homepage hero images. Cloudinary stores and delivers the images.
@@ -769,6 +973,7 @@ function AdminSettingsPage() {
         </section>
 
         <section className="mb-6 border border-neutral-200 bg-white rounded-2xl shadow-xs border border-neutral-200/80 p-5 md:p-7">
+          <div className="w-8 h-1 bg-[#FFD000] mb-2" />
           <h2 className="mb-5 text-xl font-black uppercase">Announcement Bar</h2>
           <CheckField
             label="Enabled"
@@ -834,6 +1039,7 @@ function AdminSettingsPage() {
         </section>
 
         <section className="mb-6 border border-neutral-200 bg-white rounded-2xl shadow-xs border border-neutral-200/80 p-5 md:p-7">
+          <div className="w-8 h-1 bg-[#FFD000] mb-2" />
           <h2 className="mb-2 text-xl font-black uppercase">Promotional Campaigns</h2>
           <p className="mb-5 text-sm text-neutral-500 font-sans">
             Campaigns publish only during their scheduled server-time window.
@@ -1046,8 +1252,9 @@ function AdminSettingsPage() {
             )}
           </div>
         </section>
-      </div>
-    </main>
+        </div>
+      </main>
+    </div>
   );
 }
 
@@ -1078,17 +1285,18 @@ function TextField({
   type?: string;
 }) {
   return (
-    <label className="grid gap-1 text-xs font-bold uppercase tracking-widest">
+    <label className="grid gap-1.5 text-xs font-display font-bold uppercase tracking-wider text-[#111111]">
       {label}
       <input
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="min-w-0 border border-neutral-200 bg-white px-3 py-2 text-sm font-normal normal-case"
+        className="min-w-0 rounded-xl border border-neutral-200 bg-[#F5F5F2] px-3.5 py-2.5 text-sm font-sans normal-case text-[#111111] focus:border-[#111111] focus:bg-white outline-none transition-all"
       />
     </label>
   );
 }
+
 function TextArea({
   label,
   value,
@@ -1099,17 +1307,18 @@ function TextArea({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="grid gap-1 text-xs font-bold uppercase tracking-widest">
+    <label className="grid gap-1.5 text-xs font-display font-bold uppercase tracking-wider text-[#111111]">
       {label}
       <textarea
         value={value}
         onChange={(event) => onChange(event.target.value)}
         rows={4}
-        className="min-w-0 border border-neutral-200 bg-white px-3 py-2 text-sm font-normal normal-case"
+        className="min-w-0 rounded-xl border border-neutral-200 bg-[#F5F5F2] px-3.5 py-2.5 text-sm font-sans normal-case text-[#111111] focus:border-[#111111] focus:bg-white outline-none transition-all"
       />
     </label>
   );
 }
+
 function NumberField({
   label,
   value,
@@ -1120,7 +1329,7 @@ function NumberField({
   onChange: (value: number) => void;
 }) {
   return (
-    <label className="grid gap-1 text-xs font-bold uppercase tracking-widest">
+    <label className="grid gap-1.5 text-xs font-display font-bold uppercase tracking-wider text-[#111111]">
       {label}
       <input
         type="number"
@@ -1128,11 +1337,12 @@ function NumberField({
         step="any"
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="min-w-0 border border-neutral-200 bg-white px-3 py-2 text-sm font-normal normal-case"
+        className="min-w-0 rounded-xl border border-neutral-200 bg-[#F5F5F2] px-3.5 py-2.5 text-sm font-sans normal-case text-[#111111] focus:border-[#111111] focus:bg-white outline-none transition-all"
       />
     </label>
   );
 }
+
 function ColorField({
   label,
   value,
@@ -1143,24 +1353,25 @@ function ColorField({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="flex items-center justify-between gap-3 border border-neutral-200 bg-white p-3 text-xs font-bold uppercase tracking-widest">
+    <label className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-[#F5F5F2] p-3 text-xs font-display font-bold uppercase tracking-wider text-[#111111]">
       {label}
       <div className="flex items-center gap-2">
         <input
           type="color"
           value={/^#[\da-f]{6}$/i.test(value) ? value : "#000000"}
           onChange={(event) => onChange(event.target.value)}
-          className="h-8 w-10 cursor-pointer"
+          className="h-8 w-10 cursor-pointer rounded border border-neutral-300"
         />
         <input
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="w-24 border px-2 py-1 font-mono normal-case"
+          className="w-24 rounded border border-neutral-200 bg-white px-2 py-1 font-mono text-xs normal-case text-[#111111]"
         />
       </div>
     </label>
   );
 }
+
 function CheckField({
   label,
   checked,
@@ -1171,16 +1382,18 @@ function CheckField({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <label className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest">
+    <label className="inline-flex items-center gap-2.5 text-xs font-display font-bold uppercase tracking-wider text-[#111111] cursor-pointer">
       <input
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
+        className="w-4 h-4 rounded text-[#111111] accent-[#111111] cursor-pointer"
       />
       {label}
     </label>
   );
 }
+
 function SaveButton({
   busy,
   onClick,

@@ -1347,7 +1347,7 @@ export default function App() {
                         <select
                           value={p.categoryId ?? ""}
                           onChange={(event) => void updateProductCategory(p, event.target.value)}
-                          className="absolute top-2 left-2 max-w-[75%] bg-[#111111] text-[9px] font-extrabold uppercase px-2 py-0.5 rounded text-[#111111] border border-[#E5E5E0]"
+                          className="absolute top-2 left-2 max-w-[75%] bg-[#111111] text-[9px] font-extrabold uppercase px-2 py-0.5 rounded text-white border border-[#333333] shadow-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#FFD000]"
                         >
                           <option value="">Uncategorized</option>
                           {categories
@@ -1737,7 +1737,7 @@ export default function App() {
                       className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-5 flex flex-col justify-between"
                     >
                       <div>
-                        <div className="w-10 h-10 rounded-full bg-[#111111] border border-[#E5E5E0] flex items-center justify-center font-black text-[#111111] text-base mb-3">
+                        <div className="w-10 h-10 rounded-full bg-[#111111] border border-[#FFD000] flex items-center justify-center font-black text-[#FFD000] text-base mb-3">
                           {c.name.charAt(0)}
                         </div>
                         <h4 className="font-extrabold text-[#111111] text-sm">{c.name}</h4>

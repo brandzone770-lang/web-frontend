@@ -6,84 +6,51 @@ import { PageShell, PageHero } from "@/components/page-shell";
 import { ProductGrid } from "@/components/product-card";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ChevronRight, SlidersHorizontal } from "lucide-react";
+import menClothingImg from "@/assets/men-clothing.jpg";
+import menShoesImg from "@/assets/men-shoes.jpg";
+import menAccessoriesImg from "@/assets/men-accessories.jpg";
+import womenClothingImg from "@/assets/women-clothing.jpg";
+import womenShoesImg from "@/assets/women-shoes.jpg";
+import womenAccessoriesImg from "@/assets/women-accessories.jpg";
+import kidsBoysClothingImg from "@/assets/kids-boys-clothing.jpg";
+import kidsGirlsClothingImg from "@/assets/kids-girls-clothing.jpg";
+import kidsBabyClothingImg from "@/assets/kids-baby-clothing.jpg";
+import kidsSchoolWearImg from "@/assets/kids-school-wear.jpg";
+import kidsPartyWearImg from "@/assets/kids-party-wear.jpg";
+import kidsCasualWearImg from "@/assets/kids-casual-wear.jpg";
+import kidsActivewearImg from "@/assets/kids-activewear.jpg";
+import kidsShoesImg from "@/assets/kids-shoes.jpg";
+import kidsBagsBackpacksImg from "@/assets/kids-bags-backpacks.jpg";
+import kidsAccessoriesImg from "@/assets/kids-accessories.jpg";
 
 const categoryDefaultImages: Record<string, string> = {
-  // Men's Floor Categories
-  "men-clothing": "/images/mens-floor.webp",
-  "men-shoes": "/images/category-men-shoes.webp",
-  "men-accessories": "/images/category-men-accessories.webp",
-  "men-tshirts": "/images/product-black-tshirt.webp",
-  "men-hoodies-sweatshirts": "/images/product-white-hoodie.webp",
-  "men-jackets-coats": "/images/product-sweatshirt.webp",
-  "men-polo-shirts": "/images/product-polo-shirt.webp",
-  "men-caps-hats": "/images/category-men-accessories.webp",
-  "men-sneakers": "/images/category-men-shoes.webp",
-  "men-boots": "/images/category-men-shoes.webp",
-  "men-sandals": "/images/category-men-shoes.webp",
-  "men-slippers": "/images/category-men-shoes.webp",
-  "men-sports-shoes": "/images/category-men-shoes.webp",
-  "men-formal-shoes": "/images/category-men-shoes.webp",
-  "men-jeans": "/images/mens-floor.webp",
-  "men-trousers": "/images/mens-floor.webp",
-  "men-shorts": "/images/mens-floor.webp",
-  "men-activewear": "/images/mens-floor.webp",
-  "men-shirts": "/images/product-polo-shirt.webp",
-  "men-sunglasses": "/images/category-women-accessories.webp",
-  "men-watches": "/images/category-men-accessories.webp",
-  "men-wallets": "/images/category-men-accessories.webp",
-  "men-belts": "/images/category-men-accessories.webp",
-  "men-bags": "/images/category-men-accessories.webp",
-  "men-jewellery": "/images/category-women-accessories.webp",
-
-  // Women's Atelier Categories
-  "women-clothing": "/images/womens-atelier.webp",
-  "women-shoes": "/images/category-women-shoes.webp",
-  "women-accessories": "/images/category-women-accessories.webp",
-  "women-tops-tshirts": "/images/womens-atelier.webp",
-  "women-shirts-blouses": "/images/womens-atelier.webp",
-  "women-dresses": "/images/womens-atelier.webp",
-  "women-skirts": "/images/womens-atelier.webp",
-  "women-jeans": "/images/womens-atelier.webp",
-  "women-trousers": "/images/womens-atelier.webp",
-  "women-shorts": "/images/womens-atelier.webp",
-  "women-jackets-coats": "/images/product-sweatshirt.webp",
-  "women-activewear": "/images/womens-atelier.webp",
-  "women-sneakers": "/images/category-women-shoes.webp",
-  "women-heels": "/images/category-women-shoes.webp",
-  "women-sandals": "/images/category-women-shoes.webp",
-  "women-boots": "/images/category-women-shoes.webp",
-  "women-flats": "/images/category-women-shoes.webp",
-  "women-sunglasses": "/images/category-women-accessories.webp",
-  "women-handbags": "/images/category-women-accessories.webp",
-  "women-jewellery": "/images/category-women-accessories.webp",
-  "women-watches": "/images/category-women-accessories.webp",
-  "women-belts": "/images/category-women-accessories.webp",
-  "women-scarves": "/images/category-women-accessories.webp",
-
-  // Little Citizens (Kids) Categories
-  "kids-boys-clothing": "/images/little-citizens.webp",
-  "boys-clothing": "/images/little-citizens.webp",
-  "kids-girls-clothing": "/images/category-kids-girls.webp",
-  "girls-clothing": "/images/category-kids-girls.webp",
-  "kids-baby-clothing": "/images/little-citizens.webp",
-  "baby-clothing": "/images/little-citizens.webp",
-  "kids-school-wear": "/images/little-citizens.webp",
-  "school-wear": "/images/little-citizens.webp",
-  "kids-party-wear": "/images/category-kids-girls.webp",
-  "party-wear": "/images/category-kids-girls.webp",
-  "kids-casual-wear": "/images/little-citizens.webp",
-  "casual-wear": "/images/little-citizens.webp",
-  "kids-activewear": "/images/little-citizens.webp",
-  "activewear": "/images/little-citizens.webp",
-  "kids-shoes": "/images/category-kids-shoes.webp",
-  "kids-bags-backpacks": "/images/category-men-accessories.webp",
-  "bags-backpacks": "/images/category-men-accessories.webp",
-  "kids-accessories": "/images/category-men-accessories.webp",
-
-  // Generic Fallbacks
-  clothing: "/images/mens-floor.webp",
-  shoes: "/images/category-men-shoes.webp",
-  accessories: "/images/category-men-accessories.webp",
+  "men-clothing": menClothingImg,
+  "men-shoes": menShoesImg,
+  "men-accessories": menAccessoriesImg,
+  "women-clothing": womenClothingImg,
+  "women-shoes": womenShoesImg,
+  "women-accessories": womenAccessoriesImg,
+  clothing: menClothingImg,
+  shoes: menShoesImg,
+  accessories: menAccessoriesImg,
+  "kids-boys-clothing": kidsBoysClothingImg,
+  "boys-clothing": kidsBoysClothingImg,
+  "kids-girls-clothing": kidsGirlsClothingImg,
+  "girls-clothing": kidsGirlsClothingImg,
+  "kids-baby-clothing": kidsBabyClothingImg,
+  "baby-clothing": kidsBabyClothingImg,
+  "kids-school-wear": kidsSchoolWearImg,
+  "school-wear": kidsSchoolWearImg,
+  "kids-party-wear": kidsPartyWearImg,
+  "party-wear": kidsPartyWearImg,
+  "kids-casual-wear": kidsCasualWearImg,
+  "casual-wear": kidsCasualWearImg,
+  "kids-activewear": kidsActivewearImg,
+  "activewear": kidsActivewearImg,
+  "kids-shoes": kidsShoesImg,
+  "kids-bags-backpacks": kidsBagsBackpacksImg,
+  "bags-backpacks": kidsBagsBackpacksImg,
+  "kids-accessories": kidsAccessoriesImg,
 };
 
 const genderRoutes = {
