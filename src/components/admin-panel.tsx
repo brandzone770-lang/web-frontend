@@ -992,7 +992,7 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                         ) : (
                           <Package className="w-8 h-8 opacity-40" />
                         )}
-                        <span className="absolute top-2 left-2 bg-[#111111] text-[9px] font-extrabold uppercase px-2 py-0.5 rounded text-white border border-[#333333]">
+                        <span className="absolute top-2 left-2 bg-[#111111] text-[9px] font-extrabold uppercase px-2.5 py-1 rounded text-white border border-[#FFD000]/60 shadow-xs">
                           {p.category}
                         </span>
                         <span className="absolute bottom-2 right-2 text-[10px] font-mono text-[#777777] bg-[#F5F5F2]/80 px-1.5 py-0.5 rounded">
@@ -1256,7 +1256,7 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                       className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-5 flex flex-col justify-between"
                     >
                       <div>
-                        <div className="w-10 h-10 rounded-full bg-[#111111] border border-[#FFD000] flex items-center justify-center font-black text-[#FFD000] text-base mb-3">
+                        <div className="w-10 h-10 rounded-full bg-[#111111] border border-[#FFD000]/60 flex items-center justify-center font-black text-[#FFD000] text-base mb-3">
                           {c.name.charAt(0).toUpperCase()}
                         </div>
                         <h4 className="font-extrabold text-[#111111] text-sm">{c.name}</h4>
