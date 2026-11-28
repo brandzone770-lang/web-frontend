@@ -207,21 +207,7 @@ export function SiteNav() {
             >
               {({ isActive }) => (
                 <>
-                  <span>Season Essentials</span>
-                  {isActive && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#FFD000] rounded-full" />
-                  )}
-                </>
-              )}
-            </Link>
-
-            <Link
-              to="/the-edit"
-              className="relative py-2 hover:text-black transition-colors"
-            >
-              {({ isActive }) => (
-                <>
-                  <span>About</span>
+                  <span>New Arrivals</span>
                   {isActive && (
                     <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#FFD000] rounded-full" />
                   )}
@@ -352,15 +338,7 @@ export function SiteNav() {
                         to="/new-arrivals"
                         className="text-base font-bold uppercase tracking-wider text-[#111111] py-3 border-b border-[#E5E5E0] hover:text-[#FFD000] transition-colors"
                       >
-                        Season Essentials
-                      </Link>
-                    </SheetClose>
-                    <SheetClose asChild>
-                      <Link
-                        to="/the-edit"
-                        className="text-base font-bold uppercase tracking-wider text-[#111111] py-3 border-b border-[#E5E5E0] hover:text-[#FFD000] transition-colors"
-                      >
-                        About The Edit
+                        New Arrivals
                       </Link>
                     </SheetClose>
                     <SheetClose asChild>

@@ -22,7 +22,7 @@ function NewArrivalsPage() {
 
   useEffect(() => {
     getProducts()
-      .then((items) => setProducts(items.filter((product) => product.isNew)))
+      .then(setProducts)
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load products"))
       .finally(() => setLoading(false));
   }, []);

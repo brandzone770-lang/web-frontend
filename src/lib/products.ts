@@ -60,7 +60,6 @@ function mapProduct(product: BackendProduct): Product {
 
 export function getCollectionProducts(products: Product[], slug: string): Product[] {
   switch (slug) {
-    case "the-edit":
     case "seasonal-picks":
       return products.filter((product) => product.isNew);
     case "premium-denim":

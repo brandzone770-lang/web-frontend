@@ -230,6 +230,7 @@ export default function App() {
 
         while (current && !visited.has(current.id)) {
           visited.add(current.id);
+          if (!current.active) return false;
           if (current.slug === newProductGender) return true;
           current = current.parentId ? categoriesById.get(current.parentId) : undefined;
         }
@@ -260,6 +261,7 @@ export default function App() {
       const visited = new Set<string>();
       while (current && !visited.has(current.id)) {
         visited.add(current.id);
+        if (!current.active) return false;
         if (current.id === selectedDepartment.id) return true;
         current = current.parentId ? categories.find((item) => item.id === current?.parentId) : undefined;
       }
@@ -611,8 +613,6 @@ export default function App() {
   const toggleCategory = async (category: Category) => {
     try {
       await api.put(`/api/admin/categories/${category.id}`, {
-        ...category,
-        parentId: category.parentId,
         active: !category.active,
       });
       await reloadCategories();
@@ -1360,9 +1360,10 @@ export default function App() {
                                   const visited = new Set<string>();
                                   while (root && root.parentId && !visited.has(root.id)) {
                                     visited.add(root.id);
+                                    if (!root.active) return false;
                                     root = categories.find((item) => item.id === root?.parentId);
                                   }
-                                  return root?.slug === p.gender;
+                                  return root?.active && root.slug === p.gender;
                                 })(),
                             )
                             .map((category) => (
@@ -1499,12 +1500,18 @@ export default function App() {
                           >
                             Edit
                           </button>
-                          <button
-                            onClick={() => toggleCategory(category)}
-                            className="font-extrabold uppercase text-[10px] hover:underline"
-                          >
-                            {category.active ? "Deactivate" : "Activate"}
-                          </button>
+                          {category.parentId || !["men", "women", "kids"].includes(category.slug) ? (
+                            <button
+                              onClick={() => toggleCategory(category)}
+                              className="font-extrabold uppercase text-[10px] hover:underline"
+                            >
+                              {category.active ? "Deactivate" : "Activate"}
+                            </button>
+                          ) : (
+                            <span className="text-[10px] font-extrabold uppercase text-[#777777]">
+                              Department
+                            </span>
+                          )}
                         </td>
                       </tr>
                     ))}

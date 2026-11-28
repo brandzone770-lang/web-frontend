@@ -524,8 +524,9 @@ function ProductPage() {
                 </select>
               </label>
               <label className="block text-xs font-display font-bold uppercase tracking-widest mt-4 mb-2 text-neutral-600">
-                Review Comments
+                Your Review
                 <textarea
+                  name="comment"
                   value={reviewComment}
                   onChange={(event) => setReviewComment(event.target.value)}
                   minLength={3}
@@ -533,9 +534,12 @@ function ProductPage() {
                   required
                   rows={4}
                   className="mt-2 block w-full bg-white rounded-xl border border-neutral-200 px-4 py-3 normal-case text-sm focus:outline-none focus:border-[#111111]"
-                  placeholder="Share details about fit, comfort, and fabric..."
+                  placeholder="Type your review here. Share your thoughts on the product and shopping experience..."
                 />
               </label>
+              <p className="mb-3 text-xs text-neutral-500">
+                Only verified buyers of this product can submit a review.
+              </p>
               {reviewMessage && (
                 <p className="mb-3 text-xs font-display font-bold text-[#111111]">{reviewMessage}</p>
               )}
@@ -552,7 +556,7 @@ function ProductPage() {
               <Link to="/login" className="font-bold text-[#111111] underline">
                 Sign in
               </Link>{" "}
-              to write a review.
+              with the account used to purchase this product to write a review.
             </p>
           )}
         </div>

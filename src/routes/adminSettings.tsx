@@ -1618,7 +1618,7 @@ function AdminSettingsPage() {
                     onChange={(value) => setBannerForm((form) => ({ ...form, ctaText: value }))}
                   />
                   <TextField
-                    label="Destination Link (e.g. /the-edit or /collections/men)"
+                    label="Destination Link (e.g. /collections/men)"
                     value={bannerForm.destinationUrl}
                     onChange={(value) =>
                       setBannerForm((form) => ({ ...form, destinationUrl: value }))

@@ -4,6 +4,7 @@ import { PageShell } from "@/components/page-shell";
 import { getProducts } from "@/lib/products";
 import { formatPrice, type Product } from "@/lib/catalog";
 import { useStorefrontData } from "@/lib/storefront-state";
+import { api } from "@/lib/api";
 import {
   ArrowRight,
   ChevronLeft,
@@ -35,36 +36,15 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const testimonials = [
-  {
-    quote: "Brand Zone is my go-to place for trendy and high-quality fashion. The vibe is amazing!",
-    author: "Dilhani Perera",
-    initials: "DP",
-    rating: 5,
-    role: "Verified Customer",
-  },
-  {
-    quote: "The quality of the heavyweight tees and hoodies easily rivals luxury boutique streetwear. Fast delivery too!",
-    author: "Kasun Jayawardena",
-    initials: "KJ",
-    rating: 5,
-    role: "Verified Customer",
-  },
-  {
-    quote: "Finally a store in Gonawala that understands modern oversized cuts and minimal aesthetic. Highly recommended!",
-    author: "Shenali Fernando",
-    initials: "SF",
-    rating: 5,
-    role: "Verified Customer",
-  },
-  {
-    quote: "Super comfortable fabrics and durable stitching. The drop-shoulder silhouettes fit perfectly.",
-    author: "Ravindu Silva",
-    initials: "RS",
-    rating: 5,
-    role: "Verified Customer",
-  },
-];
+type CustomerReview = {
+  id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  name: string;
+  productName: string;
+  verifiedBuyer: boolean;
+};
 
 function Home() {
   const { data: storefront } = useStorefrontData();
@@ -72,7 +52,10 @@ function Home() {
   const campaigns = storefront?.banners ?? [];
   const [backendProducts, setBackendProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
-  const [testimonialIndex, setTestimonialIndex] = useState(0);
+  const [customerReviews, setCustomerReviews] = useState<CustomerReview[]>([]);
+  const [loadingReviews, setLoadingReviews] = useState(true);
+  const [reviewsError, setReviewsError] = useState("");
+  const [reviewIndex, setReviewIndex] = useState(0);
 
   const wl = useWishlist();
   const cart = useCart();
@@ -87,7 +70,17 @@ function Home() {
   // Display only real products from the backend database
   const displayProducts = backendProducts.slice(0, 6);
 
-  const currentTestimonial = testimonials[testimonialIndex];
+  const currentReview = customerReviews[reviewIndex];
+
+  useEffect(() => {
+    api
+      .get<{ reviews: CustomerReview[] }>("/api/products/reviews", { auth: false })
+      .then((response) => setCustomerReviews(response.reviews))
+      .catch((error) =>
+        setReviewsError(error instanceof Error ? error.message : "Unable to load customer reviews"),
+      )
+      .finally(() => setLoadingReviews(false));
+  }, []);
 
   return (
     <PageShell>
@@ -115,7 +108,7 @@ function Home() {
             <div className="inline-flex items-center gap-2 mb-4">
               <span className="w-8 h-[3px] bg-[#FFD000]" />
               <span className="text-xs md:text-sm font-bold tracking-widest text-white/90 uppercase">
-                {customHero ? (storefront?.settings?.storeName || "Brand Zone") : "The Edit • Autumn '26"}
+                {customHero ? storefront?.settings?.storeName || "Brand Zone" : "Brand Zone"}
               </span>
             </div>
 
@@ -130,18 +123,11 @@ function Home() {
               {customHero?.subtitle || "A curated streetwear destination in Gonawala."}
             </p>
 
-            {/* CTA Buttons */}
+            {/* CTA */}
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
-                to="/the-edit"
-                className="inline-flex items-center gap-2 bg-[#FFD000] text-[#111111] px-7 py-3.5 text-xs font-black uppercase tracking-widest rounded-full hover:bg-white hover:text-black transition-all duration-200 shadow-lg shadow-black/30"
-              >
-                <span>Read the Edit</span>
-                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-              </Link>
-              <Link
                 to="/new-arrivals"
-                className="inline-flex items-center gap-2 bg-transparent text-white border-2 border-white/80 px-7 py-3.5 text-xs font-black uppercase tracking-widest rounded-full hover:bg-white hover:text-[#111111] transition-all duration-200"
+                className="inline-flex items-center gap-2 bg-[#FFD000] text-[#111111] px-7 py-3.5 text-xs font-black uppercase tracking-widest rounded-full hover:bg-white hover:text-black transition-all duration-200 shadow-lg shadow-black/30"
               >
                 <span>Shop New Arrivals</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -350,7 +336,7 @@ function Home() {
         </div>
       </section>
 
-      {/* 5. SEASON ESSENTIALS (6 PRODUCT TILES MATCHING MOCKUP) */}
+      {/* 5. NEW ARRIVALS */}
       <section id="essentials" className="bg-[#FFFFFF] py-16 md:py-24 border-t border-[#E5E5E0]">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           {/* Header */}
@@ -358,14 +344,14 @@ function Home() {
             <div>
               <div className="w-10 h-[3px] bg-[#FFD000] mb-2" />
               <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-[#111111]">
-                Season Essentials
+                New Arrivals
               </h2>
             </div>
             <Link
               to="/new-arrivals"
               className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#111111] hover:text-[#FFD000] transition-colors group"
             >
-              <span>Shop Collection</span>
+              <span>Shop New Arrivals</span>
               <ArrowRight className="w-4 h-4 text-[#FFD000] group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
@@ -495,77 +481,105 @@ function Home() {
         </div>
       </section>
 
-      {/* 7. CUSTOMER TESTIMONIALS CAROUSEL */}
+      {/* 7. CUSTOMER REVIEWS */}
       <section className="bg-white py-16 md:py-24 border-b border-[#E5E5E0]">
         <div className="max-w-3xl mx-auto px-6 text-center">
-          {/* Navigation Controls & Quote Container */}
-          <div className="relative flex items-center justify-between gap-4">
-            {/* Prev Arrow */}
-            <button
-              type="button"
-              onClick={() =>
-                setTestimonialIndex((prev) => (prev === 0 ? testimonials.length - 1 : prev - 1))
-              }
-              aria-label="Previous testimonial"
-              className="w-10 h-10 rounded-full border border-[#E5E5E0] bg-[#F5F5F2] flex items-center justify-center text-[#111111] hover:bg-[#FFD000] hover:border-[#FFD000] transition-colors shrink-0"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-
-            {/* Quote Body */}
-            <div className="flex-1 px-4 py-2">
-              <p className="text-lg md:text-xl font-medium italic text-[#111111] leading-relaxed font-serif">
-                "{currentTestimonial.quote}"
-              </p>
-
-              {/* Author & Star Ratings */}
-              <div className="mt-6 flex flex-col items-center">
-                {/* Modern Minimalist Initials Avatar */}
-                <div className="w-13 h-13 rounded-full bg-[#111111] text-[#FFD000] border-2 border-[#FFD000] flex items-center justify-center font-display font-black text-sm tracking-wider shadow-sm mb-2.5 select-none">
-                  {currentTestimonial.initials}
+          <div className="w-8 h-1 bg-[#FFD000] mx-auto mb-4" />
+          <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-[#111111] mb-8">
+            Customer Reviews
+          </h2>
+          {loadingReviews && (
+            <p className="py-8 text-sm text-[#777777]">Loading customer reviews...</p>
+          )}
+          {!loadingReviews && reviewsError && (
+            <p className="py-8 text-sm text-red-700">{reviewsError}</p>
+          )}
+          {!loadingReviews && !reviewsError && customerReviews.length === 0 && (
+            <p className="py-8 text-sm text-[#777777]">
+              No customer reviews yet. Reviews from verified buyers will appear here.
+            </p>
+          )}
+          {!loadingReviews && !reviewsError && currentReview && (
+            <>
+              <div className="relative flex items-center justify-between gap-4">
+                {customerReviews.length > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setReviewIndex((index) =>
+                        index === 0 ? customerReviews.length - 1 : index - 1,
+                      )
+                    }
+                    aria-label="Previous customer review"
+                    className="w-10 h-10 rounded-full border border-[#E5E5E0] bg-[#F5F5F2] flex items-center justify-center text-[#111111] hover:bg-[#FFD000] hover:border-[#FFD000] transition-colors shrink-0"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                ) : (
+                  <span className="w-10" />
+                )}
+                <div className="flex-1 px-4 py-2">
+                  <p className="text-lg md:text-xl font-medium italic text-[#111111] leading-relaxed font-serif">
+                    “{currentReview.comment}”
+                  </p>
+                  <p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#777777]">
+                    Review for {currentReview.productName}
+                  </p>
+                  <div className="mt-6 flex flex-col items-center">
+                    <div className="w-13 h-13 rounded-full bg-[#111111] text-[#FFD000] border-2 border-[#FFD000] flex items-center justify-center font-display font-black text-sm tracking-wider shadow-sm mb-2.5 select-none">
+                      {currentReview.name
+                        .split(/\s+/)
+                        .map((part) => part[0])
+                        .slice(0, 2)
+                        .join("")
+                        .toUpperCase()}
+                    </div>
+                    <h3 className="text-sm font-extrabold uppercase text-[#111111] tracking-wide">
+                      {currentReview.name}
+                    </h3>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#777777] mt-0.5">
+                      {currentReview.verifiedBuyer ? "Verified Customer" : "Customer"}
+                    </span>
+                    <div className="flex items-center gap-1 mt-1.5 text-[#FFD000]">
+                      {Array.from({ length: 5 }, (_, index) => (
+                        <Star
+                          key={index}
+                          className={`w-3.5 h-3.5 ${index < currentReview.rating ? "fill-[#FFD000] stroke-none" : "fill-none stroke-[#D6D6D0]"}`}
+                        />
+                      ))}
+                    </div>
+                  </div>
                 </div>
-                <h4 className="text-sm font-extrabold uppercase text-[#111111] tracking-wide">
-                  {currentTestimonial.author}
-                </h4>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#777777] mt-0.5">
-                  Verified Customer
-                </span>
-                {/* 5 Yellow Stars */}
-                <div className="flex items-center gap-1 mt-1.5 text-[#FFD000]">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 fill-[#FFD000] stroke-none" />
+                {customerReviews.length > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setReviewIndex((index) => (index + 1) % customerReviews.length)}
+                    aria-label="Next customer review"
+                    className="w-10 h-10 rounded-full border border-[#E5E5E0] bg-[#F5F5F2] flex items-center justify-center text-[#111111] hover:bg-[#FFD000] hover:border-[#FFD000] transition-colors shrink-0"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                ) : (
+                  <span className="w-10" />
+                )}
+              </div>
+              {customerReviews.length > 1 && (
+                <div className="flex items-center justify-center gap-2 mt-8">
+                  {customerReviews.map((review, index) => (
+                    <button
+                      key={review.id}
+                      type="button"
+                      onClick={() => setReviewIndex(index)}
+                      aria-label={`Go to customer review ${index + 1}`}
+                      className={`h-2 rounded-full transition-all duration-300 ${
+                        index === reviewIndex ? "w-6 bg-[#FFD000]" : "w-2 bg-[#E5E5E0]"
+                      }`}
+                    />
                   ))}
                 </div>
-              </div>
-            </div>
-
-            {/* Next Arrow */}
-            <button
-              type="button"
-              onClick={() =>
-                setTestimonialIndex((prev) => (prev === testimonials.length - 1 ? 0 : prev + 1))
-              }
-              aria-label="Next testimonial"
-              className="w-10 h-10 rounded-full border border-[#E5E5E0] bg-[#F5F5F2] flex items-center justify-center text-[#111111] hover:bg-[#FFD000] hover:border-[#FFD000] transition-colors shrink-0"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* Pagination Dots */}
-          <div className="flex items-center justify-center gap-2 mt-8">
-            {testimonials.map((_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setTestimonialIndex(idx)}
-                aria-label={`Go to testimonial ${idx + 1}`}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  idx === testimonialIndex ? "w-6 bg-[#FFD000]" : "w-2 bg-[#E5E5E0]"
-                }`}
-              />
-            ))}
-          </div>
+              )}
+            </>
+          )}
         </div>
       </section>
     </PageShell>

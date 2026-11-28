@@ -29,7 +29,6 @@ import { Route as NewArrivalsRouteImport } from './routes/new-arrivals'
 import { Route as OrderConfirmationRouteImport } from './routes/order-confirmation'
 import { Route as PoliciesRouteImport } from './routes/policies'
 import { Route as RegisterRouteImport } from './routes/register'
-import { Route as TheEditRouteImport } from './routes/the-edit'
 import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as WomenRouteImport } from './routes/women'
 import { Route as CollectionsIndexRouteImport } from './routes/collections.index'
@@ -142,11 +141,6 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TheEditRoute = TheEditRouteImport.update({
-  id: '/the-edit',
-  path: '/the-edit',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const WishlistRoute = WishlistRouteImport.update({
   id: '/wishlist',
   path: '/wishlist',
@@ -224,7 +218,6 @@ export interface FileRoutesByFullPath {
   '/order-confirmation': typeof OrderConfirmationRoute
   '/policies': typeof PoliciesRoute
   '/register': typeof RegisterRoute
-  '/the-edit': typeof TheEditRoute
   '/wishlist': typeof WishlistRoute
   '/women': typeof WomenRouteWithChildren
   '/collections/$slug': typeof CollectionsSlugRoute
@@ -256,7 +249,6 @@ export interface FileRoutesByTo {
   '/order-confirmation': typeof OrderConfirmationRoute
   '/policies': typeof PoliciesRoute
   '/register': typeof RegisterRoute
-  '/the-edit': typeof TheEditRoute
   '/wishlist': typeof WishlistRoute
   '/collections/$slug': typeof CollectionsSlugRoute
   '/kids/$category': typeof KidsCategoryRoute
@@ -290,7 +282,6 @@ export interface FileRoutesById {
   '/order-confirmation': typeof OrderConfirmationRoute
   '/policies': typeof PoliciesRoute
   '/register': typeof RegisterRoute
-  '/the-edit': typeof TheEditRoute
   '/wishlist': typeof WishlistRoute
   '/women': typeof WomenRouteWithChildren
   '/collections/$slug': typeof CollectionsSlugRoute
@@ -326,7 +317,6 @@ export interface FileRouteTypes {
     | '/order-confirmation'
     | '/policies'
     | '/register'
-    | '/the-edit'
     | '/wishlist'
     | '/women'
     | '/collections/$slug'
@@ -358,7 +348,6 @@ export interface FileRouteTypes {
     | '/order-confirmation'
     | '/policies'
     | '/register'
-    | '/the-edit'
     | '/wishlist'
     | '/collections/$slug'
     | '/kids/$category'
@@ -391,7 +380,6 @@ export interface FileRouteTypes {
     | '/order-confirmation'
     | '/policies'
     | '/register'
-    | '/the-edit'
     | '/wishlist'
     | '/women'
     | '/collections/$slug'
@@ -426,7 +414,6 @@ export interface RootRouteChildren {
   OrderConfirmationRoute: typeof OrderConfirmationRoute
   PoliciesRoute: typeof PoliciesRoute
   RegisterRoute: typeof RegisterRoute
-  TheEditRoute: typeof TheEditRoute
   WishlistRoute: typeof WishlistRoute
   WomenRoute: typeof WomenRouteWithChildren
   CollectionsSlugRoute: typeof CollectionsSlugRoute
@@ -576,13 +563,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/the-edit': {
-      id: '/the-edit'
-      path: '/the-edit'
-      fullPath: '/the-edit'
-      preLoaderRoute: typeof TheEditRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/wishlist': {
       id: '/wishlist'
       path: '/wishlist'
@@ -720,7 +700,6 @@ const rootRouteChildren: RootRouteChildren = {
   OrderConfirmationRoute: OrderConfirmationRoute,
   PoliciesRoute: PoliciesRoute,
   RegisterRoute: RegisterRoute,
-  TheEditRoute: TheEditRoute,
   WishlistRoute: WishlistRoute,
   WomenRoute: WomenRouteWithChildren,
   CollectionsSlugRoute: CollectionsSlugRoute,

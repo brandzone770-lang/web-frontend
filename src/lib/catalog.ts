@@ -1,7 +1,6 @@
 import tee from "@/assets/product-tee.jpg";
 import denim from "@/assets/product-denim.jpg";
 import cargo from "@/assets/product-cargo.jpg";
-import hero from "@/assets/hero.jpg";
 import heavyweightTeesImg from "@/assets/collection-heavyweight-tees.jpg";
 import bestSellersImg from "@/assets/collection-best-sellers.jpg";
 import seasonalPicksImg from "@/assets/collection-seasonal-picks.jpg";
@@ -50,7 +49,6 @@ export type Collection = {
 };
 
 export const COLLECTIONS: Collection[] = [
-  { slug: "the-edit", name: "The Edit", blurb: "The buying team's seasonal picks.", cover: hero },
   {
     slug: "premium-denim",
     name: "Premium Denim",
