@@ -1,3 +1,4 @@
+// BrandZone Official Storefront — Gonawala Flagship Edition
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
