@@ -64,4 +64,8 @@
     font-family: "Archivo Black", system-ui, sans-serif;
     letter-spacing: -0.02em;
   }
+  .heading-font {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+  }
 }

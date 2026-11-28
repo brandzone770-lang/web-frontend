@@ -86,25 +86,106 @@ function AccountPage() {
   );
 }
 
-function ProfileForm({ user, onSave }: { user: { name: string; email: string }; onSave: (p: { name?: string; email?: string }) => void }) {
+function ProfileForm({ user, onSave }: { user: { name: string; email: string }; onSave: (p: { name?: string; email?: string }) => Promise<void> | void }) {
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
-  const [password, setPassword] = useState("");
-  const [saved, setSaved] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatusMessage(null);
+    setIsSubmitting(true);
+
+    try {
+      const nameChanged = name.trim() !== user.name;
+      const emailChanged = email.trim() !== user.email;
+      if (nameChanged || emailChanged) {
+        await onSave({ name: name.trim(), email: email.trim() });
+      }
+
+      if (currentPassword || newPassword) {
+        if (!currentPassword) {
+          throw new Error("Current password is required to change password");
+        }
+        if (!newPassword || newPassword.length < 8) {
+          throw new Error("New password must be at least 8 characters");
+        }
+        await api.put<{ message: string }>("/api/users/change-password", {
+          currentPassword,
+          newPassword,
+        });
+        setCurrentPassword("");
+        setNewPassword("");
+        setStatusMessage({
+          type: "success",
+          text: nameChanged || emailChanged
+            ? "Profile and password updated successfully!"
+            : "Password changed successfully!",
+        });
+      } else {
+        setStatusMessage({
+          type: "success",
+          text: "Profile updated successfully!",
+        });
+      }
+    } catch (err: any) {
+      setStatusMessage({
+        type: "error",
+        text: err?.message || "Failed to update profile",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
-    <form onSubmit={(e) => { e.preventDefault(); onSave({ name, email }); setSaved(true); setTimeout(() => setSaved(false), 2000); }} className="space-y-4 max-w-md">
+    <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
       <h2 className="text-2xl uppercase tracking-tighter mb-4">Profile Information</h2>
       <label className="block text-xs font-bold uppercase tracking-widest">Name
-        <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full bg-background border border-brand-dark/20 px-4 py-3 font-normal normal-case" />
+        <input value={name} onChange={(e) => setName(e.target.value)} required className="mt-1 w-full bg-background border border-brand-dark/20 px-4 py-3 font-normal normal-case" />
       </label>
       <label className="block text-xs font-bold uppercase tracking-widest">Email
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full bg-background border border-brand-dark/20 px-4 py-3 font-normal normal-case" />
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="mt-1 w-full bg-background border border-brand-dark/20 px-4 py-3 font-normal normal-case" />
       </label>
-      <label className="block text-xs font-bold uppercase tracking-widest">New Password
-        <input type="password" placeholder="Leave blank to keep current" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full bg-background border border-brand-dark/20 px-4 py-3 font-normal normal-case" />
-      </label>
-      <button type="submit" className="bg-brand-dark text-background px-8 py-3 text-xs font-bold uppercase tracking-widest hover:bg-brand-accent hover:text-brand-dark">Save Changes</button>
-      {saved && <p className="text-sm text-brand-muted">Saved!</p>}
+
+      <div className="pt-4 border-t border-brand-dark/15 space-y-3">
+        <h3 className="text-sm font-bold uppercase tracking-widest">Change Password</h3>
+        <label className="block text-xs font-bold uppercase tracking-widest">Current Password
+          <input
+            type="password"
+            placeholder="Enter current password"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            className="mt-1 w-full bg-background border border-brand-dark/20 px-4 py-3 font-normal normal-case"
+          />
+        </label>
+        <label className="block text-xs font-bold uppercase tracking-widest">New Password
+          <input
+            type="password"
+            placeholder="Min 8 characters (leave blank to keep current)"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            className="mt-1 w-full bg-background border border-brand-dark/20 px-4 py-3 font-normal normal-case"
+          />
+        </label>
+      </div>
+
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        className="bg-brand-dark text-background px-8 py-3 text-xs font-bold uppercase tracking-widest hover:bg-brand-accent hover:text-brand-dark disabled:opacity-50"
+      >
+        {isSubmitting ? "Saving..." : "Save Changes"}
+      </button>
+
+      {statusMessage && (
+        <p className={`text-sm font-medium ${statusMessage.type === "success" ? "text-green-700" : "text-red-600"}`}>
+          {statusMessage.text}
+        </p>
+      )}
     </form>
   );
 }

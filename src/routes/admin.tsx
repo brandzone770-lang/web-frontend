@@ -61,7 +61,14 @@ const navItems = [
 ] as const;
 
 const money = (value: number, currency?: string) => formatPrice(Math.round(value), currency);
-const date = (value: string) => new Date(value).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+const date = (value: string) => {
+  if (!value) return "—";
+  try {
+    return new Date(value).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+  } catch {
+    return value;
+  }
+};
 
 function AdminDashboard() {
   const { user, loading: authLoading, logout } = useAuth();

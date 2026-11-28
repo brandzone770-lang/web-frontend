@@ -332,7 +332,7 @@ export default function App() {
   const mapOrder = (o: any): Order => ({
     id: String(o.id),
     customer: String(o.user?.name ?? o.customerName ?? "Guest"),
-    date: o.createdAt ? new Date(o.createdAt).toLocaleDateString() : "—",
+    date: o.createdAt ? new Date(o.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }) : "—",
     items: Array.isArray(o.items)
       ? o.items
           .map((item: any) => {
@@ -363,7 +363,7 @@ export default function App() {
       ordersCount: Number(c.totalOrders ?? c.orders?.length ?? 0),
       spent: Number(c.totalSpent ?? 0),
       lastOrder: c.lastOrder?.createdAt
-        ? new Date(c.lastOrder.createdAt).toLocaleDateString()
+        ? new Date(c.lastOrder.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" })
         : "—",
     };
   };
@@ -935,12 +935,6 @@ export default function App() {
 
   return (
     <div className="flex h-screen w-screen bg-[#f1ede6] text-[#1b3b2b] font-sans overflow-hidden select-none">
-      {/* Import Montserrat font */}
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
-        .heading-font { font-family: 'Montserrat', sans-serif; font-weight: 800; }
-      `}</style>
-
       {}
       <aside className="w-64 bg-[#e8e0d3] border-r border-[#ded6c4] flex flex-col justify-between p-5 flex-shrink-0">
         <div>
@@ -2463,7 +2457,6 @@ export default function App() {
                     setCategoryGender(event.target.value as Gender);
                     setCategoryParentId("");
                     setCategoryPathIds([]);
-                    setCategoryOptionType("inherit");
                   }}
                   className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs"
                 >

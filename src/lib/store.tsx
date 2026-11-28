@@ -93,6 +93,7 @@ type BackendOrder = {
 type AuthState = {
   user: User | null;
   loading: boolean;
+  isMounted: boolean;
   login: (email: string, password: string, remember?: boolean) => Promise<void>;
   loginWithGoogle: (credential: string, remember?: boolean) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
@@ -184,6 +185,7 @@ function mapUser(
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isMounted, setIsMounted] = useState(false);
   const authRequestId = useRef(0);
 
   const loadCurrentUser = useCallback(async () => {
@@ -223,6 +225,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    setIsMounted(true);
     void loadCurrentUser();
   }, [loadCurrentUser]);
 
@@ -455,8 +458,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthState>(
     () => ({
-      user,
-      loading,
+      user: isMounted ? user : null,
+      loading: isMounted ? loading : true,
+      isMounted,
       login,
       loginWithGoogle,
       register,
@@ -468,7 +472,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       removePaymentMethod,
       addOrder,
     }),
-    [user, loading],
+    [user, loading, isMounted],
   );
 
   return (

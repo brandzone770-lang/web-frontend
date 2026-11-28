@@ -60,7 +60,7 @@ function ProductPage() {
   const cart = useCart();
   const wl = useWishlist();
   const initialVariant =
-    product.variants?.find((variant) => variant.stock > 0) ?? product.variants?.[0];
+    product.variants?.find((variant: any) => variant.stock > 0) ?? product.variants?.[0];
   const [activeImg, setActiveImg] = useState(product.gallery[0]);
   const [imageFailed, setImageFailed] = useState(false);
   const [size, setSize] = useState(initialVariant?.size ?? product.sizes[2] ?? product.sizes[0]);
@@ -97,22 +97,22 @@ function ProductPage() {
   }, [product.id]);
 
   const selectedVariant = product.variants?.find(
-    (variant) => variant.size === size && variant.color === color,
+    (variant: any) => variant.size === size && variant.color === color,
   );
   const selectedStock = product.variants ? (selectedVariant?.stock ?? 0) : product.stock;
   const isSelectionInStock = selectedStock > 0;
   const guideSizes = Array.from(
     new Set([
-      ...(product.sizeGuide?.map((row) => row.size).filter(Boolean) ?? []),
+      ...(product.sizeGuide?.map((row: any) => row.size).filter(Boolean) ?? []),
       ...(product.sizes ?? []),
     ]),
   );
   const selectedSizeGuide = product.sizeGuide?.find(
-    (row) => row.size.toLowerCase() === size.toLowerCase(),
+    (row: any) => row.size.toLowerCase() === size.toLowerCase(),
   );
   const hasVariant = (variantSize: string, variantColor: string) =>
     product.variants?.some(
-      (variant) =>
+      (variant: any) =>
         variant.size === variantSize && variant.color === variantColor && variant.stock > 0,
     ) ?? true;
   const add = () => cart.add({ productId: product.id, size, color, quantity: qty });
@@ -242,7 +242,7 @@ function ProductPage() {
                     disabled={
                       product.variants
                         ? !product.variants.some(
-                            (variant) => variant.size === s && variant.stock > 0,
+                            (variant: any) => variant.size === s && variant.stock > 0,
                           )
                         : false
                     }
@@ -250,7 +250,7 @@ function ProductPage() {
                       setSize(s);
                       setQty(1);
                       const matchingVariant = product.variants?.find(
-                        (variant) => variant.size === s && variant.imageUrl,
+                        (variant: any) => variant.size === s && variant.imageUrl,
                       );
                       if (matchingVariant?.imageUrl) {
                         setActiveImg(matchingVariant.imageUrl);

@@ -252,12 +252,6 @@ export default function App() {
 
     return (
         <div className="flex h-screen w-screen bg-[#f1ede6] text-[#1b3b2b] font-sans overflow-hidden select-none">
-            {/* Import Montserrat font */}
-            <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
-        .heading-font { font-family: 'Montserrat', sans-serif; font-weight: 800; }
-      `}</style>
-
             { }
             <aside className="w-64 bg-[#e8e0d3] border-r border-[#ded6c4] flex flex-col justify-between p-5 flex-shrink-0">
                 <div>

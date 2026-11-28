@@ -64,24 +64,41 @@ const categoryRoutes = {
   kids: "/kids/$category",
 } as const;
 
-export function GenderView({ slug }: { slug: "men" | "women" | "kids" }) {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
+export function GenderView({
+  slug,
+  initialCategories,
+}: {
+  slug: "men" | "women" | "kids";
+  initialCategories?: Category[];
+}) {
+  const [categories, setCategories] = useState<Category[]>(initialCategories ?? []);
+  const [loading, setLoading] = useState(!initialCategories || initialCategories.length === 0);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (initialCategories && initialCategories.length > 0) {
+      setCategories(initialCategories);
+      setLoading(false);
+      return;
+    }
     getCategories(slug)
-      .then(setCategories)
+      .then((cats) => {
+        setCategories(cats);
+        setError("");
+      })
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load categories"))
       .finally(() => setLoading(false));
-  }, [slug]);
+  }, [slug, initialCategories]);
 
   const department = { men: "Men", women: "Women", kids: "Kids" }[slug];
-  const groups = categories.filter(
-    (category) =>
-      category.parent?.slug === slug ||
-      (category.parentId && categories.find((c) => c.id === category.parentId)?.slug === slug),
-  );
+  const groups = useMemo(() => {
+    const directGroups = categories.filter(
+      (category) =>
+        category.parent?.slug === slug ||
+        (category.parentId && categories.find((c) => c.id === category.parentId)?.slug === slug),
+    );
+    return directGroups.length > 0 ? directGroups : categories;
+  }, [categories, slug]);
   return (
     <PageShell>
       <PageHero
