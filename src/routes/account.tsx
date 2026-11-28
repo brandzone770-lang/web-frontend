@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { PageShell } from "@/components/page-shell";
 import { useAuth } from "@/lib/store";
 import { formatPrice } from "@/lib/catalog";
-import { LogOut, Trash2, Plus } from "lucide-react";
+import { LogOut, Trash2, Plus, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/account")({
   head: () => ({ meta: [{ title: "My Account — Brand Zone" }] }),
@@ -31,7 +31,7 @@ function AccountPage() {
     return (
       <PageShell>
         <div className="max-w-6xl mx-auto px-6 py-24 text-center">
-          <p className="text-xs uppercase tracking-[0.2em] font-bold text-brand-muted animate-pulse">
+          <p className="text-xs font-display uppercase tracking-[0.2em] font-bold text-neutral-400 animate-pulse">
             Loading your account...
           </p>
         </div>
@@ -42,26 +42,51 @@ function AccountPage() {
   if (!user) return null;
 
   const tabs = [
-    ["profile", "Profile"], ["addresses", "Addresses"], ["payment", "Payment"], ["orders", "Orders"], ["settings", "Settings"],
+    ["profile", "Profile"],
+    ["addresses", "Addresses"],
+    ["payment", "Payment"],
+    ["orders", "Orders"],
+    ["settings", "Settings"],
   ] as const;
 
   return (
     <PageShell>
-      <div className="max-w-6xl mx-auto px-6 md:px-8 py-12 md:py-16">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+      <div className="max-w-6xl mx-auto px-6 md:px-8 py-10 md:py-16">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-10 pb-4 border-b border-neutral-200">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-muted mb-2">Welcome back</p>
-            <h1 className="text-4xl md:text-5xl uppercase tracking-tighter">{user.name}</h1>
+            <div className="w-8 h-1 bg-[#FFD000] mb-3" />
+            <p className="text-xs font-display font-bold uppercase tracking-[0.25em] text-neutral-500 mb-1">
+              Member Profile
+            </p>
+            <h1 className="text-3xl md:text-5xl font-display font-black uppercase tracking-tight text-[#111111]">
+              {user.name}
+            </h1>
           </div>
-          <button onClick={() => { logout(); navigate({ to: "/" }); }} className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest border border-brand-dark px-5 py-3 hover:bg-brand-dark hover:text-background">
-            <LogOut className="w-4 h-4" /> Logout
+          <button
+            onClick={() => {
+              logout();
+              navigate({ to: "/" });
+            }}
+            className="flex items-center gap-2 text-xs font-display font-bold uppercase tracking-wider rounded-full border border-neutral-300 px-5 py-2.5 hover:border-[#111111] hover:bg-[#111111] hover:text-white transition-all cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" /> Sign Out
           </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible">
+          <nav className="flex md:flex-col gap-2 overflow-x-auto md:overflow-visible pb-2 md:pb-0">
             {tabs.map(([id, label]) => (
-              <button key={id} onClick={() => setTab(id)} className={`text-left text-xs font-bold uppercase tracking-widest px-4 py-3 whitespace-nowrap ${tab === id ? "bg-brand-dark text-background" : "hover:bg-muted"}`}>{label}</button>
+              <button
+                key={id}
+                onClick={() => setTab(id)}
+                className={`text-left text-xs font-display font-bold uppercase tracking-wider px-5 py-3 rounded-xl whitespace-nowrap transition-all cursor-pointer ${
+                  tab === id
+                    ? "bg-[#111111] text-white shadow-xs"
+                    : "bg-[#F5F5F2] text-[#111111] hover:bg-neutral-200"
+                }`}
+              >
+                {label}
+              </button>
             ))}
           </nav>
 
@@ -86,7 +111,13 @@ function AccountPage() {
   );
 }
 
-function ProfileForm({ user, onSave }: { user: { name: string; email: string }; onSave: (p: { name?: string; email?: string }) => Promise<void> | void }) {
+function ProfileForm({
+  user,
+  onSave,
+}: {
+  user: { name: string; email: string };
+  onSave: (p: { name?: string; email?: string }) => Promise<void> | void;
+}) {
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -142,33 +173,52 @@ function ProfileForm({ user, onSave }: { user: { name: string; email: string }; 
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
-      <h2 className="text-2xl uppercase tracking-tighter mb-4">Profile Information</h2>
-      <label className="block text-xs font-bold uppercase tracking-widest">Name
-        <input value={name} onChange={(e) => setName(e.target.value)} required className="mt-1 w-full bg-background border border-brand-dark/20 px-4 py-3 font-normal normal-case" />
+    <form onSubmit={handleSubmit} className="space-y-5 max-w-md bg-[#F5F5F2] rounded-2xl p-6 sm:p-8 border border-neutral-200/80">
+      <h2 className="text-xl font-display font-black uppercase tracking-tight text-[#111111]">
+        Profile Information
+      </h2>
+      <label className="block text-xs font-display font-bold uppercase tracking-widest text-neutral-600">
+        Full Name
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+          className="mt-1.5 w-full bg-white rounded-xl border border-neutral-200 px-4 py-3 font-normal normal-case text-sm focus:outline-none focus:border-[#111111]"
+        />
       </label>
-      <label className="block text-xs font-bold uppercase tracking-widest">Email
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="mt-1 w-full bg-background border border-brand-dark/20 px-4 py-3 font-normal normal-case" />
+      <label className="block text-xs font-display font-bold uppercase tracking-widest text-neutral-600">
+        Email Address
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          className="mt-1.5 w-full bg-white rounded-xl border border-neutral-200 px-4 py-3 font-normal normal-case text-sm focus:outline-none focus:border-[#111111]"
+        />
       </label>
 
-      <div className="pt-4 border-t border-brand-dark/15 space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-widest">Change Password</h3>
-        <label className="block text-xs font-bold uppercase tracking-widest">Current Password
+      <div className="pt-4 border-t border-neutral-200 space-y-4">
+        <h3 className="text-xs font-display font-black uppercase tracking-wider text-[#111111]">
+          Change Password
+        </h3>
+        <label className="block text-xs font-display font-bold uppercase tracking-widest text-neutral-600">
+          Current Password
           <input
             type="password"
             placeholder="Enter current password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            className="mt-1 w-full bg-background border border-brand-dark/20 px-4 py-3 font-normal normal-case"
+            className="mt-1.5 w-full bg-white rounded-xl border border-neutral-200 px-4 py-3 font-normal normal-case text-sm focus:outline-none focus:border-[#111111]"
           />
         </label>
-        <label className="block text-xs font-bold uppercase tracking-widest">New Password
+        <label className="block text-xs font-display font-bold uppercase tracking-widest text-neutral-600">
+          New Password
           <input
             type="password"
             placeholder="Min 8 characters (leave blank to keep current)"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="mt-1 w-full bg-background border border-brand-dark/20 px-4 py-3 font-normal normal-case"
+            className="mt-1.5 w-full bg-white rounded-xl border border-neutral-200 px-4 py-3 font-normal normal-case text-sm focus:outline-none focus:border-[#111111]"
           />
         </label>
       </div>
@@ -176,76 +226,137 @@ function ProfileForm({ user, onSave }: { user: { name: string; email: string }; 
       <button
         type="submit"
         disabled={isSubmitting}
-        className="bg-brand-dark text-background px-8 py-3 text-xs font-bold uppercase tracking-widest hover:bg-brand-accent hover:text-brand-dark disabled:opacity-50"
+        className="bg-[#FFD000] text-[#111111] px-8 py-3.5 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm cursor-pointer disabled:opacity-50"
       >
         {isSubmitting ? "Saving..." : "Save Changes"}
       </button>
 
       {statusMessage && (
-        <p className={`text-sm font-medium ${statusMessage.type === "success" ? "text-green-700" : "text-red-600"}`}>
+        <div className={`p-3 rounded-xl text-xs font-display font-bold ${statusMessage.type === "success" ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-red-50 text-red-700 border border-red-200"}`}>
           {statusMessage.text}
-        </p>
+        </div>
       )}
     </form>
   );
 }
 
-function Addresses({ addresses, onAdd, onRemove }: { addresses: any[]; onAdd: (a: any) => void; onRemove: (id: string) => void }) {
+function Addresses({
+  addresses,
+  onAdd,
+  onRemove,
+}: {
+  addresses: any[];
+  onAdd: (a: any) => void;
+  onRemove: (id: string) => void;
+}) {
   const [show, setShow] = useState(false);
   const [form, setForm] = useState({ label: "Home", fullName: "", line1: "", line2: "", city: "", postalCode: "", country: "Sri Lanka", phone: "" });
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl uppercase tracking-tighter">Saved Addresses</h2>
-        <button onClick={() => setShow((s) => !s)} className="flex items-center gap-1 text-xs font-bold uppercase tracking-widest hover:text-brand-accent">
-          <Plus className="w-4 h-4" /> Add
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-display font-black uppercase tracking-tight text-[#111111]">
+          Saved Addresses
+        </h2>
+        <button
+          onClick={() => setShow((s) => !s)}
+          className="flex items-center gap-1.5 text-xs font-display font-bold uppercase tracking-wider bg-[#FFD000] text-[#111111] px-4 py-2 rounded-full hover:bg-black hover:text-white transition-colors cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" /> Add Address
         </button>
       </div>
-      {addresses.length === 0 && <p className="text-muted-foreground">No saved addresses.</p>}
+      {addresses.length === 0 && (
+        <p className="text-neutral-500 text-sm bg-[#F5F5F2] rounded-2xl p-6">No saved addresses yet.</p>
+      )}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {addresses.map((a) => (
-          <div key={a.id} className="border border-brand-dark/10 p-5">
-            <p className="text-xs font-bold uppercase tracking-widest text-brand-muted">{a.label}</p>
-            <p className="mt-2 font-bold">{a.fullName}</p>
-            <p className="text-sm">{a.line1}{a.line2 ? `, ${a.line2}` : ""}</p>
-            <p className="text-sm">{a.city}, {a.postalCode}</p>
-            <p className="text-sm">{a.country} · {a.phone}</p>
-            <button onClick={() => onRemove(a.id)} className="mt-3 text-xs font-bold uppercase tracking-widest text-red-700 hover:underline flex items-center gap-1">
-              <Trash2 className="w-3 h-3" /> Remove
+          <div key={a.id} className="rounded-2xl bg-[#F5F5F2] border border-neutral-200/80 p-5">
+            <span className="text-[10px] font-display font-black uppercase tracking-wider bg-[#FFD000] text-[#111111] px-2.5 py-0.5 rounded-md">
+              {a.label}
+            </span>
+            <p className="mt-3 font-display font-bold text-sm text-[#111111]">{a.fullName}</p>
+            <p className="text-xs text-neutral-600 mt-1">{a.line1}{a.line2 ? `, ${a.line2}` : ""}</p>
+            <p className="text-xs text-neutral-600">{a.city}, {a.postalCode}</p>
+            <p className="text-xs text-neutral-500 mt-1">{a.country} · {a.phone}</p>
+            <button
+              onClick={() => onRemove(a.id)}
+              className="mt-4 text-xs font-display font-bold uppercase tracking-wider text-red-600 hover:text-red-800 flex items-center gap-1 transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" /> Remove
             </button>
           </div>
         ))}
       </div>
       {show && (
-        <form onSubmit={(e) => { e.preventDefault(); onAdd(form); setShow(false); }} className="mt-6 border border-brand-dark/10 p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onAdd(form);
+            setShow(false);
+          }}
+          className="mt-6 rounded-2xl bg-[#F5F5F2] border border-neutral-200/80 p-6 grid grid-cols-1 sm:grid-cols-2 gap-3"
+        >
           {(["label", "fullName", "line1", "line2", "city", "postalCode", "phone"] as const).map((f) => (
-            <input key={f} required={f !== "line2"} placeholder={f.replace(/([A-Z])/g, " $1")} value={(form as any)[f]} onChange={(e) => setForm({ ...form, [f]: e.target.value })} className={`bg-background border border-brand-dark/20 px-3 py-3 text-sm ${f === "line1" || f === "line2" ? "sm:col-span-2" : ""}`} />
+            <input
+              key={f}
+              required={f !== "line2"}
+              placeholder={f.replace(/([A-Z])/g, " $1")}
+              value={(form as any)[f]}
+              onChange={(e) => setForm({ ...form, [f]: e.target.value })}
+              className={`bg-white rounded-xl border border-neutral-200 px-4 py-2.5 text-sm ${
+                f === "line1" || f === "line2" ? "sm:col-span-2" : ""
+              }`}
+            />
           ))}
-          <button type="submit" className="sm:col-span-2 bg-brand-dark text-background px-6 py-3 text-xs font-bold uppercase tracking-widest">Save Address</button>
+          <button
+            type="submit"
+            className="sm:col-span-2 bg-[#111111] text-white py-3 rounded-full text-xs font-display font-black uppercase tracking-wider hover:bg-neutral-800 transition-colors"
+          >
+            Save Address
+          </button>
         </form>
       )}
     </div>
   );
 }
 
-function Payment({ methods, onAdd, onRemove }: { methods: any[]; onAdd: (p: any) => void; onRemove: (id: string) => void }) {
+function Payment({
+  methods,
+  onAdd,
+  onRemove,
+}: {
+  methods: any[];
+  onAdd: (p: any) => void;
+  onRemove: (id: string) => void;
+}) {
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl uppercase tracking-tighter">Payment Methods</h2>
-        <button onClick={() => onAdd({ brand: "Visa", last4: String(Math.floor(1000 + Math.random() * 8999)) })} className="flex items-center gap-1 text-xs font-bold uppercase tracking-widest hover:text-brand-accent">
-          <Plus className="w-4 h-4" /> Add Card
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-display font-black uppercase tracking-tight text-[#111111]">
+          Payment Methods
+        </h2>
+        <button
+          onClick={() => onAdd({ brand: "Visa", last4: String(Math.floor(1000 + Math.random() * 8999)) })}
+          className="flex items-center gap-1.5 text-xs font-display font-bold uppercase tracking-wider bg-[#FFD000] text-[#111111] px-4 py-2 rounded-full hover:bg-black hover:text-white transition-colors cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" /> Add Card
         </button>
       </div>
-      {methods.length === 0 ? <p className="text-muted-foreground">No saved cards.</p> : (
+      {methods.length === 0 ? (
+        <p className="text-neutral-500 text-sm bg-[#F5F5F2] rounded-2xl p-6">No saved cards.</p>
+      ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {methods.map((m) => (
-            <div key={m.id} className="border border-brand-dark/10 p-5 flex items-center justify-between">
+            <div key={m.id} className="rounded-2xl bg-[#F5F5F2] border border-neutral-200/80 p-5 flex items-center justify-between">
               <div>
-                <p className="font-bold">{m.brand}</p>
-                <p className="text-sm text-muted-foreground">•••• {m.last4}</p>
+                <p className="font-display font-bold text-sm text-[#111111]">{m.brand}</p>
+                <p className="text-xs text-neutral-500 mt-0.5">•••• {m.last4}</p>
               </div>
-              <button onClick={() => onRemove(m.id)} className="text-xs font-bold uppercase tracking-widest text-red-700 hover:underline">Remove</button>
+              <button
+                onClick={() => onRemove(m.id)}
+                className="text-xs font-display font-bold uppercase tracking-wider text-red-600 hover:text-red-800 cursor-pointer"
+              >
+                Remove
+              </button>
             </div>
           ))}
         </div>
@@ -318,11 +429,7 @@ function Orders({ orders }: { orders: any[] }) {
         })),
       );
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load orders",
-      );
+      setError(err instanceof Error ? err.message : "Failed to load orders");
     } finally {
       setLoading(false);
     }
@@ -333,25 +440,16 @@ function Orders({ orders }: { orders: any[] }) {
   }, []);
 
   const cancelOrder = async (orderId: string) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to cancel this order?",
-    );
-
+    const confirmed = window.confirm("Are you sure you want to cancel this order?");
     if (!confirmed) return;
 
     try {
       setCancellingId(orderId);
       setError("");
-
       await api.put(`/api/orders/${orderId}/cancel`);
-
       await loadOrders();
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to cancel order",
-      );
+      setError(err instanceof Error ? err.message : "Failed to cancel order");
     } finally {
       setCancellingId(null);
     }
@@ -359,22 +457,22 @@ function Orders({ orders }: { orders: any[] }) {
 
   return (
     <div>
-      <h2 className="text-2xl uppercase tracking-tighter mb-4">
+      <h2 className="text-xl font-display font-black uppercase tracking-tight text-[#111111] mb-6">
         Order History
       </h2>
 
       {error && (
-        <div className="mb-4 border border-red-700 p-4 text-sm text-red-700">
+        <div className="mb-4 rounded-xl bg-red-50 border border-red-200 p-4 text-xs text-red-700">
           {error}
         </div>
       )}
 
       {loading ? (
-        <p className="text-sm uppercase tracking-widest">
+        <p className="text-xs font-display font-bold uppercase tracking-widest text-neutral-400 animate-pulse">
           Loading orders...
         </p>
       ) : localOrders.length === 0 ? (
-        <p className="text-muted-foreground">
+        <p className="text-neutral-500 text-sm bg-[#F5F5F2] rounded-2xl p-6">
           No orders yet.
         </p>
       ) : (
@@ -383,42 +481,34 @@ function Orders({ orders }: { orders: any[] }) {
             const canCancel = o.status === "Processing";
 
             return (
-              <div
-                key={o.id}
-                className="border border-brand-dark/10 p-5"
-              >
-                <div className="flex flex-wrap gap-4 justify-between items-baseline">
+              <div key={o.id} className="rounded-2xl bg-[#F5F5F2] border border-neutral-200/80 p-5 sm:p-6">
+                <div className="flex flex-wrap gap-4 justify-between items-baseline pb-3 border-b border-neutral-200">
                   <div>
-                    <p className="font-bold">{o.id}</p>
-
-                    <p className="text-xs text-muted-foreground uppercase tracking-widest">
+                    <p className="font-display font-black text-sm text-[#111111]">Order #{o.id.slice(0, 8)}</p>
+                    <p className="text-[11px] text-neutral-500 font-sans mt-0.5">
                       {new Date(o.date).toDateString()}
                     </p>
                   </div>
 
-                  <span className="text-xs font-bold uppercase tracking-widest bg-brand-accent text-brand-dark px-3 py-1">
+                  <span className="text-[10px] font-display font-black uppercase tracking-wider bg-[#FFD000] text-[#111111] px-3 py-1 rounded-full">
                     {o.status}
                   </span>
 
-                  <p className="font-black">
+                  <p className="font-display font-black text-base text-[#111111]">
                     {formatPrice(o.total)}
                   </p>
                 </div>
 
-                <ul className="mt-3 text-sm space-y-1">
+                <ul className="mt-3 text-xs space-y-1.5 font-sans">
                   {o.items.map((item: any, index: number) => (
-                    <li key={index}>
-                      {item.name} × {item.quantity} (
-                      {item.size}/{item.color})
+                    <li key={index} className="text-neutral-700">
+                      <span className="font-bold text-[#111111]">{item.name}</span> × {item.quantity} ({item.size}/{item.color})
                     </li>
                   ))}
                 </ul>
 
-                <p className="mt-3 text-xs text-muted-foreground uppercase tracking-widest">
-                  Est. Delivery:{" "}
-                  {new Date(
-                    o.estimatedDelivery,
-                  ).toDateString()}
+                <p className="mt-3 text-[11px] text-neutral-500 font-display font-bold uppercase tracking-wider">
+                  Est. Delivery: {new Date(o.estimatedDelivery).toDateString()}
                 </p>
 
                 {canCancel && (
@@ -426,11 +516,9 @@ function Orders({ orders }: { orders: any[] }) {
                     type="button"
                     onClick={() => cancelOrder(o.id)}
                     disabled={cancellingId === o.id}
-                    className="mt-4 border border-red-700 text-red-700 px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-red-700 hover:text-background disabled:opacity-50"
+                    className="mt-4 rounded-full border border-red-300 text-red-600 px-4 py-2 text-xs font-display font-bold uppercase tracking-wider hover:bg-red-600 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    {cancellingId === o.id
-                      ? "Cancelling..."
-                      : "Cancel Order"}
+                    {cancellingId === o.id ? "Cancelling..." : "Cancel Order"}
                   </button>
                 )}
               </div>
@@ -444,15 +532,24 @@ function Orders({ orders }: { orders: any[] }) {
 
 function Settings() {
   return (
-    <div className="space-y-4">
-      <h2 className="text-2xl uppercase tracking-tighter">Account Settings</h2>
-      <p className="text-muted-foreground">Email preferences, notifications, and privacy controls.</p>
-      <div className="space-y-2">
-        {["Marketing emails", "Order updates", "New arrival alerts"].map((s) => (
-          <label key={s} className="flex items-center gap-2"><input type="checkbox" defaultChecked /> {s}</label>
+    <div className="space-y-5 bg-[#F5F5F2] rounded-2xl p-6 sm:p-8 border border-neutral-200/80">
+      <h2 className="text-xl font-display font-black uppercase tracking-tight text-[#111111]">
+        Account Preferences
+      </h2>
+      <p className="text-neutral-500 text-xs">Manage notification channels and communications from Brand Zone.</p>
+      <div className="space-y-3">
+        {["Marketing announcements & seasonal drops", "Order status & dispatch SMS alerts", "New arrival priority alerts"].map((s) => (
+          <label key={s} className="flex items-center gap-3 text-xs font-display font-bold uppercase tracking-wider text-[#111111] cursor-pointer">
+            <input type="checkbox" defaultChecked className="accent-[#111111] w-4 h-4 rounded" />
+            {s}
+          </label>
         ))}
       </div>
-      <Link to="/wishlist" className="inline-block mt-4 text-xs font-bold uppercase tracking-widest underline">View Wishlist</Link>
+      <div className="pt-4 border-t border-neutral-200">
+        <Link to="/wishlist" className="inline-block text-xs font-display font-bold uppercase tracking-widest text-[#111111] hover:text-[#FFD000] underline transition-colors">
+          View Saved Wishlist →
+        </Link>
+      </div>
     </div>
   );
 }

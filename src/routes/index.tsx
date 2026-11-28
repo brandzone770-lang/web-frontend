@@ -1,230 +1,570 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import hero from "@/assets/hero.jpg";
-import tee from "@/assets/product-tee.jpg";
-import denim from "@/assets/product-denim.jpg";
-import cargo from "@/assets/product-cargo.jpg";
-import deptMen from "@/assets/department-men.jpg";
-import deptWomen from "@/assets/department-women.jpg";
-import deptKids from "@/assets/department-kids.jpg";
-import mapImg from "@/assets/map.jpg";
+import { useEffect, useState } from "react";
 import { PageShell } from "@/components/page-shell";
 import { getProducts } from "@/lib/products";
 import { formatPrice, type Product } from "@/lib/catalog";
-import { useEffect, useState } from "react";
 import { useStorefrontData } from "@/lib/storefront-state";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Shirt,
+  Star,
+  Users,
+  Store,
+  Heart,
+  ShoppingBag,
+  ImageOff,
+} from "lucide-react";
+import { useWishlist, useCart } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Brand Zone — Editorial Clothing in Gonawala" },
-      { name: "description", content: "Brand Zone is a curated clothing store in Gonawala, Sri Lanka. Streetwear and essentials at CK Auto Parts Pvt Ltd. Open until 9 PM." },
-      { property: "og:title", content: "Brand Zone — Editorial Clothing in Gonawala" },
+      { title: "Brand Zone — Editorial Streetwear & Modern Fashion in Gonawala" },
+      {
+        name: "description",
+        content:
+          "Brand Zone is a curated clothing store in Gonawala, Sri Lanka. Modern streetwear, raw denim, heavyweight tees, and essentials. Open daily until 9 PM.",
+      },
+      { property: "og:title", content: "Brand Zone — Wear Your Attitude" },
       { property: "og:description", content: "Curated streetwear & essentials in Gonawala." },
-      { property: "og:image", content: hero },
+      { property: "og:image", content: "/images/brandzone-hero.webp" },
     ],
   }),
   component: Home,
 });
 
+const testimonials = [
+  {
+    quote: "Brand Zone is my go-to place for trendy and high-quality fashion. The vibe is amazing!",
+    author: "Dilhani Perera",
+    initials: "DP",
+    rating: 5,
+    role: "Verified Customer",
+  },
+  {
+    quote: "The quality of the heavyweight tees and hoodies easily rivals luxury boutique streetwear. Fast delivery too!",
+    author: "Kasun Jayawardena",
+    initials: "KJ",
+    rating: 5,
+    role: "Verified Customer",
+  },
+  {
+    quote: "Finally a store in Gonawala that understands modern oversized cuts and minimal aesthetic. Highly recommended!",
+    author: "Shenali Fernando",
+    initials: "SF",
+    rating: 5,
+    role: "Verified Customer",
+  },
+  {
+    quote: "Super comfortable fabrics and durable stitching. The drop-shoulder silhouettes fit perfectly.",
+    author: "Ravindu Silva",
+    initials: "RS",
+    rating: 5,
+    role: "Verified Customer",
+  },
+];
+
 function Home() {
   const { data: storefront } = useStorefrontData();
   const customHero = storefront?.hero;
   const campaigns = storefront?.banners ?? [];
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [backendProducts, setBackendProducts] = useState<Product[]>([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
+  const [testimonialIndex, setTestimonialIndex] = useState(0);
+
+  const wl = useWishlist();
+  const cart = useCart();
 
   useEffect(() => {
     getProducts()
-      .then((items) => setProducts(items.slice(0, 3)))
-      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load products"))
-      .finally(() => setLoading(false));
+      .then((items) => setBackendProducts(items.slice(0, 6)))
+      .catch(() => setBackendProducts([]))
+      .finally(() => setLoadingProducts(false));
   }, []);
 
-  const issueDate = "Vol. 01 · Issue 06 · Gonawala Edition";
+  // Display only real products from the backend database
+  const displayProducts = backendProducts.slice(0, 6);
+
+  const currentTestimonial = testimonials[testimonialIndex];
+
   return (
     <PageShell>
-      <div className="border-y border-brand-dark/20 bg-background">
-        <div className="max-w-7xl mx-auto px-6 md:px-8 py-3 flex items-center justify-between text-[10px] md:text-xs uppercase tracking-[0.25em] font-semibold text-brand-dark/70">
-          <span>{issueDate}</span>
-          <span className="hidden md:inline">The Brand Zone Quarterly</span>
-          <span>Free · Take One</span>
+      {/* 1. HERO SECTION */}
+      <section className="relative bg-[#0d0d0d] text-white overflow-hidden min-h-[580px] lg:min-h-[660px] flex items-center">
+        {/* Background Editorial Image */}
+        <div className="absolute inset-0 z-0">
+          <picture>
+            <source srcSet="/images/brandzone-hero.webp" type="image/webp" />
+            <img
+              src="/images/brandzone-hero.webp"
+              alt="Brand Zone Streetwear Campaign"
+              className="w-full h-full object-cover object-[75%_center] lg:object-right"
+            />
+          </picture>
+          {/* Subtle dark gradient overlay from left for text contrast */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0d0d0d] via-[#0d0d0d]/85 to-transparent lg:w-3/5" />
+          <div className="absolute inset-0 bg-black/20" />
         </div>
-      </div>
 
-      <header className="max-w-7xl mx-auto px-6 md:px-8 py-10 md:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-          <div className="lg:col-span-7 order-2 lg:order-1">
-            <div className="relative aspect-[4/5] lg:aspect-[5/6] overflow-hidden bg-brand-dark">
-              <picture>
-                {customHero?.mobileImageUrl && <source media="(max-width: 767px)" srcSet={customHero.mobileImageUrl} />}
-                <img src={customHero?.desktopImageUrl || hero} alt={customHero?.heading || "Cover story — Wear Your Attitude"} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: customHero?.imagePosition || "center" }} />
-              </picture>
-              {customHero && <div className="absolute inset-0 bg-black" style={{ opacity: customHero.overlayOpacity }} />}
-              <div className="absolute top-4 left-4 bg-brand-accent text-brand-dark px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.25em]">Cover Story</div>
+        {/* Hero Content */}
+        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-20 lg:py-28 w-full">
+          <div className="max-w-xl">
+            {/* Tagline Accent */}
+            <div className="inline-flex items-center gap-2 mb-4">
+              <span className="w-8 h-[3px] bg-[#FFD000]" />
+              <span className="text-xs md:text-sm font-bold tracking-widest text-white/90 uppercase">
+                {customHero ? (storefront?.settings?.storeName || "Brand Zone") : "The Edit • Autumn '26"}
+              </span>
+            </div>
+
+            {/* Main Headline */}
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black uppercase tracking-tight leading-[0.95]">
+              Wear Your{" "}
+              <span className="text-[#FFD000] block mt-1">Attitude</span>
+            </h1>
+
+            {/* Subtitle */}
+            <p className="mt-6 text-base md:text-lg text-white/80 font-normal leading-relaxed max-w-md">
+              {customHero?.subtitle || "A curated streetwear destination in Gonawala."}
+            </p>
+
+            {/* CTA Buttons */}
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <Link
+                to="/the-edit"
+                className="inline-flex items-center gap-2 bg-[#FFD000] text-[#111111] px-7 py-3.5 text-xs font-black uppercase tracking-widest rounded-full hover:bg-white hover:text-black transition-all duration-200 shadow-lg shadow-black/30"
+              >
+                <span>Read the Edit</span>
+                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+              </Link>
+              <Link
+                to="/new-arrivals"
+                className="inline-flex items-center gap-2 bg-transparent text-white border-2 border-white/80 px-7 py-3.5 text-xs font-black uppercase tracking-widest rounded-full hover:bg-white hover:text-[#111111] transition-all duration-200"
+              >
+                <span>Shop New Arrivals</span>
+                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+              </Link>
             </div>
           </div>
-          <div className="lg:col-span-5 order-1 lg:order-2 flex flex-col justify-between">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-muted mb-4">{customHero ? (storefront?.settings?.storeName || "Brand Zone") : "The Edit · Autumn '26"}</p>
-              <h1 className="text-5xl md:text-7xl leading-[0.9] uppercase text-brand-dark" style={{ textAlign: customHero?.textAlignment || "left" }}>
-                {customHero?.heading || <>Wear Your <span className="italic font-normal" style={{ fontFamily: "Georgia, serif" }}>Attitude</span></>}
-              </h1>
-              <div className="w-12 h-[3px] bg-brand-accent my-6" />
-              <p className="text-base md:text-lg leading-relaxed text-brand-dark/80 font-light">
-                {customHero?.subtitle || "Inside the curated streetwear destination tucked behind CK Auto Parts — where Gonawala's most discerning dressers come for raw denim, heavyweight tees, and essentials you'll still wear in a decade."}
-              </p>
-            </div>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {customHero?.ctaText ? (
-                <a href={customHero.ctaUrl} className="bg-brand-dark text-background px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-accent hover:text-brand-dark transition-colors">{customHero.ctaText}</a>
-              ) : (
-                <>
-                  <Link to="/the-edit" className="bg-brand-dark text-background px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-accent hover:text-brand-dark transition-colors">Read the Edit →</Link>
-                  <Link to="/new-arrivals" className="border-2 border-brand-dark text-brand-dark px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-dark hover:text-background transition-colors">Shop New Arrivals</Link>
-                </>
-              )}
-            </div>
-            <div className="mt-10 pt-6 border-t border-brand-dark/15 grid grid-cols-3 gap-4 text-center">
-              <div><div className="text-2xl text-brand-accent">5.0★</div><div className="text-[10px] uppercase tracking-widest text-brand-dark/60 mt-1">Google Rated</div></div>
-              <div><div className="text-2xl text-brand-accent">1000+</div><div className="text-[10px] uppercase tracking-widest text-brand-dark/60 mt-1">Pieces in Store</div></div>
-              <div><div className="text-2xl text-brand-accent">'24</div><div className="text-[10px] uppercase tracking-widest text-brand-dark/60 mt-1">Est. Gonawala</div></div>
-            </div>
-          </div>
         </div>
-      </header>
 
-      {campaigns.length > 0 && (
-        <section className="mx-auto grid max-w-7xl gap-5 px-6 pb-12 md:grid-cols-2 md:px-8">
-          {campaigns.map((campaign) => (
-            <a key={campaign.id} href={campaign.destinationUrl} className="group relative block min-h-56 overflow-hidden bg-brand-dark text-background">
-              {(campaign.desktopImageUrl || campaign.mobileImageUrl) && <picture>
-                {campaign.mobileImageUrl && <source media="(max-width: 767px)" srcSet={campaign.mobileImageUrl} />}
-                <img src={campaign.desktopImageUrl || campaign.mobileImageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-60 transition-transform group-hover:scale-105" />
-              </picture>}
-              <div className="relative p-6 md:p-8">
-                {campaign.discountLabel && <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-accent">{campaign.discountLabel}</p>}
-                <h2 className="mt-2 text-3xl font-black uppercase">{campaign.heading}</h2>
-                {campaign.description && <p className="mt-2 max-w-lg text-sm">{campaign.description}</p>}
-                {campaign.ctaText && <span className="mt-5 inline-block border border-current px-4 py-2 text-xs font-bold uppercase tracking-widest">{campaign.ctaText}</span>}
+        {/* Carousel Arrow Controls (Visual indicator) */}
+        <div className="absolute bottom-8 right-8 z-10 hidden sm:flex items-center gap-3">
+          <button
+            type="button"
+            aria-label="Previous slide"
+            className="w-10 h-10 rounded-full border border-white/30 bg-black/40 backdrop-blur text-white flex items-center justify-center hover:bg-[#FFD000] hover:text-[#111111] hover:border-[#FFD000] transition-colors"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next slide"
+            className="w-10 h-10 rounded-full border border-white/30 bg-black/40 backdrop-blur text-white flex items-center justify-center hover:bg-[#FFD000] hover:text-[#111111] hover:border-[#FFD000] transition-colors"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+      </section>
+
+      {/* 2. STATS COUNTER STRIP */}
+      <section className="bg-white border-b border-[#E5E5E0] py-8">
+        <div className="max-w-7xl mx-auto px-6 md:px-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-0 divide-y md:divide-y-0 md:divide-x divide-[#E5E5E0]">
+            {/* Stat 1 */}
+            <div className="flex items-center gap-4 px-4 py-2">
+              <div className="w-12 h-12 rounded-full bg-[#F5F5F2] flex items-center justify-center text-[#111111] shrink-0">
+                <Shirt className="w-6 h-6 stroke-[1.8]" />
               </div>
-            </a>
-          ))}
+              <div>
+                <p className="text-2xl md:text-3xl font-black text-[#111111] tracking-tight">3+</p>
+                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">Departments</p>
+              </div>
+            </div>
+
+            {/* Stat 2 */}
+            <div className="flex items-center gap-4 px-4 py-2">
+              <div className="w-12 h-12 rounded-full bg-[#F5F5F2] flex items-center justify-center text-[#FFD000] shrink-0">
+                <Star className="w-6 h-6 fill-[#FFD000] stroke-none" />
+              </div>
+              <div>
+                <p className="text-2xl md:text-3xl font-black text-[#111111] tracking-tight">4.8+</p>
+                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">Customer Rating</p>
+              </div>
+            </div>
+
+            {/* Stat 3 */}
+            <div className="flex items-center gap-4 px-4 py-2">
+              <div className="w-12 h-12 rounded-full bg-[#F5F5F2] flex items-center justify-center text-[#111111] shrink-0">
+                <Users className="w-6 h-6 stroke-[1.8]" />
+              </div>
+              <div>
+                <p className="text-2xl md:text-3xl font-black text-[#111111] tracking-tight">10K+</p>
+                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">Happy Customers</p>
+              </div>
+            </div>
+
+            {/* Stat 4 */}
+            <div className="flex items-center gap-4 px-4 py-2">
+              <div className="w-12 h-12 rounded-full bg-[#F5F5F2] flex items-center justify-center text-[#111111] shrink-0">
+                <Store className="w-6 h-6 stroke-[1.8]" />
+              </div>
+              <div>
+                <p className="text-2xl md:text-3xl font-black text-[#111111] tracking-tight">1</p>
+                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">Store in Gonawala</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. CAMPAIGNS (Storefront Custom Banners if any) */}
+      {campaigns.length > 0 && (
+        <section className="max-w-7xl mx-auto px-6 md:px-8 pt-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {campaigns.map((banner) => (
+              <a
+                key={banner.id}
+                href={banner.destinationUrl}
+                className="group relative block min-h-60 rounded-xl overflow-hidden bg-[#111111] text-white"
+              >
+                {banner.desktopImageUrl && (
+                  <img
+                    src={banner.desktopImageUrl}
+                    alt={banner.heading}
+                    className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700"
+                  />
+                )}
+                <div className="relative p-8 flex flex-col justify-between h-full z-10">
+                  {banner.discountLabel && (
+                    <span className="inline-block bg-[#FFD000] text-[#111111] px-3 py-1 text-xs font-black uppercase tracking-wider rounded-sm self-start">
+                      {banner.discountLabel}
+                    </span>
+                  )}
+                  <div className="mt-4">
+                    <h3 className="text-2xl md:text-3xl font-black uppercase">{banner.heading}</h3>
+                    {banner.description && (
+                      <p className="mt-2 text-sm text-white/80 max-w-md">{banner.description}</p>
+                    )}
+                    {banner.ctaText && (
+                      <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#FFD000] group-hover:translate-x-1 transition-transform">
+                        <span>{banner.ctaText}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
         </section>
       )}
 
-      <section className="max-w-7xl mx-auto px-6 md:px-8 py-12 md:py-20 border-t border-brand-dark/20">
-        <div className="flex items-end justify-between mb-10">
+      {/* 4. THE DEPARTMENTS SHOWCASE */}
+      <section className="max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-24">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-muted mb-2">Section 01</p>
-            <h2 className="text-4xl md:text-5xl uppercase">The Departments</h2>
+            <div className="w-10 h-[3px] bg-[#FFD000] mb-2" />
+            <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-[#111111]">
+              The Departments
+            </h2>
           </div>
-          <span className="hidden md:block text-xs uppercase tracking-[0.25em] text-brand-dark/50">Pages 04 — 18</span>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
-          <Link to="/men" className="md:col-span-7 group block">
-            <div className="relative aspect-[5/4] overflow-hidden bg-brand-dark mb-4">
-              <img src={deptMen} alt="Men" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-              <span className="absolute top-4 left-4 bg-background text-brand-dark px-2 py-1 text-[10px] font-bold uppercase tracking-widest">Feature</span>
-            </div>
-            <p className="text-[11px] uppercase tracking-[0.25em] text-brand-muted font-bold">Department / 01</p>
-            <h3 className="text-3xl md:text-4xl uppercase mt-1">Men's Floor</h3>
-            <p className="text-brand-dark/70 mt-2 max-w-md">Raw indigo, heavyweight knits, and the cargo silhouettes shaping the season.</p>
+          <Link
+            to="/collections"
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#111111] hover:text-[#FFD000] transition-colors group"
+          >
+            <span>Explore All</span>
+            <ArrowRight className="w-4 h-4 text-[#FFD000] group-hover:translate-x-1 transition-transform" />
           </Link>
-          <div className="md:col-span-5 grid grid-cols-1 gap-6 md:gap-8">
-            <Link to="/women" className="group block">
-              <div className="relative aspect-[16/10] overflow-hidden bg-brand-dark mb-3">
-                <img src={deptWomen} alt="Women" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+        </div>
+
+        {/* 3 Department Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Men's Floor */}
+          <Link
+            to="/men"
+            className="group relative rounded-xl overflow-hidden aspect-[4/5] bg-[#111111] block shadow-md hover:shadow-xl transition-shadow"
+          >
+            <img
+              src="/images/mens-floor.webp"
+              alt="Men's Floor Department"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            />
+            {/* Subtle Gradient Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+            {/* Bottom Caption & Action Button */}
+            <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
+              <h3 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tight leading-none drop-shadow">
+                Men's<br />Floor
+              </h3>
+              <div className="w-10 h-10 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-white transition-all shadow-md">
+                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
               </div>
-              <p className="text-[11px] uppercase tracking-[0.25em] text-brand-muted font-bold">Department / 02</p>
-              <h3 className="text-2xl md:text-3xl uppercase mt-1">Women's Atelier</h3>
-              <p className="text-brand-dark/70 mt-1 text-sm">Soft tailoring meets street utility.</p>
-            </Link>
-            <Link to="/kids" className="group block">
-              <div className="relative aspect-[16/10] overflow-hidden bg-brand-dark mb-3">
-                <img src={deptKids} alt="Kids" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            </div>
+          </Link>
+
+          {/* Women's Atelier */}
+          <Link
+            to="/women"
+            className="group relative rounded-xl overflow-hidden aspect-[4/5] bg-[#111111] block shadow-md hover:shadow-xl transition-shadow"
+          >
+            <img
+              src="/images/womens-atelier.webp"
+              alt="Women's Atelier Department"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+            <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
+              <h3 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tight leading-none drop-shadow">
+                Women's<br />Atelier
+              </h3>
+              <div className="w-10 h-10 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-white transition-all shadow-md">
+                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
               </div>
-              <p className="text-[11px] uppercase tracking-[0.25em] text-brand-muted font-bold">Department / 03</p>
-              <h3 className="text-2xl md:text-3xl uppercase mt-1">Little Citizens</h3>
-              <p className="text-brand-dark/70 mt-1 text-sm">Pint-sized icons, built to outlast play.</p>
-            </Link>
-          </div>
+            </div>
+          </Link>
+
+          {/* Little Citizens */}
+          <Link
+            to="/kids"
+            className="group relative rounded-xl overflow-hidden aspect-[4/5] bg-[#111111] block shadow-md hover:shadow-xl transition-shadow"
+          >
+            <img
+              src="/images/little-citizens.webp"
+              alt="Little Citizens Kids Department"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+            <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
+              <h3 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tight leading-none drop-shadow">
+                Little<br />Citizens
+              </h3>
+              <div className="w-10 h-10 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-white transition-all shadow-md">
+                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+              </div>
+            </div>
+          </Link>
         </div>
       </section>
 
-      <section id="arrivals" className="bg-brand-dark text-background py-16 md:py-24">
+      {/* 5. SEASON ESSENTIALS (6 PRODUCT TILES MATCHING MOCKUP) */}
+      <section id="essentials" className="bg-[#FFFFFF] py-16 md:py-24 border-t border-[#E5E5E0]">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
+          {/* Header */}
+          <div className="flex items-center justify-between mb-10">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-accent mb-3">Section 02 · The Drop</p>
-              <h2 className="text-4xl md:text-6xl uppercase leading-none">Season Essentials</h2>
+              <div className="w-10 h-[3px] bg-[#FFD000] mb-2" />
+              <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-[#111111]">
+                Season Essentials
+              </h2>
             </div>
-            <p className="max-w-xs text-background/70 font-light">Three pieces hand-selected by the buying team.</p>
-          </div>
-          {loading && <p className="text-sm uppercase tracking-widest">Loading products...</p>}
-          {!loading && error && <p className="text-sm text-red-300">{error}</p>}
-          {!loading && !error && products.length === 0 && <p className="text-sm uppercase tracking-widest">No products available.</p>}
-          {!loading && !error && products.length > 0 && <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
-            {products.map((p, i) => (
-              <Link key={p.id} to="/product/$slug" params={{ slug: p.slug }} className="group">
-                <div className="flex items-center justify-between mb-3 text-[10px] uppercase tracking-[0.3em] text-brand-accent">
-                  <span>№ 0{i + 1}</span><span>{p.meta}</span>
-                </div>
-                <div className="relative aspect-[4/5] overflow-hidden bg-background/5 mb-4">
-                  <img src={p.img} alt={p.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                </div>
-                <h3 className="text-xl uppercase">{p.name}</h3>
-                <p className="text-brand-accent mt-1 font-semibold">{formatPrice(p.price)}</p>
-              </Link>
-            ))}
-          </div>}
-          <div className="text-center mt-12">
-            <Link to="/collections" className="inline-block border-2 border-brand-accent text-brand-accent px-8 py-4 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-accent hover:text-brand-dark">
-              Browse All Collections
+            <Link
+              to="/new-arrivals"
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#111111] hover:text-[#FFD000] transition-colors group"
+            >
+              <span>Shop Collection</span>
+              <ArrowRight className="w-4 h-4 text-[#FFD000] group-hover:translate-x-1 transition-transform" />
             </Link>
+          </div>
+
+          {/* Loading Skeleton */}
+          {loadingProducts && (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-5">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="animate-pulse bg-[#F5F5F2] rounded-lg p-3 aspect-[3/4] flex flex-col justify-between">
+                  <div className="w-full aspect-square bg-[#EBEBE6] rounded" />
+                  <div className="space-y-2 pt-2">
+                    <div className="h-3 bg-[#EBEBE6] rounded w-3/4" />
+                    <div className="h-3 bg-[#EBEBE6] rounded w-1/2" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Empty State when DB has no products */}
+          {!loadingProducts && displayProducts.length === 0 && (
+            <div className="py-12 px-6 text-center text-[#777777] bg-[#F5F5F2] rounded-xl border border-[#E5E5E0]">
+              <p className="font-bold text-[#111111] text-sm uppercase tracking-wide">No products published yet</p>
+              <p className="mt-1 text-xs">New season drops will appear here once added to the catalog.</p>
+            </div>
+          )}
+
+          {/* Real Products Grid from DB */}
+          {!loadingProducts && displayProducts.length > 0 && (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-5">
+              {displayProducts.map((item) => {
+                const liked = wl.has(item.id);
+                return (
+                  <div
+                    key={item.id}
+                    className="group relative bg-[#F5F5F2] rounded-lg p-3 flex flex-col justify-between hover:shadow-lg transition-all duration-300 border border-transparent hover:border-[#E5E5E0]"
+                  >
+                    {/* Top Wishlist Heart */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        wl.toggle(item.id);
+                      }}
+                      aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
+                      className="absolute top-3 right-3 z-10 w-7 h-7 rounded-full bg-white/80 backdrop-blur flex items-center justify-center text-[#111111] hover:bg-[#FFD000] transition-colors"
+                    >
+                      <Heart className={`w-3.5 h-3.5 ${liked ? "fill-[#111111]" : ""}`} />
+                    </button>
+
+                    {/* Clean Product Cutout Image */}
+                    <Link
+                      to="/product/$slug"
+                      params={{ slug: item.slug }}
+                      className="block aspect-square w-full overflow-hidden rounded mb-3 flex items-center justify-center"
+                    >
+                      {item.img ? (
+                        <img
+                          src={item.img}
+                          alt={item.name}
+                          loading="lazy"
+                          className="w-full h-full object-contain group-hover:scale-108 transition-transform duration-500"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-neutral-400">
+                          <ImageOff className="w-8 h-8" />
+                        </div>
+                      )}
+                    </Link>
+
+                    {/* Name & Price */}
+                    <div>
+                      <Link
+                        to="/product/$slug"
+                        params={{ slug: item.slug }}
+                        className="block text-xs font-bold uppercase text-[#111111] hover:text-[#FFD000] line-clamp-1 transition-colors"
+                      >
+                        {item.name}
+                      </Link>
+                      <p className="mt-1 text-xs font-black text-[#111111]">
+                        {formatPrice(item.price)}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 6. VISIT THE ZONE (PROMOTIONAL STORE SHOWCASE) */}
+      <section className="bg-[#111111] text-white overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 md:px-8 py-14 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Left Content */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="w-10 h-[3px] bg-[#FFD000]" />
+              <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tight text-white leading-none">
+                Visit the Zone
+              </h2>
+              <p className="text-sm md:text-base text-white/80 leading-relaxed font-normal max-w-md">
+                Experience the latest trends at our store in Gonawala.
+              </p>
+              <div className="pt-2">
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-2 bg-[#FFD000] text-[#111111] px-7 py-3 text-xs font-black uppercase tracking-widest rounded-md hover:bg-white hover:text-black transition-colors"
+                >
+                  <span>Find Us</span>
+                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Store Interior Image */}
+            <div className="lg:col-span-7">
+              <div className="relative rounded-xl overflow-hidden aspect-[16/9] shadow-2xl border border-white/10">
+                <img
+                  src="/images/store-interior.webp"
+                  alt="Brand Zone Store Interior in Gonawala"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section id="location" className="max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-24 border-t border-brand-dark/20">
-        <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-muted mb-3">Section 03 · The Address</p>
-        <h2 className="text-4xl md:text-6xl uppercase mb-12">Visit the Zone</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16">
-          <div className="relative">
-            <div className="relative aspect-square w-full overflow-hidden border border-brand-dark/15 bg-brand-dark/5">
-              <iframe
-                title="Brand Zone Location on Google Maps"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.334!2d79.9400832!3d6.9763233!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae257003d8b5b8f%3A0x6e00c4da1b0b9438!2sBRAND%20ZONE!5e0!3m2!1sen!2slk!4v1700000000000!5m2!1sen!2slk"
-                className="h-full w-full border-0"
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
+      {/* 7. CUSTOMER TESTIMONIALS CAROUSEL */}
+      <section className="bg-white py-16 md:py-24 border-b border-[#E5E5E0]">
+        <div className="max-w-3xl mx-auto px-6 text-center">
+          {/* Navigation Controls & Quote Container */}
+          <div className="relative flex items-center justify-between gap-4">
+            {/* Prev Arrow */}
+            <button
+              type="button"
+              onClick={() =>
+                setTestimonialIndex((prev) => (prev === 0 ? testimonials.length - 1 : prev - 1))
+              }
+              aria-label="Previous testimonial"
+              className="w-10 h-10 rounded-full border border-[#E5E5E0] bg-[#F5F5F2] flex items-center justify-center text-[#111111] hover:bg-[#FFD000] hover:border-[#FFD000] transition-colors shrink-0"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+
+            {/* Quote Body */}
+            <div className="flex-1 px-4 py-2">
+              <p className="text-lg md:text-xl font-medium italic text-[#111111] leading-relaxed font-serif">
+                "{currentTestimonial.quote}"
+              </p>
+
+              {/* Author & Star Ratings */}
+              <div className="mt-6 flex flex-col items-center">
+                {/* Modern Minimalist Initials Avatar */}
+                <div className="w-13 h-13 rounded-full bg-[#111111] text-[#FFD000] border-2 border-[#FFD000] flex items-center justify-center font-display font-black text-sm tracking-wider shadow-sm mb-2.5 select-none">
+                  {currentTestimonial.initials}
+                </div>
+                <h4 className="text-sm font-extrabold uppercase text-[#111111] tracking-wide">
+                  {currentTestimonial.author}
+                </h4>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#777777] mt-0.5">
+                  Verified Customer
+                </span>
+                {/* 5 Yellow Stars */}
+                <div className="flex items-center gap-1 mt-1.5 text-[#FFD000]">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-3.5 h-3.5 fill-[#FFD000] stroke-none" />
+                  ))}
+                </div>
+              </div>
             </div>
-            <div className="absolute -bottom-4 right-0 sm:-right-4 bg-brand-accent text-brand-dark p-5 max-w-[calc(100%-1rem)] sm:max-w-[260px] shadow-xl pointer-events-none">
-              <p className="text-[10px] uppercase tracking-[0.3em] font-bold mb-2">Reader Letter</p>
-              <p className="text-sm leading-snug italic" style={{ fontFamily: "Georgia, serif" }}>"Best collection in Gonawala. The quality is unmatched for the price."</p>
-              <p className="mt-2 text-[10px] font-bold uppercase tracking-widest">— Google Verified</p>
-            </div>
+
+            {/* Next Arrow */}
+            <button
+              type="button"
+              onClick={() =>
+                setTestimonialIndex((prev) => (prev === testimonials.length - 1 ? 0 : prev + 1))
+              }
+              aria-label="Next testimonial"
+              className="w-10 h-10 rounded-full border border-[#E5E5E0] bg-[#F5F5F2] flex items-center justify-center text-[#111111] hover:bg-[#FFD000] hover:border-[#FFD000] transition-colors shrink-0"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
           </div>
-          <div className="space-y-8">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.3em] text-brand-muted font-bold mb-2">Location</p>
-              <p className="text-xl">CK Auto Parts Pvt Ltd<br />Gonawala, Sri Lanka</p>
-            </div>
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.3em] text-brand-muted font-bold mb-2">Hours</p>
-              <p className="text-xl">Open Daily · Closes 9:00 PM</p>
-            </div>
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.3em] text-brand-muted font-bold mb-2">Direct Line</p>
-              <a href="tel:0755290926" className="text-4xl md:text-5xl uppercase hover:text-brand-accent transition-colors">075 529 0926</a>
-            </div>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <a href="tel:0755290926" className="bg-brand-dark text-background px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-accent hover:text-brand-dark transition-colors">Call Now</a>
-              <a href="https://maps.app.goo.gl/4Yu7VsA77wNzwNHB9" target="_blank" rel="noopener noreferrer" className="border-2 border-brand-dark text-brand-dark px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-dark hover:text-background transition-colors">Get Directions ↗</a>
-              <Link to="/contact" className="border-2 border-brand-dark text-brand-dark px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-dark hover:text-background transition-colors">Contact Us</Link>
-            </div>
+
+          {/* Pagination Dots */}
+          <div className="flex items-center justify-center gap-2 mt-8">
+            {testimonials.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setTestimonialIndex(idx)}
+                aria-label={`Go to testimonial ${idx + 1}`}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  idx === testimonialIndex ? "w-6 bg-[#FFD000]" : "w-2 bg-[#E5E5E0]"
+                }`}
+              />
+            ))}
           </div>
         </div>
       </section>

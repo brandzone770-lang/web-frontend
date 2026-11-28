@@ -8,7 +8,9 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-brand-dark: var(--brand-dark);
+  --color-brand-black: var(--brand-black);
   --color-brand-accent: var(--brand-accent);
+  --color-brand-yellow: var(--brand-yellow);
   --color-button-background: var(--button-background);
   --color-button-text: var(--button-text);
   --color-link: var(--link-color);
@@ -16,24 +18,26 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
-  --font-display: "Archivo Black", sans-serif;
-  --font-body: "Hind", sans-serif;
+  --font-display: "Montserrat", "Archivo Black", sans-serif;
+  --font-body: "Plus Jakarta Sans", "Hind", sans-serif;
 }
 
 :root {
-  --background: #f5f0e0;
-  --foreground: #064e3b;
-  --brand-dark: #064e3b;
-  --brand-accent: #c9a84c;
-  --brand-muted: #0d7a5f;
-  --muted: #ece6d2;
-  --muted-foreground: #5a6b5e;
-  --border: #d9d2bd;
-  --header-background: var(--background);
-  --footer-background: var(--brand-dark);
-  --button-background: var(--brand-dark);
-  --button-text: var(--background);
-  --link-color: var(--brand-muted);
+  --background: #FFFFFF;
+  --foreground: #111111;
+  --brand-dark: #111111;
+  --brand-black: #080808;
+  --brand-accent: #FFD000;
+  --brand-yellow: #FFD000;
+  --brand-muted: #777777;
+  --muted: #F5F5F2;
+  --muted-foreground: #777777;
+  --border: #E5E5E0;
+  --header-background: #FFFFFF;
+  --footer-background: #080808;
+  --button-background: #FFD000;
+  --button-text: #111111;
+  --link-color: #111111;
 }
 
 @layer base {
@@ -43,26 +47,30 @@
   html, body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: "Hind", system-ui, sans-serif;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
     overflow-x: hidden;
   }
   img { max-width: 100%; }
   button, a, input, select, textarea { touch-action: manipulation; }
   a { color: inherit; }
   a.bg-brand-dark, button.bg-brand-dark {
-    background-color: var(--button-background);
-    color: var(--button-text);
+    background-color: var(--brand-dark);
+    color: #FFFFFF;
+  }
+  a.bg-brand-accent, button.bg-brand-accent {
+    background-color: var(--brand-accent);
+    color: #111111;
   }
   nav.site-header {
-    background-color: color-mix(in srgb, var(--header-background) 90%, transparent);
+    background-color: color-mix(in srgb, var(--header-background) 95%, transparent);
   }
   footer.site-footer {
     background-color: var(--footer-background);
   }
-  a:not([class*="text-"]) { color: var(--link-color); }
   h1, h2, h3, h4, h5, h6, .font-display {
-    font-family: "Archivo Black", system-ui, sans-serif;
+    font-family: "Montserrat", sans-serif;
     letter-spacing: -0.02em;
+    font-weight: 800;
   }
   .heading-font {
     font-family: 'Montserrat', sans-serif;

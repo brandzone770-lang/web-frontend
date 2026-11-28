@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import { PageShell } from "@/components/page-shell";
 import { ProductGrid } from "@/components/product-card";
 import { formatPrice, type Product } from "@/lib/catalog";
-import { getProducts, getProductBySlug } from "@/lib/products";
+import { getProducts } from "@/lib/products";
 import { useAuth, useCart, useWishlist } from "@/lib/store";
 import { api } from "@/lib/api";
-import { Heart, Share2, Truck, Undo2, Ruler, ImageOff, X } from "lucide-react";
+import { Heart, Share2, Truck, Undo2, Ruler, ImageOff, X, ChevronRight, Check } from "lucide-react";
 
 const genderRoutes = {
   men: "/men",
@@ -61,13 +61,14 @@ function ProductPage() {
   const wl = useWishlist();
   const initialVariant =
     product.variants?.find((variant: any) => variant.stock > 0) ?? product.variants?.[0];
-  const [activeImg, setActiveImg] = useState(product.gallery[0]);
+  const [activeImg, setActiveImg] = useState(product.gallery[0] || product.img);
   const [imageFailed, setImageFailed] = useState(false);
   const [size, setSize] = useState(initialVariant?.size ?? product.sizes[2] ?? product.sizes[0]);
   const [color, setColor] = useState(initialVariant?.color ?? product.colors[0]);
   const [qty, setQty] = useState(1);
   const [zoom, setZoom] = useState(false);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [reviews, setReviews] = useState<Array<{
     id: string;
     rating: number;
@@ -130,40 +131,43 @@ function ProductPage() {
       }
     } else {
       await navigator.clipboard.writeText(url);
-      alert("Link copied");
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     }
   };
 
   return (
     <PageShell>
-      <div className="max-w-7xl mx-auto px-6 md:px-8 py-10 md:py-16">
-        <nav className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex gap-2 mb-8 flex-wrap">
-          <Link to="/" className="hover:text-brand-dark">
+      <div className="max-w-7xl mx-auto px-6 md:px-8 py-8 md:py-14">
+        {/* Breadcrumb Navigation */}
+        <nav className="text-xs font-display font-bold uppercase tracking-widest text-neutral-400 flex items-center gap-2 mb-8 flex-wrap">
+          <Link to="/" className="hover:text-[#111111] transition-colors">
             Home
           </Link>
-          <span>/</span>
+          <ChevronRight className="w-3 h-3 text-neutral-300" />
           <Link
             to={genderRoutes[product.gender as keyof typeof genderRoutes]}
-            className="hover:text-brand-dark capitalize"
+            className="hover:text-[#111111] transition-colors capitalize"
           >
             {product.gender}
           </Link>
-          <span>/</span>
+          <ChevronRight className="w-3 h-3 text-neutral-300" />
           <Link
             to={categoryRoutes[product.gender as keyof typeof categoryRoutes]}
             params={{ category: product.categorySlug }}
-            className="hover:text-brand-dark"
+            className="hover:text-[#111111] transition-colors"
           >
             {product.categorySlug}
           </Link>
-          <span>/</span>
-          <span className="text-brand-dark">{product.name}</span>
+          <ChevronRight className="w-3 h-3 text-neutral-300" />
+          <span className="text-[#111111] font-black">{product.name}</span>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
+          {/* Product Gallery */}
           <div>
             <div
-              className={`relative aspect-[4/5] bg-muted overflow-hidden mb-4 cursor-zoom-in ${zoom ? "cursor-zoom-out" : ""}`}
+              className={`relative aspect-[4/5] bg-[#F5F5F2] rounded-2xl overflow-hidden mb-4 cursor-zoom-in ${zoom ? "cursor-zoom-out" : ""}`}
               onClick={() => setZoom((z) => !z)}
             >
               {activeImg && !imageFailed ? (
@@ -174,20 +178,30 @@ function ProductPage() {
                   className={`w-full h-full object-cover transition-transform duration-500 ${zoom ? "scale-150" : ""}`}
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                <div className="flex h-full w-full items-center justify-center text-neutral-400">
                   <ImageOff className="h-10 w-10" />
                 </div>
               )}
+
+              {product.isNew && (
+                <span className="absolute top-4 left-4 bg-[#FFD000] text-[#111111] px-3 py-1 text-[10px] font-display font-black uppercase tracking-wider rounded-md shadow-xs pointer-events-none">
+                  New Arrival
+                </span>
+              )}
             </div>
-            <div className="flex max-w-full gap-2 overflow-x-auto pb-1">
+
+            <div className="flex max-w-full gap-3 overflow-x-auto pb-2">
               {product.gallery.filter(Boolean).map((g: string, i: number) => (
                 <button
                   key={i}
+                  type="button"
                   onClick={() => {
                     setActiveImg(g);
                     setImageFailed(false);
                   }}
-                  className={`h-16 w-16 shrink-0 overflow-hidden border-2 bg-muted sm:h-20 sm:w-20 ${activeImg === g ? "border-brand-dark" : "border-transparent"}`}
+                  className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-[#F5F5F2] transition-all cursor-pointer ${
+                    activeImg === g ? "border-[#FFD000] scale-95" : "border-transparent opacity-75 hover:opacity-100"
+                  }`}
                 >
                   <img src={g} alt="" className="w-full h-full object-cover" />
                 </button>
@@ -195,47 +209,54 @@ function ProductPage() {
             </div>
           </div>
 
-          <div>
-            {product.isNew && (
-              <span className="inline-block bg-brand-accent text-brand-dark px-3 py-1 text-[10px] font-bold uppercase tracking-widest mb-3">
-                New Arrival
+          {/* Product Information */}
+          <div className="flex flex-col">
+            <div className="w-8 h-1 bg-[#FFD000] mb-3" />
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-black uppercase tracking-tight text-[#111111]">
+              {product.name}
+            </h1>
+
+            <div className="flex items-baseline gap-3 mt-4">
+              <span className="text-2xl sm:text-3xl font-display font-black text-[#111111]">
+                {formatPrice(product.price)}
               </span>
-            )}
-            <h1 className="text-4xl md:text-5xl uppercase tracking-tighter">{product.name}</h1>
-            <div className="flex items-baseline gap-3 mt-3">
-              <span className="text-2xl font-bold">{formatPrice(product.price)}</span>
               {product.compareAtPrice && (
-                <span className="text-base text-muted-foreground line-through">
+                <span className="text-base text-neutral-400 line-through">
                   {formatPrice(product.compareAtPrice)}
                 </span>
               )}
             </div>
+
             <div className="flex items-center gap-2 mt-2 text-sm">
-              <span className="text-brand-accent">{"★".repeat(Math.round(product.rating))}</span>
-              <span className="text-muted-foreground">
+              <span className="text-[#FFD000] text-base">{"★".repeat(Math.round(product.rating))}</span>
+              <span className="text-neutral-500 font-display text-xs uppercase tracking-wider">
                 {product.rating.toFixed(1)} · {product.reviewCount} reviews
               </span>
             </div>
+
             <p
-              className={`mt-3 text-xs font-bold uppercase tracking-widest ${isSelectionInStock ? "text-brand-muted" : "text-red-700"}`}
+              className={`mt-4 text-xs font-display font-bold uppercase tracking-wider ${
+                isSelectionInStock ? "text-emerald-700" : "text-red-600"
+              }`}
             >
               {isSelectionInStock
-                ? `${selectedStock} available for this size and colour`
-                : "Selected size and colour sold out"}
+                ? `● In Stock (${selectedStock} available for this combination)`
+                : "○ Out of stock for this size and color"}
             </p>
 
-            <div className="mt-8">
+            {/* Size Selector */}
+            <div className="mt-8 pt-6 border-t border-neutral-200">
               <div className="flex items-center justify-between mb-3">
-                <p className="text-xs font-bold uppercase tracking-widest">Size</p>
+                <p className="text-xs font-display font-bold uppercase tracking-widest text-[#111111]">Size</p>
                 <button
                   type="button"
                   onClick={() => setSizeGuideOpen(true)}
-                  className="text-xs font-bold uppercase tracking-widest text-brand-muted hover:text-brand-dark flex items-center gap-1"
+                  className="text-xs font-display font-bold uppercase tracking-widest text-neutral-500 hover:text-[#111111] flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <Ruler className="w-3 h-3" /> Size Guide
+                  <Ruler className="w-3.5 h-3.5" /> Size Guide
                 </button>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2.5">
                 {product.sizes.map((s: string) => (
                   <button
                     key={s}
@@ -257,7 +278,11 @@ function ProductPage() {
                         setImageFailed(false);
                       }
                     }}
-                    className={`px-4 py-2 text-xs font-bold uppercase tracking-widest border disabled:opacity-40 disabled:cursor-not-allowed ${size === s ? "bg-brand-dark text-background border-brand-dark" : "border-brand-dark/20 hover:border-brand-dark"}`}
+                    className={`px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider rounded-lg border transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
+                      size === s
+                        ? "bg-[#111111] text-white border-[#111111] shadow-xs"
+                        : "border-neutral-200 bg-[#F5F5F2] text-[#111111] hover:border-black"
+                    }`}
                   >
                     {s}
                   </button>
@@ -265,9 +290,10 @@ function ProductPage() {
               </div>
             </div>
 
+            {/* Color Selector */}
             <div className="mt-6">
-              <p className="text-xs font-bold uppercase tracking-widest mb-3">Color</p>
-              <div className="flex flex-wrap gap-2">
+              <p className="text-xs font-display font-bold uppercase tracking-widest text-[#111111] mb-3">Color</p>
+              <div className="flex flex-wrap gap-2.5">
                 {product.colors.map((c: string) => (
                   <button
                     key={c}
@@ -276,7 +302,11 @@ function ProductPage() {
                       setColor(c);
                       setQty(1);
                     }}
-                    className={`px-4 py-2 text-xs font-bold uppercase tracking-widest border disabled:opacity-40 disabled:cursor-not-allowed ${color === c ? "bg-brand-dark text-background border-brand-dark" : "border-brand-dark/20 hover:border-brand-dark"}`}
+                    className={`px-4 py-2.5 text-xs font-display font-bold uppercase tracking-wider rounded-lg border transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
+                      color === c
+                        ? "bg-[#111111] text-white border-[#111111] shadow-xs"
+                        : "border-neutral-200 bg-[#F5F5F2] text-[#111111] hover:border-black"
+                    }`}
                   >
                     {c}
                   </button>
@@ -284,131 +314,167 @@ function ProductPage() {
               </div>
             </div>
 
+            {/* Quantity */}
             <div className="mt-6">
-              <p className="text-xs font-bold uppercase tracking-widest mb-3">Quantity</p>
-              <div className="inline-flex border border-brand-dark/20">
+              <p className="text-xs font-display font-bold uppercase tracking-widest text-[#111111] mb-3">Quantity</p>
+              <div className="inline-flex items-center rounded-lg border border-neutral-200 bg-[#F5F5F2]">
                 <button
+                  type="button"
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  className="px-4 py-2 hover:bg-brand-dark hover:text-background"
+                  className="px-4 py-2.5 font-bold hover:bg-neutral-200 rounded-l-lg transition-colors cursor-pointer"
                 >
                   −
                 </button>
-                <span className="px-6 py-2 font-bold">{qty}</span>
+                <span className="px-6 py-2.5 font-display font-bold text-sm">{qty}</span>
                 <button
+                  type="button"
                   disabled={!isSelectionInStock || qty >= selectedStock}
                   onClick={() => setQty((q) => Math.min(selectedStock, q + 1))}
-                  className="px-4 py-2 hover:bg-brand-dark hover:text-background disabled:opacity-40"
+                  className="px-4 py-2.5 font-bold hover:bg-neutral-200 rounded-r-lg transition-colors cursor-pointer disabled:opacity-30"
                 >
                   +
                 </button>
               </div>
             </div>
 
+            {/* Primary Action Buttons */}
             <div className="mt-8 flex flex-col gap-3">
               <button
+                type="button"
                 disabled={!isSelectionInStock || qty > selectedStock}
                 onClick={add}
-                className="bg-brand-dark text-background px-8 py-4 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-accent hover:text-brand-dark transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full bg-[#FFD000] text-[#111111] py-4 px-8 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all duration-200 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 Add to Cart
               </button>
               <button
+                type="button"
                 disabled={!isSelectionInStock || qty > selectedStock}
                 onClick={buyNow}
-                className="border-2 border-brand-dark text-brand-dark px-8 py-4 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-dark hover:text-background transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full bg-[#111111] text-white py-4 px-8 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-neutral-800 transition-all duration-200 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 Buy Now
               </button>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+              <div className="grid grid-cols-2 gap-3 mt-1">
                 <button
+                  type="button"
                   onClick={() => wl.toggle(product.id)}
-                  className="flex-1 flex items-center justify-center gap-2 border border-brand-dark/20 px-4 py-3 text-xs font-bold uppercase tracking-widest hover:border-brand-dark"
+                  className={`flex items-center justify-center gap-2 rounded-full border py-3 px-4 text-xs font-display font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                    wl.has(product.id)
+                      ? "border-[#FFD000] bg-[#FFD000]/10 text-[#111111]"
+                      : "border-neutral-300 hover:border-[#111111] text-[#111111]"
+                  }`}
                 >
-                  <Heart className={`w-4 h-4 ${wl.has(product.id) ? "fill-brand-dark" : ""}`} />
-                  {wl.has(product.id) ? "In Wishlist" : "Add to Wishlist"}
+                  <Heart className={`w-4 h-4 ${wl.has(product.id) ? "fill-[#FFD000] text-[#FFD000]" : ""}`} />
+                  {wl.has(product.id) ? "In Wishlist" : "Wishlist"}
                 </button>
                 <button
+                  type="button"
                   onClick={share}
-                  className="flex-1 flex items-center justify-center gap-2 border border-brand-dark/20 px-4 py-3 text-xs font-bold uppercase tracking-widest hover:border-brand-dark"
+                  className="flex items-center justify-center gap-2 rounded-full border border-neutral-300 py-3 px-4 text-xs font-display font-bold uppercase tracking-wider hover:border-[#111111] transition-all cursor-pointer"
                 >
-                  <Share2 className="w-4 h-4" /> Share
+                  {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Share2 className="w-4 h-4" />}
+                  {copied ? "Copied!" : "Share"}
                 </button>
               </div>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-              <div className="flex items-start gap-2 p-3 border border-brand-dark/10">
-                <Truck className="w-4 h-4 mt-0.5 text-brand-muted" />
+            {/* Delivery & Returns Value Props */}
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="flex items-start gap-3 p-4 rounded-xl bg-[#F5F5F2] border border-neutral-200/50">
+                <Truck className="w-5 h-5 text-[#111111] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold uppercase tracking-widest text-xs">Delivery</p>
-                  <p className="text-muted-foreground text-xs">Est. 3–5 days</p>
+                  <p className="font-display font-bold uppercase tracking-wider text-xs text-[#111111]">
+                    Island-wide Delivery
+                  </p>
+                  <p className="text-neutral-500 text-xs mt-0.5">Est. 3–5 working days</p>
                 </div>
               </div>
-              <div className="flex items-start gap-2 p-3 border border-brand-dark/10">
-                <Undo2 className="w-4 h-4 mt-0.5 text-brand-muted" />
+              <div className="flex items-start gap-3 p-4 rounded-xl bg-[#F5F5F2] border border-neutral-200/50">
+                <Undo2 className="w-5 h-5 text-[#111111] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold uppercase tracking-widest text-xs">Returns</p>
-                  <p className="text-muted-foreground text-xs">14-day window</p>
+                  <p className="font-display font-bold uppercase tracking-wider text-xs text-[#111111]">
+                    Hassle-Free Exchange
+                  </p>
+                  <p className="text-neutral-500 text-xs mt-0.5">14-day exchange window</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="mt-20 grid grid-cols-1 md:grid-cols-2 gap-10">
+        {/* Description & Specifications */}
+        <div className="mt-20 pt-12 border-t border-neutral-200 grid grid-cols-1 md:grid-cols-2 gap-10">
           <div>
-            <h2 className="text-2xl uppercase tracking-tighter mb-4">Description</h2>
-            <p className="text-brand-dark/80 leading-relaxed">{product.description}</p>
+            <div className="w-8 h-1 bg-[#FFD000] mb-3" />
+            <h2 className="text-2xl font-display font-black uppercase tracking-tight mb-4 text-[#111111]">
+              Product Overview
+            </h2>
+            <p className="text-neutral-700 leading-relaxed text-sm sm:text-base">{product.description}</p>
           </div>
           <div>
-            <h2 className="text-2xl uppercase tracking-tighter mb-4">Specifications</h2>
+            <div className="w-8 h-1 bg-[#FFD000] mb-3" />
+            <h2 className="text-2xl font-display font-black uppercase tracking-tight mb-4 text-[#111111]">
+              Specifications
+            </h2>
             <dl className="text-sm">
               {[
+                ["Department", product.gender],
                 ["Category", product.categorySlug],
-                ["Sizes", product.sizes.length ? product.sizes.join(" · ") : "Not configured"],
-                ["Colors", product.colors.length ? product.colors.join(" · ") : "Not configured"],
+                ["Sizes Available", product.sizes.length ? product.sizes.join(" · ") : "Standard"],
+                ["Colorways", product.colors.length ? product.colors.join(" · ") : "Standard"],
               ].map(([k, v]) => (
                 <div
                   key={k as string}
-                  className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 border-b border-brand-dark/10"
+                  className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-3 border-b border-neutral-200"
                 >
-                  <dt className="font-bold uppercase tracking-widest text-xs">{k}</dt>
-                  <dd className="min-w-0 break-words text-right text-brand-dark/80">{v}</dd>
+                  <dt className="font-display font-bold uppercase tracking-wider text-xs text-neutral-500">{k}</dt>
+                  <dd className="min-w-0 break-words text-right font-display font-bold text-xs uppercase text-[#111111]">{v}</dd>
                 </div>
               ))}
             </dl>
           </div>
         </div>
 
-        <div className="mt-16">
-          <h2 className="text-2xl uppercase tracking-tighter mb-6">Customer Reviews</h2>
+        {/* Customer Reviews Section */}
+        <div className="mt-20 pt-12 border-t border-neutral-200">
+          <div className="w-8 h-1 bg-[#FFD000] mb-3" />
+          <h2 className="text-2xl font-display font-black uppercase tracking-tight mb-8 text-[#111111]">
+            Customer Reviews
+          </h2>
+
           {reviews.length ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {reviews.map((review) => (
-                <div key={review.id} className="border border-brand-dark/10 p-5">
-                  <div className="text-brand-accent mb-2">
+                <div key={review.id} className="bg-[#F5F5F2] rounded-2xl p-6 border border-neutral-200/60 shadow-xs">
+                  <div className="text-[#FFD000] mb-3 text-base">
                     {"★".repeat(review.rating)}
-                    <span className="text-brand-dark/20">{"★".repeat(5 - review.rating)}</span>
+                    <span className="text-neutral-300">{"★".repeat(5 - review.rating)}</span>
                   </div>
-                  <p className="italic text-brand-dark/80" style={{ fontFamily: "Georgia, serif" }}>
+                  <p className="italic text-neutral-800 leading-relaxed text-sm">
                     "{review.comment}"
                   </p>
-                  <p className="mt-3 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                  <p className="mt-4 text-xs font-display font-bold uppercase tracking-wider text-neutral-500">
                     {review.name}
-                    {review.verifiedBuyer ? " · Verified Buyer" : ""}
+                    {review.verifiedBuyer ? (
+                      <span className="text-emerald-700 font-extrabold ml-1">· Verified Buyer</span>
+                    ) : null}
                   </p>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="border border-brand-dark/10 p-5 text-sm text-muted-foreground">
-              No reviews yet. Be the first to review this product.
-            </p>
+            <div className="bg-[#F5F5F2] rounded-2xl p-8 text-center">
+              <p className="font-display font-bold uppercase tracking-wider text-xs text-neutral-500">
+                No reviews yet. Be the first to share your experience!
+              </p>
+            </div>
           )}
 
           {user ? (
             <form
-              className="mt-8 max-w-xl border border-brand-dark/10 p-5"
+              className="mt-8 max-w-xl bg-[#F5F5F2] rounded-2xl p-6 border border-neutral-200/60"
               onSubmit={async (event) => {
                 event.preventDefault();
                 setSubmittingReview(true);
@@ -427,9 +493,10 @@ function ProductPage() {
                     rating: reviewRating,
                     comment: reviewComment,
                   });
-                  setReviews((current) => [response.review, ...current.filter((review) =>
-                    review.id !== response.review.id
-                  )]);
+                  setReviews((current) => [
+                    response.review,
+                    ...current.filter((review) => review.id !== response.review.id),
+                  ]);
                   setReviewComment("");
                   setReviewMessage("Review submitted successfully.");
                 } catch (error) {
@@ -439,21 +506,25 @@ function ProductPage() {
                 }
               }}
             >
-              <h3 className="text-sm font-bold uppercase tracking-widest mb-4">Write a review</h3>
-              <label className="block text-xs font-bold uppercase tracking-widest mb-2">
+              <h3 className="text-sm font-display font-black uppercase tracking-wider mb-4 text-[#111111]">
+                Write a Review
+              </h3>
+              <label className="block text-xs font-display font-bold uppercase tracking-widest mb-2 text-neutral-600">
                 Rating
                 <select
                   value={reviewRating}
                   onChange={(event) => setReviewRating(Number(event.target.value))}
-                  className="mt-2 block w-full border border-brand-dark/20 px-3 py-2"
+                  className="mt-2 block w-full bg-white rounded-xl border border-neutral-200 px-4 py-2.5 font-display font-bold text-xs"
                 >
                   {[5, 4, 3, 2, 1].map((rating) => (
-                    <option key={rating} value={rating}>{rating} star{rating !== 1 ? "s" : ""}</option>
+                    <option key={rating} value={rating}>
+                      {rating} Star{rating !== 1 ? "s" : ""}
+                    </option>
                   ))}
                 </select>
               </label>
-              <label className="block text-xs font-bold uppercase tracking-widest mt-4 mb-2">
-                Review
+              <label className="block text-xs font-display font-bold uppercase tracking-widest mt-4 mb-2 text-neutral-600">
+                Review Comments
                 <textarea
                   value={reviewComment}
                   onChange={(event) => setReviewComment(event.target.value)}
@@ -461,45 +532,59 @@ function ProductPage() {
                   maxLength={1000}
                   required
                   rows={4}
-                  className="mt-2 block w-full border border-brand-dark/20 px-3 py-2 normal-case"
-                  placeholder="Share your experience"
+                  className="mt-2 block w-full bg-white rounded-xl border border-neutral-200 px-4 py-3 normal-case text-sm focus:outline-none focus:border-[#111111]"
+                  placeholder="Share details about fit, comfort, and fabric..."
                 />
               </label>
               {reviewMessage && (
-                <p className="mb-3 text-xs font-bold text-brand-dark">{reviewMessage}</p>
+                <p className="mb-3 text-xs font-display font-bold text-[#111111]">{reviewMessage}</p>
               )}
               <button
                 type="submit"
                 disabled={submittingReview}
-                className="bg-brand-dark text-background px-5 py-3 text-xs font-bold uppercase tracking-widest disabled:opacity-50"
+                className="bg-[#FFD000] text-[#111111] px-6 py-3 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all cursor-pointer disabled:opacity-50 mt-2"
               >
-                {submittingReview ? "Submitting..." : "Submit review"}
+                {submittingReview ? "Submitting..." : "Submit Review"}
               </button>
             </form>
           ) : (
-            <p className="mt-6 text-sm text-muted-foreground">
-              <Link to="/login" className="font-bold text-brand-dark underline">Sign in</Link> to write a review.
+            <p className="mt-6 text-sm text-neutral-500">
+              <Link to="/login" className="font-bold text-[#111111] underline">
+                Sign in
+              </Link>{" "}
+              to write a review.
             </p>
           )}
         </div>
 
-        <div className="mt-20">
-          <h2 className="text-2xl md:text-3xl uppercase tracking-tighter mb-8">
-            You may also like
+        {/* Related Products */}
+        <div className="mt-20 pt-12 border-t border-neutral-200">
+          <div className="w-8 h-1 bg-[#FFD000] mb-3" />
+          <h2 className="text-2xl md:text-3xl font-display font-black uppercase tracking-tight mb-8 text-[#111111]">
+            You May Also Like
           </h2>
           <ProductGrid products={related} />
         </div>
       </div>
+
+      {/* Size Guide Modal */}
       {sizeGuideOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="absolute inset-0 bg-brand-dark/50"
+            className="absolute inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setSizeGuideOpen(false)}
           />
-          <div className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-auto border-2 border-brand-dark bg-background p-6">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-xl font-bold uppercase tracking-tight">Size guide</h2>
-              <button type="button" onClick={() => setSizeGuideOpen(false)} aria-label="Close size guide">
+          <div className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-auto rounded-2xl bg-white p-6 sm:p-8 shadow-2xl">
+            <div className="mb-6 flex items-center justify-between pb-4 border-b border-neutral-200">
+              <h2 className="text-xl font-display font-black uppercase tracking-tight text-[#111111]">
+                Size Guide
+              </h2>
+              <button
+                type="button"
+                onClick={() => setSizeGuideOpen(false)}
+                aria-label="Close size guide"
+                className="rounded-full p-2 hover:bg-[#F5F5F2] transition-colors cursor-pointer"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -507,20 +592,20 @@ function ProductPage() {
               <img
                 src={product.sizeGuideImageUrl}
                 alt={`${product.name} size guide`}
-                className="mb-5 max-h-72 w-full rounded border object-contain"
+                className="mb-6 max-h-72 w-full rounded-xl border border-neutral-200 object-contain bg-[#F5F5F2]"
               />
             )}
             {guideSizes.length > 0 && (
-              <div className="mb-5 flex flex-wrap gap-2">
+              <div className="mb-6 flex flex-wrap gap-2">
                 {guideSizes.map((guideSize) => (
                   <button
                     key={guideSize}
                     type="button"
                     onClick={() => setSize(guideSize)}
-                    className={`border px-3 py-2 text-xs font-bold uppercase tracking-widest ${
+                    className={`rounded-lg px-3 py-2 text-xs font-display font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                       size.toLowerCase() === guideSize.toLowerCase()
-                        ? "border-brand-dark bg-brand-dark text-background"
-                        : "border-brand-dark/20 hover:border-brand-dark"
+                        ? "bg-[#111111] text-white"
+                        : "bg-[#F5F5F2] text-[#111111] hover:bg-neutral-200"
                     }`}
                   >
                     {guideSize}
@@ -529,28 +614,28 @@ function ProductPage() {
               </div>
             )}
             {selectedSizeGuide ? (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-xl border border-neutral-200">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
-                    <tr className="bg-muted text-xs uppercase tracking-widest">
-                      <th className="border p-3">Size</th>
-                      <th className="border p-3">Chest</th>
-                      <th className="border p-3">Waist</th>
-                      <th className="border p-3">Hip</th>
+                    <tr className="bg-[#F5F5F2] text-xs font-display font-black uppercase tracking-wider text-[#111111]">
+                      <th className="p-3.5">Size</th>
+                      <th className="p-3.5">Chest</th>
+                      <th className="p-3.5">Waist</th>
+                      <th className="p-3.5">Hip</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr>
-                      <td className="border p-3 font-bold">{selectedSizeGuide.size}</td>
-                      <td className="border p-3">{selectedSizeGuide.chest || "—"}{selectedSizeGuide.chest ? " cm" : ""}</td>
-                      <td className="border p-3">{selectedSizeGuide.waist || "—"}{selectedSizeGuide.waist ? " cm" : ""}</td>
-                      <td className="border p-3">{selectedSizeGuide.hip || "—"}{selectedSizeGuide.hip ? " cm" : ""}</td>
+                    <tr className="border-t border-neutral-200">
+                      <td className="p-3.5 font-display font-black">{selectedSizeGuide.size}</td>
+                      <td className="p-3.5">{selectedSizeGuide.chest || "—"}{selectedSizeGuide.chest ? " cm" : ""}</td>
+                      <td className="p-3.5">{selectedSizeGuide.waist || "—"}{selectedSizeGuide.waist ? " cm" : ""}</td>
+                      <td className="p-3.5">{selectedSizeGuide.hip || "—"}{selectedSizeGuide.hip ? " cm" : ""}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-neutral-500 py-4 text-center bg-[#F5F5F2] rounded-xl">
                 No measurements have been added for {size || "this size"}.
               </p>
             )}

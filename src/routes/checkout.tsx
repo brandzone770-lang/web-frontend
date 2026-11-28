@@ -5,6 +5,7 @@ import { useAuth, useCart } from "@/lib/store";
 import { formatPrice } from "@/lib/catalog";
 import { api } from "@/lib/api";
 import { useStorefrontData } from "@/lib/storefront-state";
+import { CheckCircle2, ShieldCheck, Tag } from "lucide-react";
 
 type PaymentMethod = "COD";
 
@@ -117,9 +118,7 @@ function CheckoutPage() {
     } catch (err) {
       setDiscount(0);
       setAppliedCoupon("");
-      setError(
-        err instanceof Error ? err.message : "Invalid coupon",
-      );
+      setError(err instanceof Error ? err.message : "Invalid coupon");
     } finally {
       setApplyingCoupon(false);
     }
@@ -140,9 +139,7 @@ function CheckoutPage() {
 
     setError("");
 
-    let shipping = user.addresses.find(
-      (address) => address.id === savedAddress,
-    );
+    let shipping = user.addresses.find((address) => address.id === savedAddress);
 
     if (!shipping) {
       shipping = {
@@ -178,11 +175,7 @@ function CheckoutPage() {
         } as never,
       });
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to place order",
-      );
+      setError(err instanceof Error ? err.message : "Failed to place order");
     } finally {
       setSubmitting(false);
     }
@@ -190,37 +183,38 @@ function CheckoutPage() {
 
   return (
     <PageShell>
-      <div className="max-w-7xl mx-auto px-6 md:px-8 py-12">
-        <h1 className="text-4xl md:text-5xl uppercase tracking-tighter mb-10">
+      <div className="max-w-7xl mx-auto px-6 md:px-8 py-10 md:py-16">
+        <div className="w-8 h-1 bg-[#FFD000] mb-3" />
+        <h1 className="text-3xl md:text-5xl font-display font-black uppercase tracking-tight text-[#111111] mb-10">
           Checkout
         </h1>
 
         {!user && (
-          <div className="mb-8 p-4 bg-brand-accent/20 border border-brand-accent text-sm">
+          <div className="mb-8 p-4 bg-[#FFD000]/15 border border-[#FFD000] rounded-2xl flex items-center justify-between text-sm">
+            <span className="font-display font-bold text-neutral-800">
+              Already have an account? Sign in for saved addresses and fast checkout.
+            </span>
             <Link
               to="/login"
               search={{ redirect: "/checkout" }}
-              className="font-bold underline"
+              className="bg-[#111111] text-white px-5 py-2 rounded-full text-xs font-display font-bold uppercase tracking-wider hover:bg-neutral-800 transition-colors"
             >
-              Sign in
-            </Link>{" "}
-            to complete your checkout.
+              Sign In
+            </Link>
           </div>
         )}
 
         {error && (
-          <div className="mb-8 p-4 border border-red-700 text-sm text-red-700">
+          <div className="mb-8 p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
             {error}
           </div>
         )}
 
-        <form
-          onSubmit={submit}
-          className="grid grid-cols-1 lg:grid-cols-3 gap-10"
-        >
+        <form onSubmit={submit} className="grid grid-cols-1 lg:grid-cols-3 gap-10">
           <div className="lg:col-span-2 space-y-8">
-            <section>
-              <h2 className="text-xl uppercase tracking-tighter mb-4">
+            {/* Shipping Information */}
+            <section className="bg-[#F5F5F2] rounded-2xl p-6 sm:p-8 border border-neutral-200/80">
+              <h2 className="text-xl font-display font-black uppercase tracking-tight mb-6 text-[#111111]">
                 Shipping Information
               </h2>
 
@@ -228,24 +222,19 @@ function CheckoutPage() {
                 <select
                   value={savedAddress}
                   onChange={(e) => setSavedAddress(e.target.value)}
-                  className="w-full mb-4 bg-background border border-brand-dark/20 px-3 py-3 text-sm"
+                  className="w-full mb-5 bg-white rounded-xl border border-neutral-200 px-4 py-3 text-sm font-display font-bold focus:outline-none focus:border-[#111111]"
                 >
                   <option value="">Use new address</option>
-
                   {user.addresses.map((address) => (
-                    <option
-                      key={address.id}
-                      value={address.id}
-                    >
-                      {address.label} · {address.line1},{" "}
-                      {address.city}
+                    <option key={address.id} value={address.id}>
+                      {address.label} · {address.line1}, {address.city}
                     </option>
                   ))}
                 </select>
               )}
 
               {!savedAddress && (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {(
                     [
                       "fullName",
@@ -261,13 +250,14 @@ function CheckoutPage() {
                       required={field !== "line2"}
                       placeholder={
                         field === "line1"
-                          ? "Address line 1"
+                          ? "Address Line 1 *"
                           : field === "line2"
-                            ? "Address line 2 (optional)"
-                            : field.replace(
-                                /([A-Z])/g,
-                                " $1",
-                              )
+                            ? "Address Line 2 (Optional)"
+                            : field === "fullName"
+                              ? "Full Name *"
+                              : field === "postalCode"
+                                ? "Postal Code *"
+                                : field.replace(/([A-Z])/g, " $1") + " *"
                       }
                       value={form[field]}
                       onChange={(e) =>
@@ -276,11 +266,8 @@ function CheckoutPage() {
                           [field]: e.target.value,
                         })
                       }
-                      className={`bg-background border border-brand-dark/20 px-3 py-3 text-sm focus:outline-none focus:border-brand-dark ${
-                        field === "line1" ||
-                        field === "line2"
-                          ? "sm:col-span-2"
-                          : ""
+                      className={`bg-white rounded-xl border border-neutral-200 px-4 py-3 text-sm focus:outline-none focus:border-[#111111] ${
+                        field === "line1" || field === "line2" ? "sm:col-span-2" : ""
                       }`}
                     />
                   ))}
@@ -288,19 +275,20 @@ function CheckoutPage() {
               )}
             </section>
 
-            <section>
-              <h2 className="text-xl uppercase tracking-tighter mb-4">
-                Payment
+            {/* Payment Method */}
+            <section className="bg-[#F5F5F2] rounded-2xl p-6 sm:p-8 border border-neutral-200/80">
+              <h2 className="text-xl font-display font-black uppercase tracking-tight mb-6 text-[#111111]">
+                Payment Method
               </h2>
 
-              <div className="space-y-2">
-                {[{ id: "COD", label: "Cash on Delivery" }].map((option) => (
+              <div className="space-y-3">
+                {[{ id: "COD", label: "Cash on Delivery (Island-Wide)" }].map((option) => (
                   <label
                     key={option.id}
-                    className={`flex items-center gap-3 p-4 border cursor-pointer ${
+                    className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
                       pay === option.id
-                        ? "border-brand-dark bg-brand-dark/5"
-                        : "border-brand-dark/20"
+                        ? "border-[#111111] bg-white shadow-xs"
+                        : "border-neutral-200 bg-white/60"
                     }`}
                   >
                     <input
@@ -308,122 +296,131 @@ function CheckoutPage() {
                       name="pay"
                       checked={pay === option.id}
                       readOnly
+                      className="accent-[#111111] w-4 h-4"
                     />
-
-                    <span className="text-sm font-bold uppercase tracking-widest">
+                    <span className="text-sm font-display font-bold uppercase tracking-wider text-[#111111]">
                       {option.label}
                     </span>
                   </label>
                 ))}
               </div>
-              <p className="mt-3 text-xs text-muted-foreground">Online payment methods will be available when a payment provider is configured.</p>
+              <p className="mt-4 text-xs text-neutral-500 font-sans">
+                Card and digital payments will be available once the online payment gateway is connected.
+              </p>
             </section>
 
-            <section>
-              <h2 className="text-xl uppercase tracking-tighter mb-4">
-                Coupon
+            {/* Coupon Code */}
+            <section className="bg-[#F5F5F2] rounded-2xl p-6 sm:p-8 border border-neutral-200/80">
+              <h2 className="text-xl font-display font-black uppercase tracking-tight mb-4 text-[#111111]">
+                Promotions & Coupons
               </h2>
 
               <div className="flex gap-2">
-                <input
-                  value={coupon}
-                  onChange={(e) => setCoupon(e.target.value)}
-                  placeholder="Try EDIT10 or WELCOME500"
-                  className="flex-1 bg-background border border-brand-dark/20 px-3 py-3 text-sm"
-                />
+                <div className="relative flex-1">
+                  <Tag className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+                  <input
+                    value={coupon}
+                    onChange={(e) => setCoupon(e.target.value)}
+                    placeholder="Enter coupon (e.g. WELCOME500)"
+                    className="w-full bg-white rounded-xl border border-neutral-200 pl-10 pr-4 py-3 text-sm uppercase tracking-wider font-display font-bold focus:outline-none focus:border-[#111111]"
+                  />
+                </div>
 
                 <button
                   type="button"
                   onClick={applyCoupon}
                   disabled={applyingCoupon}
-                  className="bg-brand-dark text-background px-6 text-xs font-bold uppercase tracking-widest disabled:opacity-50"
+                  className="bg-[#111111] text-white px-6 rounded-xl text-xs font-display font-bold uppercase tracking-wider hover:bg-neutral-800 disabled:opacity-50 transition-colors cursor-pointer"
                 >
                   {applyingCoupon ? "Checking..." : "Apply"}
                 </button>
               </div>
 
               {appliedCoupon && (
-                <p className="mt-2 text-sm text-brand-muted">
-                  {appliedCoupon} applied
-                </p>
+                <div className="mt-3 flex items-center gap-2 text-xs font-display font-bold text-emerald-700">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Coupon {appliedCoupon} applied successfully!</span>
+                </div>
               )}
             </section>
           </div>
 
-          <aside className="border border-brand-dark/10 p-6 h-fit lg:sticky lg:top-24">
-            <h2 className="text-xl uppercase tracking-tighter mb-4">
+          {/* Aside Order Summary */}
+          <aside className="rounded-2xl bg-[#F5F5F2] p-6 sm:p-8 border border-neutral-200/80 h-fit lg:sticky lg:top-24">
+            <h2 className="text-xl font-display font-black uppercase tracking-tight mb-6 text-[#111111]">
               Order Summary
             </h2>
 
-            <div className="space-y-2 mb-4 max-h-60 overflow-auto">
+            <div className="space-y-3 mb-6 max-h-60 overflow-auto pr-1">
               {cart.items.map((item) => {
                 const product = cart.products[item.productId];
-
                 if (!product) return null;
-
                 return (
                   <div
                     key={`${item.productId}-${item.size}-${item.color}`}
-                    className="flex justify-between text-sm"
+                    className="flex justify-between items-start text-xs font-display"
                   >
-                    <span>
-                      {product.name} × {item.quantity}
-                    </span>
-
-                    <span>
-                      {formatPrice(
-                        product.price * item.quantity,
-                      )}
+                    <div className="min-w-0 pr-3">
+                      <p className="font-bold uppercase text-[#111111] line-clamp-1">{product.name}</p>
+                      <p className="text-neutral-500 font-sans">
+                        Qty: {item.quantity} · {item.size} / {item.color}
+                      </p>
+                    </div>
+                    <span className="font-black whitespace-nowrap text-[#111111]">
+                      {formatPrice(product.price * item.quantity)}
                     </span>
                   </div>
                 );
               })}
             </div>
 
-            <dl className="space-y-2 text-sm border-t border-brand-dark/15 pt-3">
+            <dl className="space-y-3 text-sm border-t border-neutral-200 pt-4">
               {belowMinimumOrder && storeSettings && (
-                <p className="text-sm text-red-700">
+                <p className="text-xs text-red-600 font-bold">
                   The minimum order is {formatPrice(minimumOrderValue)}.
                 </p>
               )}
-              {storefrontError && <p className="text-sm text-red-700" role="alert">{storefrontError}</p>}
+              {storefrontError && <p className="text-xs text-red-600 font-bold" role="alert">{storefrontError}</p>}
               {!storeSettings && !storefrontError && (
-                <p className="text-sm text-muted-foreground" role="status">Loading current delivery charges...</p>
+                <p className="text-xs text-neutral-500 font-bold" role="status">Loading current delivery charges...</p>
               )}
-              <div className="flex justify-between">
+              <div className="flex justify-between text-neutral-600">
                 <dt>Subtotal</dt>
-                <dd>{formatPrice(subtotal)}</dd>
+                <dd className="font-display font-bold text-[#111111]">{formatPrice(subtotal)}</dd>
               </div>
 
-              <div className="flex justify-between">
+              <div className="flex justify-between text-neutral-600">
                 <dt>Delivery</dt>
-                <dd>
-                  {delivery === 0
-                    ? "Free"
-                    : formatPrice(delivery)}
+                <dd className="font-display font-bold text-[#111111]">
+                  {delivery === 0 ? "Free" : formatPrice(delivery)}
                 </dd>
               </div>
 
               {discount > 0 && (
-                <div className="flex justify-between text-brand-muted">
-                  <dt>Discount</dt>
+                <div className="flex justify-between text-emerald-700 font-display font-bold">
+                  <dt>Discount ({appliedCoupon})</dt>
                   <dd>−{formatPrice(discount)}</dd>
                 </div>
               )}
 
-              <div className="border-t border-brand-dark/15 pt-3 flex justify-between text-lg font-bold">
+              <div className="border-t border-neutral-200 pt-4 flex justify-between text-base font-display font-black text-[#111111]">
                 <dt>Total</dt>
-                <dd>{formatPrice(total)}</dd>
+                <dd className="text-lg">{formatPrice(total)}</dd>
               </div>
             </dl>
 
             <button
               type="submit"
               disabled={submitting || cart.items.length === 0 || !storeSettings || Boolean(storefrontError) || belowMinimumOrder}
-              className="block w-full text-center mt-6 bg-brand-dark text-background px-6 py-4 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-accent hover:text-brand-dark disabled:opacity-50"
+              className="w-full mt-6 bg-[#FFD000] text-[#111111] py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all duration-200 shadow-sm disabled:opacity-50 cursor-pointer"
             >
-              {submitting ? "Placing Order..." : "Place Order"}
+              {submitting ? "Placing Order..." : "Confirm & Place Order"}
             </button>
+
+            <div className="mt-4 flex items-center justify-center gap-2 text-[11px] font-display font-bold uppercase tracking-wider text-neutral-500">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <span>Secure Cash On Delivery Checkout</span>
+            </div>
           </aside>
         </form>
       </div>

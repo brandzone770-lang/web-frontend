@@ -5,6 +5,7 @@ import { getProducts } from "@/lib/products";
 import { PageShell, PageHero } from "@/components/page-shell";
 import { ProductGrid } from "@/components/product-card";
 import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, ChevronRight, SlidersHorizontal } from "lucide-react";
 import menClothingImg from "@/assets/men-clothing.jpg";
 import menShoesImg from "@/assets/men-shoes.jpg";
 import menAccessoriesImg from "@/assets/men-accessories.jpg";
@@ -99,17 +100,41 @@ export function GenderView({
     );
     return directGroups.length > 0 ? directGroups : categories;
   }, [categories, slug]);
+
   return (
     <PageShell>
       <PageHero
-        eyebrow={`Shop / ${department}`}
+        eyebrow={`The Department · ${department}`}
         title={department}
-        subtitle="Curated pieces for every part of your wardrobe."
+        subtitle="Curated streetwear and luxury casuals crafted for effortless personal expression."
       />
-      <section className="py-16 md:py-20 px-6 md:px-8 max-w-7xl mx-auto">
-        <h2 className="text-2xl md:text-3xl uppercase tracking-tighter mb-10">Categories</h2>
-        {loading && <p className="text-sm uppercase tracking-widest">Loading categories...</p>}
-        {error && <p className="text-sm text-red-700">{error}</p>}
+      <section className="py-14 md:py-20 px-6 md:px-8 max-w-7xl mx-auto">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <div className="w-8 h-1 bg-[#FFD000] mb-3" />
+            <h2 className="text-2xl md:text-3xl font-display font-black uppercase tracking-tight text-[#111111]">
+              Browse Categories
+            </h2>
+          </div>
+          <span className="text-xs font-display font-bold uppercase tracking-widest text-neutral-400">
+            {groups.length} Collections
+          </span>
+        </div>
+
+        {loading && (
+          <div className="py-16 text-center">
+            <p className="text-xs font-display font-bold uppercase tracking-widest text-neutral-400 animate-pulse">
+              Loading categories...
+            </p>
+          </div>
+        )}
+
+        {error && (
+          <div className="p-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl">
+            {error}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
           {groups.map((cat) => {
             const imageSrc =
@@ -122,27 +147,37 @@ export function GenderView({
                 key={cat.id}
                 to={categoryRoutes[slug]}
                 params={{ category: cat.slug }}
-                className="group block relative overflow-hidden bg-muted aspect-[4/5]"
+                className="group relative block overflow-hidden rounded-2xl bg-neutral-900 aspect-[4/5] shadow-xs"
               >
                 {imageSrc ? (
                   <img
                     src={imageSrc}
                     alt={cat.name}
                     loading="lazy"
-                    className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+                    className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 opacity-90"
                   />
                 ) : (
-                  <div className="absolute inset-0 bg-brand-dark/20" aria-hidden="true" />
+                  <div className="absolute inset-0 bg-neutral-900" aria-hidden="true" />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/90 via-brand-dark/20 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-6">
-                  <h3 className="text-2xl md:text-3xl uppercase text-background tracking-tighter">
-                    {cat.name}
-                  </h3>
-                  <p className="text-background/80 text-sm mt-1">{cat.description}</p>
-                  <span className="inline-block mt-4 text-brand-accent text-xs font-bold uppercase tracking-widest border-b-2 border-brand-accent pb-1">
-                    Shop {cat.name} →
-                  </span>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+
+                <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end justify-between gap-4">
+                  <div>
+                    <span className="inline-block text-[#FFD000] text-[10px] font-display font-bold uppercase tracking-widest mb-1.5">
+                      Explore
+                    </span>
+                    <h3 className="text-2xl md:text-3xl font-display font-black uppercase text-white tracking-tight">
+                      {cat.name}
+                    </h3>
+                    {cat.description && (
+                      <p className="text-neutral-300 text-xs mt-1 line-clamp-2 max-w-xs">
+                        {cat.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="w-10 h-10 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-200">
+                    <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                  </div>
                 </div>
               </Link>
             );
@@ -161,7 +196,6 @@ export function CategoryView({
   categorySlug: string;
 }) {
   const [found, setFound] = useState<Category | null>(null);
-
   const [subcategories, setSubcategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -213,8 +247,10 @@ export function CategoryView({
   if (!found && !loading && !error) {
     return (
       <PageShell>
-        <section className="py-16 px-6 text-center">
-          <p className="text-sm">Category not found.</p>
+        <section className="py-20 px-6 text-center">
+          <p className="text-sm font-display font-bold uppercase tracking-widest text-neutral-500">
+            Category not found.
+          </p>
         </section>
       </PageShell>
     );
@@ -222,54 +258,61 @@ export function CategoryView({
 
   return (
     <PageShell>
-      <header className="bg-brand-dark text-background py-16 md:py-20 px-6 md:px-8">
+      <header className="bg-[#111111] text-white py-14 md:py-20 px-6 md:px-8 border-b border-white/10">
         <div className="max-w-7xl mx-auto">
-          <nav className="text-xs font-bold uppercase tracking-widest text-background/60 flex gap-2 mb-6">
-            <Link to="/" className="hover:text-brand-accent">
+          <nav className="text-xs font-display font-bold uppercase tracking-widest text-white/50 flex items-center gap-2 mb-6 flex-wrap">
+            <Link to="/" className="hover:text-[#FFD000] transition-colors">
               Home
             </Link>
-            <span>/</span>
-            <Link to={genderRoutes[slug]} className="hover:text-brand-accent">
+            <ChevronRight className="w-3 h-3 text-white/30" />
+            <Link to={genderRoutes[slug]} className="hover:text-[#FFD000] transition-colors capitalize">
               {slug}
             </Link>
-            <span>/</span>
-            <span className="text-brand-accent">{found?.name}</span>
+            <ChevronRight className="w-3 h-3 text-white/30" />
+            <span className="text-[#FFD000]">{found?.name}</span>
           </nav>
 
-          <h1 className="text-5xl md:text-7xl uppercasetracking-tighter text-background">
+          <div className="w-10 h-1 bg-[#FFD000] mb-4" />
+          <h1 className="text-4xl md:text-6xl font-display font-black uppercase tracking-tight text-white">
             {found?.name}
           </h1>
 
-          <p className="mt-4 text-lg max-w-xl font-light text-background/80">
-            {found?.description}
-          </p>
+          {found?.description && (
+            <p className="mt-4 text-base md:text-lg max-w-2xl font-light text-white/80 leading-relaxed">
+              {found?.description}
+            </p>
+          )}
         </div>
       </header>
 
       {loading && (
-        <section className="py-16 px-6 text-center">
-          <p className="text-sm uppercase tracking-widest">Loading products...</p>
+        <section className="py-20 px-6 text-center">
+          <p className="text-xs font-display font-bold uppercase tracking-widest text-neutral-400 animate-pulse">
+            Loading products...
+          </p>
         </section>
       )}
 
       {!loading && error && (
-        <section className="py-16 px-6 text-center">
-          <p className="text-sm text-red-700">{error}</p>
+        <section className="py-16 px-6 max-w-xl mx-auto text-center">
+          <div className="p-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl">
+            {error}
+          </div>
         </section>
       )}
 
       {!loading && !error && subcategories.length > 0 && (
-        <section className="max-w-7xl mx-auto px-6 md:px-8 pt-10">
-          <h2 className="text-xl md:text-2xl uppercase tracking-tighter mb-5">
-            Shop subcategories
+        <section className="max-w-7xl mx-auto px-6 md:px-8 pt-8">
+          <h2 className="text-xs font-display font-bold uppercase tracking-widest text-neutral-400 mb-3">
+            Subcategories
           </h2>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2.5">
             {subcategories.map((category) => (
               <Link
                 key={category.id}
                 to={categoryRoutes[slug]}
                 params={{ category: category.slug }}
-                className="border border-brand-dark/20 px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-brand-dark hover:text-background transition-colors"
+                className="rounded-full border border-neutral-300 px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-[#111111] hover:bg-[#111111] hover:text-white transition-colors"
               >
                 {category.name}
               </Link>
@@ -282,6 +325,7 @@ export function CategoryView({
     </PageShell>
   );
 }
+
 const PAGE_SIZE = 12;
 
 export function FilterableGrid({
@@ -319,12 +363,13 @@ export function FilterableGrid({
   const allColors = Array.from(new Set(initialProducts.flatMap((p) => p.colors)));
 
   return (
-    <section className="py-12 md:py-16 px-6 md:px-8 max-w-7xl mx-auto">
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
-        <p className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
-          {filtered.length} Items
+    <section className="py-10 md:py-14 px-6 md:px-8 max-w-7xl mx-auto">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8 pb-4 border-b border-neutral-200">
+        <p className="text-xs font-display font-bold uppercase tracking-widest text-neutral-500">
+          Showing <span className="text-[#111111]">{filtered.length}</span> pieces
         </p>
-        <div className="flex flex-wrap gap-3 items-center">
+
+        <div className="flex flex-wrap gap-2.5 items-center">
           {showSearch && (
             <input
               value={q}
@@ -332,56 +377,69 @@ export function FilterableGrid({
                 setQ(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search"
-              className="bg-background border border-brand-dark/20 px-3 py-2 text-sm uppercase tracking-widest font-bold focus:outline-none focus:border-brand-dark"
+              placeholder="Search..."
+              className="bg-[#F5F5F2] border border-transparent rounded-full px-4 py-2 text-xs font-display font-bold tracking-wider focus:outline-none focus:border-[#111111]"
             />
           )}
-          <select
-            value={size}
-            onChange={(e) => {
-              setSize(e.target.value);
-              setPage(1);
-            }}
-            className="bg-background border border-brand-dark/20 px-3 py-2 text-xs uppercase tracking-widest font-bold"
-          >
-            <option value="">All sizes</option>
-            {allSizes.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-          <select
-            value={color}
-            onChange={(e) => {
-              setColor(e.target.value);
-              setPage(1);
-            }}
-            className="bg-background border border-brand-dark/20 px-3 py-2 text-xs uppercase tracking-widest font-bold"
-          >
-            <option value="">All colors</option>
-            {allColors.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+
+          {allSizes.length > 0 && (
+            <select
+              value={size}
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}
+              className="bg-[#F5F5F2] border border-transparent rounded-full px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-[#111111] focus:outline-none focus:border-[#111111] cursor-pointer"
+            >
+              <option value="">All sizes</option>
+              {allSizes.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          )}
+
+          {allColors.length > 0 && (
+            <select
+              value={color}
+              onChange={(e) => {
+                setColor(e.target.value);
+                setPage(1);
+              }}
+              className="bg-[#F5F5F2] border border-transparent rounded-full px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-[#111111] focus:outline-none focus:border-[#111111] cursor-pointer"
+            >
+              <option value="">All colors</option>
+              {allColors.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          )}
+
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as typeof sort)}
-            className="bg-background border border-brand-dark/20 px-3 py-2 text-xs uppercase tracking-widest font-bold"
+            className="bg-[#F5F5F2] border border-transparent rounded-full px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-[#111111] focus:outline-none focus:border-[#111111] cursor-pointer"
           >
-            <option value="featured">Featured</option>
-            <option value="new">New First</option>
-            <option value="price-asc">Price ↑</option>
-            <option value="price-desc">Price ↓</option>
+            <option value="featured">Sort: Featured</option>
+            <option value="new">Sort: New First</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
           </select>
         </div>
       </div>
+
       <ProductGrid products={paged} />
+
       {pageCount > 1 && (
         <div className="flex justify-center gap-2 mt-12">
           {Array.from({ length: pageCount }).map((_, i) => (
             <button
               key={i}
               onClick={() => setPage(i + 1)}
-              className={`w-9 h-9 text-xs font-bold uppercase tracking-widest border ${safePage === i + 1 ? "bg-brand-dark text-background border-brand-dark" : "border-brand-dark/20 text-brand-dark hover:border-brand-dark"}`}
+              className={`w-9 h-9 rounded-full text-xs font-display font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                safePage === i + 1
+                  ? "bg-[#FFD000] text-[#111111] font-black"
+                  : "bg-[#F5F5F2] text-[#111111] hover:bg-neutral-200"
+              }`}
             >
               {i + 1}
             </button>

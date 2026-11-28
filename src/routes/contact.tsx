@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageShell, PageHero } from "@/components/page-shell";
 import { api } from "@/lib/api";
-import { Phone, MapPin, Clock, Mail } from "lucide-react";
+import { Phone, MapPin, Clock, Mail, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -37,9 +37,15 @@ function ContactPage() {
 
   return (
     <PageShell>
-      <PageHero eyebrow="Get in Touch" title="Contact" subtitle="Visit the store, give us a call, or send a note." />
-      <section className="max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-20 grid grid-cols-1 md:grid-cols-2 gap-12">
-        <div className="relative aspect-square w-full overflow-hidden border border-brand-dark/15 bg-brand-dark/5">
+      <PageHero
+        eyebrow="Flagship Destination"
+        title="Visit The Zone"
+        subtitle="Visit our flagship retail space in Gonawala, connect with our style advisors, or send us an inquiry."
+      />
+
+      <section className="max-w-7xl mx-auto px-6 md:px-8 py-14 md:py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+        {/* Map Container */}
+        <div className="relative aspect-[4/3] lg:aspect-square w-full overflow-hidden rounded-2xl border border-neutral-200/80 bg-[#F5F5F2] shadow-xs">
           <iframe
             title="Brand Zone Location on Google Maps"
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.334!2d79.9400832!3d6.9763233!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae257003d8b5b8f%3A0x6e00c4da1b0b9438!2sBRAND%20ZONE!5e0!3m2!1sen!2slk!4v1700000000000!5m2!1sen!2slk"
@@ -49,89 +55,125 @@ function ContactPage() {
             referrerPolicy="no-referrer-when-downgrade"
           />
         </div>
+
+        {/* Contact Info & Inquiry Form */}
         <div className="space-y-8">
-          <div className="flex gap-4">
-            <MapPin className="w-5 h-5 text-brand-muted mt-1 shrink-0" />
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-brand-muted">Location</p>
-              <p className="text-xl mt-1">CK Auto Parts Pvt Ltd<br />Gonawala, Sri Lanka</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="p-5 rounded-2xl bg-[#F5F5F2] border border-neutral-200/60">
+              <div className="w-10 h-10 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center mb-3">
+                <MapPin className="w-5 h-5" />
+              </div>
+              <p className="text-[10px] font-display font-bold uppercase tracking-[0.25em] text-neutral-500">Location</p>
+              <p className="font-display font-black text-base text-[#111111] mt-1">CK Auto Parts Pvt Ltd</p>
+              <p className="text-xs text-neutral-600 mt-0.5">Gonawala, Sri Lanka</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-[#F5F5F2] border border-neutral-200/60">
+              <div className="w-10 h-10 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center mb-3">
+                <Clock className="w-5 h-5" />
+              </div>
+              <p className="text-[10px] font-display font-bold uppercase tracking-[0.25em] text-neutral-500">Store Hours</p>
+              <p className="font-display font-black text-base text-[#111111] mt-1">Open Daily</p>
+              <p className="text-xs text-neutral-600 mt-0.5">Closes 9:00 PM</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-[#F5F5F2] border border-neutral-200/60">
+              <div className="w-10 h-10 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center mb-3">
+                <Phone className="w-5 h-5" />
+              </div>
+              <p className="text-[10px] font-display font-bold uppercase tracking-[0.25em] text-neutral-500">Phone Hotline</p>
+              <a href="tel:0755290926" className="font-display font-black text-lg text-[#111111] hover:text-neutral-600 mt-1 block">
+                075 529 0926
+              </a>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-[#F5F5F2] border border-neutral-200/60">
+              <div className="w-10 h-10 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center mb-3">
+                <Mail className="w-5 h-5" />
+              </div>
+              <p className="text-[10px] font-display font-bold uppercase tracking-[0.25em] text-neutral-500">Electronic Mail</p>
+              <a href="mailto:hello@brandzone.lk" className="font-display font-black text-base text-[#111111] hover:text-neutral-600 mt-1 block truncate">
+                hello@brandzone.lk
+              </a>
             </div>
           </div>
-          <div className="flex gap-4">
-            <Clock className="w-5 h-5 text-brand-muted mt-1 shrink-0" />
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-brand-muted">Hours</p>
-              <p className="text-xl mt-1">Open Daily · Closes 9:00 PM</p>
-            </div>
+
+          {/* Form */}
+          <div className="p-6 sm:p-8 rounded-2xl bg-[#F5F5F2] border border-neutral-200/80">
+            <h3 className="text-xl font-display font-black uppercase tracking-tight text-[#111111] mb-2">
+              Send a Note
+            </h3>
+            <p className="text-xs text-neutral-500 mb-6">
+              Inquire about sizing, custom orders, or personal styling appointments.
+            </p>
+
+            {success ? (
+              <div className="p-6 rounded-xl bg-white border border-neutral-200 text-center space-y-3">
+                <div className="w-12 h-12 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-6 h-6" />
+                </div>
+                <h4 className="font-display font-black uppercase text-base text-[#111111]">
+                  Message Dispatched
+                </h4>
+                <p className="text-xs text-neutral-600 max-w-sm mx-auto">
+                  Your note has been received by the Gonawala retail team. We will get back to you promptly.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSuccess(false)}
+                  className="mt-2 bg-[#111111] text-white px-6 py-2.5 rounded-full text-xs font-display font-bold uppercase tracking-wider hover:bg-neutral-800 transition-colors"
+                >
+                  Send Another
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {error && (
+                  <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+                    {error}
+                  </div>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <input
+                    required
+                    placeholder="Full Name *"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    className="w-full bg-white rounded-xl border border-neutral-200 px-4 py-3 text-sm focus:outline-none focus:border-[#111111]"
+                  />
+                  <input
+                    required
+                    type="email"
+                    placeholder="Email Address *"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    className="w-full bg-white rounded-xl border border-neutral-200 px-4 py-3 text-sm focus:outline-none focus:border-[#111111]"
+                  />
+                </div>
+                <input
+                  placeholder="Phone Number (Optional)"
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  className="w-full bg-white rounded-xl border border-neutral-200 px-4 py-3 text-sm focus:outline-none focus:border-[#111111]"
+                />
+                <textarea
+                  required
+                  rows={4}
+                  placeholder="Your message or inquiry *"
+                  value={form.message}
+                  onChange={(e) => setForm({ ...form, message: e.target.value })}
+                  className="w-full bg-white rounded-xl border border-neutral-200 px-4 py-3 text-sm focus:outline-none focus:border-[#111111]"
+                />
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-[#FFD000] text-[#111111] py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm cursor-pointer disabled:opacity-50"
+                >
+                  {loading ? "Sending..." : "Submit Message"}
+                </button>
+              </form>
+            )}
           </div>
-          <div className="flex gap-4">
-            <Phone className="w-5 h-5 text-brand-muted mt-1 shrink-0" />
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-brand-muted">Phone</p>
-              <a href="tel:0755290926" className="text-3xl md:text-4xl uppercase hover:text-brand-accent">075 529 0926</a>
-            </div>
-          </div>
-          <div className="flex gap-4">
-            <Mail className="w-5 h-5 text-brand-muted mt-1 shrink-0" />
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-brand-muted">Email</p>
-              <a href="mailto:hello@brandzone.lk" className="text-lg hover:text-brand-accent">hello@brandzone.lk</a>
-            </div>
-          </div>
-          {success ? (
-            <div className="p-6 border border-brand-dark/20 bg-brand-dark/5 space-y-3">
-              <h3 className="text-lg font-bold uppercase tracking-wide text-brand-dark">Thanks — we'll be in touch.</h3>
-              <p className="text-sm text-muted-foreground">Your message has been received. Our team will review it and reply as soon as possible.</p>
-              <button
-                type="button"
-                onClick={() => setSuccess(false)}
-                className="bg-brand-dark text-background px-6 py-2.5 text-xs font-bold uppercase tracking-widest hover:bg-brand-accent hover:text-brand-dark transition-colors"
-              >
-                Send another message
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-3 pt-6 border-t border-brand-dark/15">
-              <input
-                required
-                placeholder="Name"
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full bg-background border border-brand-dark/20 px-4 py-3"
-              />
-              <input
-                required
-                type="email"
-                placeholder="Email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="w-full bg-background border border-brand-dark/20 px-4 py-3"
-              />
-              <input
-                type="tel"
-                placeholder="Phone (optional)"
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="w-full bg-background border border-brand-dark/20 px-4 py-3"
-              />
-              <textarea
-                required
-                placeholder="Message"
-                rows={4}
-                value={form.message}
-                onChange={(e) => setForm({ ...form, message: e.target.value })}
-                className="w-full bg-background border border-brand-dark/20 px-4 py-3"
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                className="bg-brand-dark text-background px-8 py-3 text-xs font-bold uppercase tracking-widest hover:bg-brand-accent hover:text-brand-dark disabled:opacity-50"
-              >
-                {loading ? "Sending..." : "Send Message"}
-              </button>
-              {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
-            </form>
-          )}
         </div>
       </section>
     </PageShell>

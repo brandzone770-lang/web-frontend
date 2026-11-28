@@ -1,203 +1,652 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
-import { Menu, Phone, ShoppingBag, Heart, User, Instagram, Facebook, Twitter, Youtube, Mail, MapPin } from "lucide-react";
-import { useCart, useAuth } from "@/lib/store";
+import {
+  Menu,
+  Phone,
+  ShoppingBag,
+  Heart,
+  User,
+  Instagram,
+  Facebook,
+  Youtube,
+  Mail,
+  MapPin,
+  Search,
+  ChevronDown,
+  ArrowRight,
+  X,
+} from "lucide-react";
+import { useCart, useAuth, useWishlist } from "@/lib/store";
 import { getCategories, type Category } from "@/lib/categories";
 import { useStorefrontData } from "@/lib/storefront-state";
 import { useEffect, useState } from "react";
-
-const navLinks = [
-  { to: "/men", label: "Men" },
-  { to: "/women", label: "Women" },
-  { to: "/kids", label: "Kids" },
-  { to: "/new-arrivals", label: "New Arrivals" },
-  { to: "/collections", label: "Collections" },
-  { to: "/contact", label: "Contact" },
-];
+import { BrandLogo } from "@/components/brand-logo";
 
 export function SiteNav() {
   const { count } = useCart();
+  const wl = useWishlist();
   const { user } = useAuth();
   const { data: storefront } = useStorefrontData();
-  const storeName = storefront?.settings?.storeName || "Brand Zone";
+  const routerState = useRouterState();
+
   const [departments, setDepartments] = useState<Category[]>([]);
+  const [departmentsOpen, setDepartmentsOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
-    getCategories().then((items) => setDepartments(items.filter((item) => !item.parentId))).catch(() => setDepartments([]));
+    getCategories()
+      .then((items) => setDepartments(items.filter((item) => !item.parentId)))
+      .catch(() => setDepartments([]));
   }, []);
-  const departmentNames = new Map(departments.map((item) => [item.slug, item.name]));
-  const visibleNavLinks = navLinks.map((link) => (
-    link.label === "Men" || link.label === "Women" || link.label === "Kids"
-      ? { ...link, label: departmentNames.get(link.label.toLowerCase()) ?? link.label }
-      : link
-  ));
+
+  const announcement = storefront?.announcement;
+  const announcementLink = announcement?.ctaUrl || "/";
+  const externalLink = announcementLink.startsWith("https://");
 
   return (
-    <nav className="site-header flex items-center justify-between px-6 md:px-8 py-5 sticky top-0 bg-background/90 backdrop-blur-md z-50 border-b border-black/5">
-      <Link to="/" className="inline-flex items-center gap-2 text-brand-dark">
-        <img src="/brand-logo.png" alt={storeName} className="h-12 w-auto max-w-16 object-contain" />
-        <span className="text-xl font-black tracking-tighter uppercase">Brand Zone</span>
-      </Link>
-
-      <div className="hidden md:flex items-center gap-5 lg:gap-7 text-xs lg:text-sm font-bold uppercase tracking-widest text-brand-dark">
-        {visibleNavLinks.map((link) => (
-          <Link
-            key={link.label}
-            to={link.to}
-            className="hover:text-brand-accent transition-colors"
-            activeProps={{ className: "text-brand-accent" }}
-          >
-            {link.label}
-          </Link>
-        ))}
-      </div>
-
-      <div className="flex items-center gap-2 md:gap-3">
-        <Link to="/wishlist" aria-label="Wishlist" className="hidden sm:inline-flex p-2 text-brand-dark hover:text-brand-accent transition-colors">
-          <Heart className="w-5 h-5" />
-        </Link>
-        <Link to="/cart" aria-label="Cart" className="relative p-2 text-brand-dark hover:text-brand-accent transition-colors">
-          <ShoppingBag className="w-5 h-5" />
-          {count > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 bg-brand-accent text-brand-dark text-[10px] font-black rounded-full w-4 h-4 flex items-center justify-center">
-              {count}
+    <>
+      {/* Top Black Edition & Announcement Bar */}
+      <div className="bg-[#111111] text-[#FFFFFF] border-b border-white/10 text-[11px] font-medium tracking-wide">
+        <div className="max-w-7xl mx-auto px-6 md:px-8 py-2.5 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="text-white/80 font-semibold tracking-wider uppercase">
+              Vol. 01 - Issue 06 • Gonawala Edition
             </span>
-          )}
-        </Link>
-        <Link
-          to={user ? "/account" : "/login"}
-          aria-label={user ? "Account" : "Sign in"}
-          className="hidden sm:inline-flex p-2 text-brand-dark hover:text-brand-accent transition-colors"
-        >
-          <User className="w-5 h-5" />
-        </Link>
+            {announcement?.enabled && (
+              <span className="hidden sm:inline-flex items-center gap-2 pl-3 border-l border-white/20 text-[#FFD000] font-semibold">
+                <span>{announcement.text}</span>
+                {announcement.ctaText && (
+                  <a
+                    href={announcementLink}
+                    target={externalLink ? "_blank" : undefined}
+                    rel={externalLink ? "noopener noreferrer" : undefined}
+                    className="underline underline-offset-2 hover:text-white transition-colors"
+                  >
+                    {announcement.ctaText}
+                  </a>
+                )}
+              </span>
+            )}
+          </div>
 
-        <Sheet>
-          <SheetTrigger className="md:hidden p-2 -mr-2 text-brand-dark hover:text-brand-accent transition-colors" aria-label="Open menu">
-            <Menu className="w-6 h-6" />
-          </SheetTrigger>
-          <SheetContent side="right" className="w-[min(280px,calc(100vw-1rem))] bg-background border-l border-black/5 p-0">
-            <div className="flex flex-col h-full">
-              <div className="p-6 border-b border-black/5">
-                <Link to="/" className="inline-flex items-center gap-2 text-brand-dark">
-                  <img src="/brand-logo.png" alt={storeName} className="h-12 w-auto max-w-16 object-contain" />
-                  <span className="text-xl font-black tracking-tighter uppercase">Brand Zone</span>
-                </Link>
-                <p className="text-xs text-muted-foreground mt-1 font-medium tracking-widest uppercase">
-                  Gonawala Clothing Store
-                </p>
-              </div>
-              <div className="flex-1 p-6 flex flex-col gap-1 overflow-auto">
-                {visibleNavLinks.map((link) => (
-                  <SheetClose asChild key={link.label}>
-                    <Link
-                      to={link.to}
-                      className="text-lg font-bold uppercase tracking-widest text-brand-dark py-3 border-b border-black/5 hover:text-brand-accent transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  </SheetClose>
-                ))}
-                <SheetClose asChild>
-                  <Link to="/wishlist" className="text-lg font-bold uppercase tracking-widest text-brand-dark py-3 border-b border-black/5 hover:text-brand-accent">Wishlist</Link>
-                </SheetClose>
-                <SheetClose asChild>
-                  <Link to="/cart" className="text-lg font-bold uppercase tracking-widest text-brand-dark py-3 border-b border-black/5 hover:text-brand-accent">Cart ({count})</Link>
-                </SheetClose>
-                <SheetClose asChild>
-                  <Link to={user ? "/account" : "/login"} className="text-lg font-bold uppercase tracking-widest text-brand-dark py-3 border-b border-black/5 hover:text-brand-accent">
-                    {user ? "Account" : "Sign In"}
-                  </Link>
-                </SheetClose>
-              </div>
-              <div className="p-6 border-t border-black/5 space-y-3">
-                <a
-                  href={`tel:${storefront?.settings?.phone || "0755290926"}`}
-                  className="flex items-center justify-center gap-2 w-full bg-brand-accent text-brand-dark px-4 py-3 font-black uppercase tracking-widest text-xs rounded-md hover:scale-[1.02] transition-transform"
-                >
-                  <Phone className="w-4 h-4" />
-                  {storefront?.settings?.phone || "075 529 0926"}
-                </a>
-              </div>
+          <div className="flex items-center gap-4 text-white/80">
+            <div className="hidden md:flex items-center gap-3">
+              <a
+                href={storefront?.settings?.facebookUrl || "https://facebook.com/brandzone.lk"}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="hover:text-[#FFD000] transition-colors"
+              >
+                <Facebook className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href={storefront?.settings?.instagramUrl || "https://instagram.com/brandzone.lk"}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="hover:text-[#FFD000] transition-colors"
+              >
+                <Instagram className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href="https://tiktok.com/@brandzone.lk"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok"
+                className="hover:text-[#FFD000] transition-colors"
+              >
+                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.86.12V9.42a6.37 6.37 0 0 0-.86-.06A6.33 6.33 0 0 0 3 15.69a6.34 6.34 0 0 0 10.82 4.47 6.3 6.3 0 0 0 1.86-4.49V8.52a8.27 8.27 0 0 0 4.84 1.55v-3.38h-.93z"/>
+                </svg>
+              </a>
+              <a
+                href="https://youtube.com/@brandzone"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube"
+                className="hover:text-[#FFD000] transition-colors"
+              >
+                <Youtube className="w-3.5 h-3.5" />
+              </a>
             </div>
-          </SheetContent>
-        </Sheet>
+
+            <span className="hidden md:inline-block w-px h-3 bg-white/20" />
+
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-1.5 hover:text-[#FFD000] transition-colors font-semibold"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#FFD000]" />
+              <span>Gonawala</span>
+            </Link>
+          </div>
+        </div>
       </div>
-    </nav>
+
+      {/* Main Sticky Navbar */}
+      <nav className="site-header sticky top-0 z-50 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E5E5E0]">
+        <div className="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between">
+          {/* Brand Logo */}
+          <Link to="/" className="inline-flex items-center group">
+            <BrandLogo variant="light" size="default" />
+          </Link>
+
+          {/* Center Navigation Links */}
+          <div className="hidden lg:flex items-center gap-8 text-[13px] font-bold uppercase tracking-wider text-[#111111]">
+            <Link
+              to="/"
+              className="relative py-2 hover:text-black transition-colors"
+            >
+              {({ isActive }) => (
+                <>
+                  <span>Home</span>
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#FFD000] rounded-full" />
+                  )}
+                </>
+              )}
+            </Link>
+
+            {/* Departments Dropdown */}
+            <div
+              className="relative py-2 group"
+              onMouseEnter={() => setDepartmentsOpen(true)}
+              onMouseLeave={() => setDepartmentsOpen(false)}
+            >
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 hover:text-black transition-colors uppercase"
+              >
+                <span>Departments</span>
+                <ChevronDown className="w-3.5 h-3.5 opacity-60 group-hover:rotate-180 transition-transform duration-200" />
+              </button>
+
+              {departmentsOpen && (
+                <div className="absolute top-full left-0 mt-1 w-56 bg-white border border-[#E5E5E0] shadow-xl rounded-md py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                  <Link
+                    to="/men"
+                    onClick={() => setDepartmentsOpen(false)}
+                    className="flex items-center justify-between px-4 py-2.5 text-xs font-bold uppercase hover:bg-[#F5F5F2] hover:text-[#111111] transition-colors"
+                  >
+                    <span>Men's Floor</span>
+                    <span className="text-[10px] text-muted-foreground tracking-widest font-normal">Explore</span>
+                  </Link>
+                  <Link
+                    to="/women"
+                    onClick={() => setDepartmentsOpen(false)}
+                    className="flex items-center justify-between px-4 py-2.5 text-xs font-bold uppercase hover:bg-[#F5F5F2] hover:text-[#111111] transition-colors"
+                  >
+                    <span>Women's Atelier</span>
+                    <span className="text-[10px] text-muted-foreground tracking-widest font-normal">Explore</span>
+                  </Link>
+                  <Link
+                    to="/kids"
+                    onClick={() => setDepartmentsOpen(false)}
+                    className="flex items-center justify-between px-4 py-2.5 text-xs font-bold uppercase hover:bg-[#F5F5F2] hover:text-[#111111] transition-colors"
+                  >
+                    <span>Little Citizens</span>
+                    <span className="text-[10px] text-muted-foreground tracking-widest font-normal">Explore</span>
+                  </Link>
+                  <div className="my-1 border-t border-[#E5E5E0]" />
+                  <Link
+                    to="/new-arrivals"
+                    onClick={() => setDepartmentsOpen(false)}
+                    className="flex items-center px-4 py-2 text-xs font-bold uppercase text-[#FFD000] bg-[#111111] mx-2 rounded hover:bg-black transition-colors"
+                  >
+                    <span>All New Arrivals</span>
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            <Link
+              to="/new-arrivals"
+              className="relative py-2 hover:text-black transition-colors"
+            >
+              {({ isActive }) => (
+                <>
+                  <span>Season Essentials</span>
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#FFD000] rounded-full" />
+                  )}
+                </>
+              )}
+            </Link>
+
+            <Link
+              to="/the-edit"
+              className="relative py-2 hover:text-black transition-colors"
+            >
+              {({ isActive }) => (
+                <>
+                  <span>About</span>
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#FFD000] rounded-full" />
+                  )}
+                </>
+              )}
+            </Link>
+
+            <Link
+              to="/contact"
+              className="relative py-2 hover:text-black transition-colors"
+            >
+              {({ isActive }) => (
+                <>
+                  <span>Contact</span>
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#FFD000] rounded-full" />
+                  )}
+                </>
+              )}
+            </Link>
+          </div>
+
+          {/* Right Action Icons */}
+          <div className="flex items-center gap-3 md:gap-4 text-[#111111]">
+            {/* Search Button */}
+            <button
+              type="button"
+              onClick={() => setSearchOpen(!searchOpen)}
+              aria-label="Search products"
+              className="p-2 text-[#111111] hover:text-[#FFD000] transition-colors"
+            >
+              <Search className="w-5 h-5 stroke-[2.2]" />
+            </button>
+
+            {/* Vertical Divider */}
+            <span className="w-px h-5 bg-[#E5E5E0] hidden sm:block" />
+
+            {/* Wishlist Icon */}
+            <Link
+              to="/wishlist"
+              aria-label="Wishlist"
+              className="hidden sm:inline-flex p-2 text-[#111111] hover:text-[#FFD000] transition-colors relative"
+            >
+              <Heart className="w-5 h-5 stroke-[2.2]" />
+              {wl.ids.length > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 bg-[#FFD000] text-[#111111] text-[10px] font-black rounded-full w-4 h-4 flex items-center justify-center">
+                  {wl.ids.length}
+                </span>
+              )}
+            </Link>
+
+            {/* Cart Button */}
+            <Link
+              to="/cart"
+              aria-label="Shopping Cart"
+              className="relative p-2 text-[#111111] hover:text-[#FFD000] transition-colors inline-flex items-center"
+            >
+              <ShoppingBag className="w-5 h-5 stroke-[2.2]" />
+              <span className="absolute -top-0.5 -right-0.5 bg-[#FFD000] text-[#111111] text-[10px] font-black rounded-full w-4 h-4 flex items-center justify-center border border-white">
+                {count}
+              </span>
+            </Link>
+
+            {/* Account / User Icon */}
+            <Link
+              to={user ? "/account" : "/login"}
+              aria-label={user ? "Account" : "Sign in"}
+              className="hidden sm:inline-flex p-2 text-[#111111] hover:text-[#FFD000] transition-colors"
+            >
+              <User className="w-5 h-5 stroke-[2.2]" />
+            </Link>
+
+            {/* Mobile Menu Hamburger */}
+            <Sheet>
+              <SheetTrigger
+                className="lg:hidden p-2 text-[#111111] hover:text-[#FFD000] transition-colors"
+                aria-label="Open menu"
+              >
+                <Menu className="w-6 h-6 stroke-[2.2]" />
+              </SheetTrigger>
+              <SheetContent
+                side="right"
+                className="w-[min(320px,calc(100vw-1rem))] bg-[#FFFFFF] border-l border-[#E5E5E0] p-0 flex flex-col justify-between"
+              >
+                <div className="flex flex-col h-full">
+                  <div className="p-6 border-b border-[#E5E5E0]">
+                    <BrandLogo variant="light" size="default" />
+                    <p className="text-[11px] text-[#777777] mt-1.5 font-bold uppercase tracking-widest">
+                      Editorial Streetwear
+                    </p>
+                  </div>
+
+                  <div className="flex-1 p-6 flex flex-col gap-1 overflow-auto">
+                    <SheetClose asChild>
+                      <Link
+                        to="/"
+                        className="text-base font-bold uppercase tracking-wider text-[#111111] py-3 border-b border-[#E5E5E0] hover:text-[#FFD000] transition-colors"
+                      >
+                        Home
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
+                        to="/men"
+                        className="text-base font-bold uppercase tracking-wider text-[#111111] py-3 border-b border-[#E5E5E0] hover:text-[#FFD000] transition-colors"
+                      >
+                        Men's Floor
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
+                        to="/women"
+                        className="text-base font-bold uppercase tracking-wider text-[#111111] py-3 border-b border-[#E5E5E0] hover:text-[#FFD000] transition-colors"
+                      >
+                        Women's Atelier
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
+                        to="/kids"
+                        className="text-base font-bold uppercase tracking-wider text-[#111111] py-3 border-b border-[#E5E5E0] hover:text-[#FFD000] transition-colors"
+                      >
+                        Little Citizens
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
+                        to="/new-arrivals"
+                        className="text-base font-bold uppercase tracking-wider text-[#111111] py-3 border-b border-[#E5E5E0] hover:text-[#FFD000] transition-colors"
+                      >
+                        Season Essentials
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
+                        to="/the-edit"
+                        className="text-base font-bold uppercase tracking-wider text-[#111111] py-3 border-b border-[#E5E5E0] hover:text-[#FFD000] transition-colors"
+                      >
+                        About The Edit
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
+                        to="/contact"
+                        className="text-base font-bold uppercase tracking-wider text-[#111111] py-3 border-b border-[#E5E5E0] hover:text-[#FFD000] transition-colors"
+                      >
+                        Contact & Store
+                      </Link>
+                    </SheetClose>
+
+                    <div className="pt-4 flex flex-col gap-2">
+                      <SheetClose asChild>
+                        <Link
+                          to="/wishlist"
+                          className="flex items-center justify-between py-2 text-sm font-bold uppercase text-[#111111] hover:text-[#FFD000]"
+                        >
+                          <span>Wishlist</span>
+                          <span className="bg-[#FFD000] text-[#111111] px-2 py-0.5 rounded-full text-xs font-black">
+                            {wl.ids.length}
+                          </span>
+                        </Link>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Link
+                          to="/cart"
+                          className="flex items-center justify-between py-2 text-sm font-bold uppercase text-[#111111] hover:text-[#FFD000]"
+                        >
+                          <span>Cart</span>
+                          <span className="bg-[#FFD000] text-[#111111] px-2 py-0.5 rounded-full text-xs font-black">
+                            {count}
+                          </span>
+                        </Link>
+                      </SheetClose>
+                      <SheetClose asChild>
+                        <Link
+                          to={user ? "/account" : "/login"}
+                          className="flex items-center justify-between py-2 text-sm font-bold uppercase text-[#111111] hover:text-[#FFD000]"
+                        >
+                          <span>{user ? `Account (${user.name})` : "Sign In"}</span>
+                          <User className="w-4 h-4" />
+                        </Link>
+                      </SheetClose>
+                    </div>
+                  </div>
+
+                  <div className="p-6 border-t border-[#E5E5E0] bg-[#F5F5F2]">
+                    <a
+                      href={`tel:${storefront?.settings?.phone || "0755290926"}`}
+                      className="flex items-center justify-center gap-2 w-full bg-[#FFD000] text-[#111111] px-4 py-3 font-black uppercase tracking-wider text-xs rounded hover:bg-black hover:text-[#FFD000] transition-colors"
+                    >
+                      <Phone className="w-4 h-4" />
+                      <span>{storefront?.settings?.phone || "075 529 0926"}</span>
+                    </a>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </div>
+
+        {/* Expandable Search Bar */}
+        {searchOpen && (
+          <div className="border-t border-[#E5E5E0] bg-[#F5F5F2] py-4 px-6 md:px-8 animate-in fade-in slide-in-from-top-2">
+            <div className="max-w-3xl mx-auto flex items-center gap-3">
+              <Search className="w-5 h-5 text-[#777777]" />
+              <input
+                type="text"
+                autoFocus
+                placeholder="Search streetwear, tees, hoodies, departments..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && searchQuery.trim()) {
+                    window.location.href = `/new-arrivals?q=${encodeURIComponent(searchQuery.trim())}`;
+                  }
+                }}
+                className="flex-1 bg-transparent border-0 text-sm font-medium focus:ring-0 text-[#111111] placeholder:text-[#777777] outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="p-1 text-[#777777] hover:text-black"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+              <Link
+                to="/new-arrivals"
+                search={{ q: searchQuery }}
+                onClick={() => setSearchOpen(false)}
+                className="bg-[#111111] text-[#FFD000] px-4 py-2 text-xs font-bold uppercase tracking-wider rounded hover:bg-black transition-colors"
+              >
+                Search
+              </Link>
+            </div>
+          </div>
+        )}
+      </nav>
+    </>
   );
 }
 
 export function SiteFooter() {
   const { data: storefront } = useStorefrontData();
   const settings = storefront?.settings;
-  const socialLinks = [
-    { Icon: Instagram, href: settings?.instagramUrl || "https://instagram.com/brandzone.lk", label: "Instagram" },
-    { Icon: Facebook, href: settings?.facebookUrl || "https://facebook.com/brandzone.lk", label: "Facebook" },
-  ].filter(({ href }) => href.startsWith("https://"));
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email.trim()) {
+      setSubscribed(true);
+      setEmail("");
+    }
+  };
 
   return (
-    <footer className="site-footer border-t border-brand-dark/10 bg-brand-dark text-background">
-      <div className="max-w-7xl mx-auto px-6 md:px-8 py-14 grid grid-cols-1 lg:grid-cols-12 gap-10">
-        <div className="lg:col-span-5">
-          <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-brand-accent mb-3">The Brand Zone Social Desk</p>
-          <div className="text-4xl md:text-5xl font-black tracking-tighter uppercase">{settings?.storeName || "Brand Zone"}</div>
-          <p className="text-sm mt-4 text-background/70 max-w-sm leading-relaxed">{settings?.description || "Follow the latest drops, shop-floor edits, and Gonawala street style moments across our social channels."}</p>
-          <div className="grid grid-cols-2 sm:flex gap-3 mt-6">
-            {socialLinks.map(({ Icon, href, label }) => (
-              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}
-                className="inline-flex items-center justify-center gap-2 border border-background/20 px-4 py-3 text-xs font-bold uppercase tracking-widest hover:bg-brand-accent hover:border-brand-accent hover:text-brand-dark transition-colors">
-                <Icon className="w-4 h-4" />
-                <span>{label}</span>
+    <footer className="site-footer bg-[#080808] text-white pt-16 pb-8 border-t border-white/5">
+      <div className="max-w-7xl mx-auto px-6 md:px-8">
+        {/* Main 4-column Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-16">
+          {/* Column 1: Brand & Tagline */}
+          <div className="lg:col-span-4 space-y-4">
+            <Link to="/" className="inline-block">
+              <BrandLogo variant="dark" size="xl" />
+            </Link>
+            <p className="text-sm font-semibold tracking-wider text-white/80">
+              Fashion. Style. Attitude.
+            </p>
+            <p className="text-xs text-white/50 leading-relaxed max-w-sm">
+              {settings?.description ||
+                "A curated streetwear and editorial apparel destination in Gonawala, Sri Lanka. Built for individuality, comfort, and enduring style."}
+            </p>
+          </div>
+
+          {/* Column 2: Contact Us */}
+          <div className="lg:col-span-3 space-y-3">
+            <h4 className="text-xs font-extrabold uppercase tracking-[0.2em] text-white">
+              Contact Us
+            </h4>
+            <ul className="space-y-2.5 text-xs text-white/70">
+              <li>
+                <a
+                  href={`tel:${settings?.phone || "+94771234567"}`}
+                  className="inline-flex items-center gap-2.5 hover:text-[#FFD000] transition-colors"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#FFD000]" />
+                  <span>{settings?.phone || "+94 77 123 4567"}</span>
+                </a>
+              </li>
+              <li>
+                <div className="inline-flex items-start gap-2.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#FFD000] mt-0.5 shrink-0" />
+                  <span>{settings?.address || "Gonawala, Sri Lanka"}</span>
+                </div>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${settings?.email || "hello@brandzone.lk"}`}
+                  className="inline-flex items-center gap-2.5 hover:text-[#FFD000] transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5 text-[#FFD000]" />
+                  <span>{settings?.email || "hello@brandzone.lk"}</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Follow Us */}
+          <div className="lg:col-span-2 space-y-3">
+            <h4 className="text-xs font-extrabold uppercase tracking-[0.2em] text-white">
+              Follow Us
+            </h4>
+            <div className="flex items-center gap-3">
+              <a
+                href={settings?.facebookUrl || "https://facebook.com/brandzone.lk"}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-[#FFD000] hover:border-[#FFD000] hover:text-[#111111] transition-all"
+              >
+                <Facebook className="w-4 h-4" />
               </a>
-            ))}
+              <a
+                href={settings?.instagramUrl || "https://instagram.com/brandzone.lk"}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-[#FFD000] hover:border-[#FFD000] hover:text-[#111111] transition-all"
+              >
+                <Instagram className="w-4 h-4" />
+              </a>
+              <a
+                href="https://tiktok.com/@brandzone.lk"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok"
+                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-[#FFD000] hover:border-[#FFD000] hover:text-[#111111] transition-all"
+              >
+                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.86.12V9.42a6.37 6.37 0 0 0-.86-.06A6.33 6.33 0 0 0 3 15.69a6.34 6.34 0 0 0 10.82 4.47 6.3 6.3 0 0 0 1.86-4.49V8.52a8.27 8.27 0 0 0 4.84 1.55v-3.38h-.93z"/>
+                </svg>
+              </a>
+              <a
+                href="https://youtube.com/@brandzone"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube"
+                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-[#FFD000] hover:border-[#FFD000] hover:text-[#111111] transition-all"
+              >
+                <Youtube className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+
+          {/* Column 4: Stay in the Zone */}
+          <div className="lg:col-span-3 space-y-3">
+            <h4 className="text-xs font-extrabold uppercase tracking-[0.2em] text-white">
+              Stay in the Zone
+            </h4>
+            <p className="text-xs text-white/60">
+              Get the latest updates and offers.
+            </p>
+            {subscribed ? (
+              <p className="text-xs font-bold text-[#FFD000]">
+                ✓ Welcome to the Zone!
+              </p>
+            ) : (
+              <form onSubmit={handleSubscribe} className="relative flex items-center">
+                <input
+                  type="email"
+                  required
+                  placeholder="Your email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-[#FFFFFF] text-[#111111] placeholder:text-[#777777] rounded-md px-4 py-2.5 text-xs font-medium pr-12 outline-none focus:ring-2 focus:ring-[#FFD000]"
+                />
+                <button
+                  type="submit"
+                  aria-label="Subscribe"
+                  className="absolute right-1 top-1 bottom-1 bg-[#FFD000] text-[#111111] px-3 rounded-md hover:bg-white transition-colors flex items-center justify-center"
+                >
+                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                </button>
+              </form>
+            )}
           </div>
         </div>
 
-        <div className="lg:col-span-2">
-          <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-brand-accent mb-4">Shop</p>
-          <ul className="space-y-2 text-sm font-bold uppercase tracking-widest">
-            <li><Link to="/men" className="text-background/75 hover:text-brand-accent">Men</Link></li>
-            <li><Link to="/women" className="text-background/75 hover:text-brand-accent">Women</Link></li>
-            <li><Link to="/kids" className="text-background/75 hover:text-brand-accent">Kids</Link></li>
-            <li><Link to="/new-arrivals" className="text-background/75 hover:text-brand-accent">New Arrivals</Link></li>
-          </ul>
-        </div>
+        {/* Yellow Horizontal Accent Line */}
+        <div className="w-full h-px bg-[#FFD000] opacity-80" />
 
-        <div className="lg:col-span-2">
-          <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-brand-accent mb-4">Discover</p>
-          <ul className="space-y-2 text-sm font-bold uppercase tracking-widest">
-            <li><Link to="/the-edit" className="text-background/75 hover:text-brand-accent">The Edit</Link></li>
-            <li><Link to="/collections" className="text-background/75 hover:text-brand-accent">Collections</Link></li>
-            <li><Link to="/wishlist" className="text-background/75 hover:text-brand-accent">Wishlist</Link></li>
-            <li><Link to="/contact" className="text-background/75 hover:text-brand-accent">Contact</Link></li>
-            <li><Link to="/policies" className="text-background/75 hover:text-brand-accent">Store Policies</Link></li>
-          </ul>
-        </div>
+        {/* Bottom Bar */}
+        <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] font-medium text-white/50">
+          <p>© 2026 Brand Zone. All rights reserved.</p>
 
-        <div className="lg:col-span-3">
-          <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-brand-accent mb-4">Visit Us</p>
-          <p className="flex gap-2 text-sm text-background/75"><MapPin className="w-4 h-4 mt-0.5 shrink-0 text-brand-accent" /> {settings?.address || "Gonawala 11640, Sri Lanka"}</p>
-          <a href={`tel:${settings?.phone || "0755290926"}`} className="flex gap-2 text-sm mt-2 text-background/75 hover:text-brand-accent"><Phone className="w-4 h-4 mt-0.5 shrink-0" /> {settings?.phone || "075 529 0926"}</a>
-          <a href={`mailto:${settings?.email || "hello@brandzone.lk"}`} className="flex gap-2 text-sm mt-2 text-background/75 hover:text-brand-accent"><Mail className="w-4 h-4 mt-0.5 shrink-0" /> {settings?.email || "hello@brandzone.lk"}</a>
-        </div>
-      </div>
-      <div className="border-t border-background/10 py-5 px-6 md:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-[10px] uppercase tracking-[0.3em] font-bold text-background/55">
-        <p>© 2026 Brand Zone · All Rights Reserved</p>
-        <div className="inline-flex items-center gap-2">
-          <span>Created by</span>
-          <a
-            href="https://www.code-ministry.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Code Ministry"
-            className="inline-flex items-center rounded-sm transition-opacity hover:opacity-80"
-          >
-            <img
-              src="/code-ministry-logo.png"
-              alt="Code Ministry"
-              className="h-8 w-auto max-w-[11rem] object-contain"
-            />
-          </a>
+          <div className="flex items-center gap-6">
+            <a href="/policies#privacyPolicy" className="hover:text-[#FFD000] transition-colors">
+              Privacy Policy
+            </a>
+            <a href="/policies#termsAndConditions" className="hover:text-[#FFD000] transition-colors">
+              Terms & Conditions
+            </a>
+            <Link to="/contact" className="hover:text-[#FFD000] transition-colors">
+              Contact
+            </Link>
+          </div>
+
+          <div className="inline-flex items-center gap-2">
+            <span className="text-white/60">Created by</span>
+            <a
+              href="https://www.code-ministry.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Code Ministry"
+              className="inline-flex items-center transition-opacity hover:opacity-80"
+            >
+              <img
+                src="/code-ministry-logo.png"
+                alt="Code Ministry"
+                className="h-7 w-auto max-w-[10rem] object-contain"
+              />
+            </a>
+          </div>
         </div>
       </div>
     </footer>

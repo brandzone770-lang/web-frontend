@@ -2,8 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/page-shell";
 import { useCart } from "@/lib/store";
 import { formatPrice } from "@/lib/catalog";
-import { Trash2, Share2 } from "lucide-react";
+import { Trash2, Share2, Check } from "lucide-react";
 import { useStorefrontData } from "@/lib/storefront-state";
+import { useState } from "react";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Cart — Brand Zone" }] }),
@@ -15,6 +16,7 @@ function CartPage() {
   const products = cart.products;
   const { data: storefront, error: settingsError } = useStorefrontData();
   const storeSettings = storefront?.settings ?? null;
+  const [copied, setCopied] = useState(false);
 
   const delivery = cart.subtotal > (storeSettings?.freeDeliveryThreshold ?? Number.POSITIVE_INFINITY)
     ? 0
@@ -26,16 +28,27 @@ function CartPage() {
     const data = btoa(JSON.stringify(cart.items));
     const url = `${window.location.origin}/cart?c=${data}`;
     await navigator.clipboard.writeText(url);
-    alert("Cart link copied to clipboard");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   if (cart.items.length === 0) {
     return (
       <PageShell>
-        <div className="max-w-3xl mx-auto py-24 px-6 text-center">
-          <h1 className="text-5xl uppercase tracking-tighter">Your cart is empty</h1>
-          <p className="mt-4 text-muted-foreground">Start curating your edit.</p>
-          <Link to="/new-arrivals" className="inline-block mt-8 bg-brand-dark text-background px-8 py-4 text-xs font-bold uppercase tracking-widest hover:bg-brand-accent hover:text-brand-dark">Shop New Arrivals</Link>
+        <div className="max-w-2xl mx-auto py-24 px-6 text-center">
+          <div className="w-10 h-1 bg-[#FFD000] mx-auto mb-4" />
+          <h1 className="text-4xl md:text-5xl font-display font-black uppercase tracking-tight text-[#111111]">
+            Your Bag is Empty
+          </h1>
+          <p className="mt-4 text-neutral-500 font-sans">
+            Start curating your attitude with our latest streetwear collection.
+          </p>
+          <Link
+            to="/new-arrivals"
+            className="inline-block mt-8 bg-[#FFD000] text-[#111111] px-8 py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm"
+          >
+            Shop New Arrivals
+          </Link>
         </div>
       </PageShell>
     );
@@ -43,11 +56,20 @@ function CartPage() {
 
   return (
     <PageShell>
-      <div className="max-w-7xl mx-auto px-6 md:px-8 py-12 md:py-16">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
-          <h1 className="text-4xl md:text-5xl uppercase tracking-tighter">Your Cart</h1>
-          <button onClick={share} className="text-xs font-bold uppercase tracking-widest flex items-center gap-2 hover:text-brand-accent">
-            <Share2 className="w-4 h-4" /> Share Cart
+      <div className="max-w-7xl mx-auto px-6 md:px-8 py-10 md:py-16">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-10 pb-4 border-b border-neutral-200">
+          <div>
+            <div className="w-8 h-1 bg-[#FFD000] mb-3" />
+            <h1 className="text-3xl md:text-5xl font-display font-black uppercase tracking-tight text-[#111111]">
+              Shopping Bag
+            </h1>
+          </div>
+          <button
+            onClick={share}
+            className="text-xs font-display font-bold uppercase tracking-wider flex items-center gap-2 text-neutral-500 hover:text-[#111111] transition-colors cursor-pointer"
+          >
+            {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Share2 className="w-4 h-4" />}
+            {copied ? "Link Copied" : "Share Bag"}
           </button>
         </div>
 
@@ -57,26 +79,61 @@ function CartPage() {
               const p = products[item.productId];
               if (!p) return null;
               return (
-                <div key={`${item.productId}-${item.size}-${item.color}`} className="flex gap-4 p-4 border border-brand-dark/10">
-                  <Link to="/product/$slug" params={{ slug: p.slug }} className="w-24 h-32 bg-muted overflow-hidden shrink-0">
+                <div
+                  key={`${item.productId}-${item.size}-${item.color}`}
+                  className="flex gap-4 p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs"
+                >
+                  <Link
+                    to="/product/$slug"
+                    params={{ slug: p.slug }}
+                    className="w-24 h-28 sm:w-28 sm:h-32 bg-[#F5F5F2] rounded-xl overflow-hidden shrink-0"
+                  >
                     <img src={p.img} alt={p.name} className="w-full h-full object-cover" />
                   </Link>
-                  <div className="min-w-0 flex-1 flex flex-col">
-                    <div className="flex min-w-0 justify-between gap-3">
+
+                  <div className="min-w-0 flex-1 flex flex-col justify-between">
+                    <div className="flex min-w-0 justify-between items-start gap-3">
                       <div className="min-w-0">
-                        <Link to="/product/$slug" params={{ slug: p.slug }} className="break-words font-bold uppercase hover:text-brand-accent">{p.name}</Link>
-                        <p className="text-xs text-muted-foreground mt-1">Size {item.size} · {item.color}</p>
+                        <Link
+                          to="/product/$slug"
+                          params={{ slug: p.slug }}
+                          className="break-words font-display font-black uppercase text-sm sm:text-base text-[#111111] hover:text-neutral-600 transition-colors line-clamp-1"
+                        >
+                          {p.name}
+                        </Link>
+                        <p className="text-xs text-neutral-500 font-display font-bold uppercase tracking-wider mt-1">
+                          Size {item.size} · {item.color}
+                        </p>
                       </div>
-                      <p className="font-black whitespace-nowrap">{formatPrice(p.price * item.quantity)}</p>
+                      <p className="font-display font-black whitespace-nowrap text-sm sm:text-base text-[#111111]">
+                        {formatPrice(p.price * item.quantity)}
+                      </p>
                     </div>
-                    <div className="mt-auto flex items-center justify-between pt-3">
-                      <div className="inline-flex border border-brand-dark/20 text-sm">
-                        <button onClick={() => cart.setQty(item.productId, item.size, item.color, item.quantity - 1)} className="px-3 py-1 hover:bg-brand-dark hover:text-background">−</button>
-                        <span className="px-4 py-1 font-bold">{item.quantity}</span>
-                        <button onClick={() => cart.setQty(item.productId, item.size, item.color, item.quantity + 1)} className="px-3 py-1 hover:bg-brand-dark hover:text-background">+</button>
+
+                    <div className="flex items-center justify-between pt-3 border-t border-neutral-100">
+                      <div className="inline-flex items-center rounded-lg border border-neutral-200 bg-[#F5F5F2] text-xs">
+                        <button
+                          type="button"
+                          onClick={() => cart.setQty(item.productId, item.size, item.color, item.quantity - 1)}
+                          className="px-3 py-1.5 font-bold hover:bg-neutral-200 rounded-l-lg transition-colors cursor-pointer"
+                        >
+                          −
+                        </button>
+                        <span className="px-3 py-1.5 font-display font-bold">{item.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => cart.setQty(item.productId, item.size, item.color, item.quantity + 1)}
+                          className="px-3 py-1.5 font-bold hover:bg-neutral-200 rounded-r-lg transition-colors cursor-pointer"
+                        >
+                          +
+                        </button>
                       </div>
-                      <button onClick={() => cart.remove(item.productId, item.size, item.color)} className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-red-700 flex items-center gap-1">
-                        <Trash2 className="w-3 h-3" /> Remove
+                      <button
+                        type="button"
+                        onClick={() => cart.remove(item.productId, item.size, item.color)}
+                        className="text-xs font-display font-bold uppercase tracking-wider text-neutral-400 hover:text-red-600 flex items-center gap-1 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Remove
                       </button>
                     </div>
                   </div>
@@ -85,23 +142,56 @@ function CartPage() {
             })}
           </div>
 
-          <aside className="border border-brand-dark/10 p-6 h-fit sticky top-24">
-            <h2 className="text-xl uppercase tracking-tighter mb-6">Order Summary</h2>
-            <dl className="space-y-3 text-sm">
-              {settingsError && <p className="text-sm text-red-700" role="alert">{settingsError}</p>}
-              {!storeSettings && !settingsError && <p className="text-sm text-muted-foreground" role="status">Loading delivery charges...</p>}
-              <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(cart.subtotal)}</dd></div>
-              <div className="flex justify-between"><dt>Delivery</dt><dd>{formatPrice(delivery)}</dd></div>
-              {storeSettings && belowMinimumOrder && <p className="text-sm text-muted-foreground">Minimum order: {formatPrice(storeSettings.minimumOrderValue)}</p>}
-              <div className="flex justify-between text-muted-foreground"><dt>Discount</dt><dd>—</dd></div>
-              <div className="border-t border-brand-dark/15 pt-3 mt-3 flex justify-between text-lg font-bold"><dt>Total</dt><dd>{formatPrice(total)}</dd></div>
+          <aside className="rounded-2xl bg-[#F5F5F2] p-6 sm:p-8 border border-neutral-200/80 h-fit sticky top-24">
+            <h2 className="text-xl font-display font-black uppercase tracking-tight mb-6 text-[#111111]">
+              Order Summary
+            </h2>
+            <dl className="space-y-3.5 text-sm">
+              {settingsError && <p className="text-xs text-red-600 font-bold" role="alert">{settingsError}</p>}
+              {!storeSettings && !settingsError && (
+                <p className="text-xs text-neutral-500 font-bold" role="status">Loading delivery charges...</p>
+              )}
+              <div className="flex justify-between text-neutral-600">
+                <dt>Subtotal</dt>
+                <dd className="font-display font-bold text-[#111111]">{formatPrice(cart.subtotal)}</dd>
+              </div>
+              <div className="flex justify-between text-neutral-600">
+                <dt>Delivery</dt>
+                <dd className="font-display font-bold text-[#111111]">
+                  {delivery === 0 ? "Free" : formatPrice(delivery)}
+                </dd>
+              </div>
+              {storeSettings && belowMinimumOrder && (
+                <p className="text-xs text-red-600 font-bold">
+                  Minimum order: {formatPrice(storeSettings.minimumOrderValue)}
+                </p>
+              )}
+              <div className="flex justify-between text-neutral-400">
+                <dt>Discount</dt>
+                <dd>—</dd>
+              </div>
+              <div className="border-t border-neutral-200 pt-4 mt-4 flex justify-between text-base font-display font-black text-[#111111]">
+                <dt>Total</dt>
+                <dd className="text-lg">{formatPrice(total)}</dd>
+              </div>
             </dl>
-            <Link to="/checkout" aria-disabled={!storeSettings || Boolean(settingsError) || belowMinimumOrder} onClick={(event) => {
-              if (!storeSettings || settingsError || belowMinimumOrder) event.preventDefault();
-            }} className={`block text-center mt-6 bg-brand-dark text-background px-6 py-4 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-accent hover:text-brand-dark transition-colors ${!storeSettings || Boolean(settingsError) || belowMinimumOrder ? "pointer-events-none opacity-50" : ""}`}>
+
+            <Link
+              to="/checkout"
+              aria-disabled={!storeSettings || Boolean(settingsError) || belowMinimumOrder}
+              onClick={(event) => {
+                if (!storeSettings || settingsError || belowMinimumOrder) event.preventDefault();
+              }}
+              className={`block w-full text-center mt-6 bg-[#FFD000] text-[#111111] py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm ${
+                !storeSettings || Boolean(settingsError) || belowMinimumOrder ? "pointer-events-none opacity-50" : ""
+              }`}
+            >
               Proceed to Checkout
             </Link>
-            <Link to="/new-arrivals" className="block text-center mt-3 text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-brand-dark">
+            <Link
+              to="/new-arrivals"
+              className="block text-center mt-4 text-xs font-display font-bold uppercase tracking-wider text-neutral-500 hover:text-[#111111] transition-colors"
+            >
               Continue Shopping
             </Link>
           </aside>

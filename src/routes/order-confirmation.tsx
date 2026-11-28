@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageShell } from "@/components/page-shell";
-import { CheckCircle2, Mail } from "lucide-react";
+import { CheckCircle2, Mail, ArrowRight } from "lucide-react";
 import { formatPrice } from "@/lib/catalog";
 import { api } from "@/lib/api";
 
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/order-confirmation")({
     id: (s.id as string) ?? "",
   }),
   head: () => ({
-    meta: [{ title: "Order Confirmation — Brand Zone" }],
+    meta: [{ title: "Order Confirmed — Brand Zone" }],
   }),
   component: ConfirmationPage,
 });
@@ -91,42 +91,41 @@ function ConfirmationPage() {
   }, [id]);
 
   const estimatedDelivery = order
-    ? new Date(
-        new Date(order.createdAt).getTime() + 5 * 86400_000,
-      )
+    ? new Date(new Date(order.createdAt).getTime() + 5 * 86400_000)
     : null;
 
   return (
     <PageShell>
-      <div className="max-w-3xl mx-auto px-6 py-20 text-center">
-        <CheckCircle2 className="w-16 h-16 text-brand-muted mx-auto mb-4" />
+      <div className="max-w-3xl mx-auto px-6 py-16 md:py-24 text-center">
+        <div className="w-16 h-16 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center mx-auto mb-6 shadow-sm">
+          <CheckCircle2 className="w-8 h-8 stroke-[2.5]" />
+        </div>
 
-        <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-muted mb-3">
-          Order Placed
+        <p className="text-xs font-display font-bold uppercase tracking-[0.25em] text-[#FFD000] mb-2 bg-[#111111] inline-block px-4 py-1 rounded-full">
+          Order Successfully Dispatched
         </p>
 
-        <h1 className="text-4xl md:text-6xl uppercase tracking-tighter">
-          Thank you
+        <h1 className="text-4xl md:text-6xl font-display font-black uppercase tracking-tight text-[#111111] mt-4">
+          Thank You
         </h1>
 
-        <p className="mt-4 text-muted-foreground">
-          Your order has been received and is being prepared.
+        <p className="mt-3 text-neutral-600 font-sans max-w-md mx-auto">
+          Your order has been recorded and is currently being processed by our Gonawala warehouse team.
         </p>
 
         {loading && (
-          <p className="mt-10 text-sm uppercase tracking-widest">
-            Loading order...
+          <p className="mt-10 text-xs font-display font-bold uppercase tracking-widest text-neutral-400 animate-pulse">
+            Loading order details...
           </p>
         )}
 
         {!loading && error && (
-          <div className="mt-10 border border-red-700 p-6 text-left">
+          <div className="mt-10 rounded-2xl bg-red-50 border border-red-200 p-6 text-left">
             <p className="text-sm text-red-700">{error}</p>
-
             <button
               type="button"
               onClick={() => navigate({ to: "/account" })}
-              className="mt-4 text-xs font-bold uppercase tracking-widest underline"
+              className="mt-4 text-xs font-display font-bold uppercase tracking-wider underline text-[#111111]"
             >
               Go to Account
             </button>
@@ -134,50 +133,50 @@ function ConfirmationPage() {
         )}
 
         {!loading && !error && order && (
-          <div className="mt-10 border border-brand-dark/10 p-6 text-left">
-            <div className="flex flex-wrap gap-6 justify-between mb-6">
+          <div className="mt-10 rounded-2xl bg-[#F5F5F2] border border-neutral-200/80 p-6 sm:p-8 text-left">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pb-6 border-b border-neutral-200">
               <div>
-                <p className="text-xs uppercase tracking-widest text-muted-foreground">
-                  Order Number
+                <p className="text-[11px] font-display font-bold uppercase tracking-wider text-neutral-500">
+                  Order Identifier
                 </p>
-                <p className="text-xl font-bold">{order.id}</p>
+                <p className="text-base font-display font-black text-[#111111] mt-1 break-all">#{order.id.slice(0, 8)}</p>
               </div>
 
               <div>
-                <p className="text-xs uppercase tracking-widest text-muted-foreground">
+                <p className="text-[11px] font-display font-bold uppercase tracking-wider text-neutral-500">
                   Estimated Delivery
                 </p>
-                <p className="text-xl font-bold">
+                <p className="text-base font-display font-black text-[#111111] mt-1">
                   {estimatedDelivery?.toDateString()}
                 </p>
               </div>
 
               <div>
-                <p className="text-xs uppercase tracking-widest text-muted-foreground">
-                  Total
+                <p className="text-[11px] font-display font-bold uppercase tracking-wider text-neutral-500">
+                  Total Amount
                 </p>
-                <p className="text-xl font-bold">
+                <p className="text-base font-display font-black text-[#111111] mt-1">
                   {formatPrice(order.total)}
                 </p>
               </div>
             </div>
 
-            <div className="border-t border-brand-dark/10 pt-4">
-              <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
-                Items
+            <div className="py-6 border-b border-neutral-200">
+              <p className="text-xs font-display font-bold uppercase tracking-wider text-neutral-500 mb-4">
+                Ordered Items
               </p>
 
-              <ul className="space-y-1 text-sm">
+              <ul className="space-y-2 text-sm font-display">
                 {order.items.map((item) => (
                   <li
                     key={`${item.productId}-${item.size}-${item.color}`}
-                    className="flex justify-between gap-4"
+                    className="flex justify-between items-center gap-4"
                   >
-                    <span className="min-w-0 break-words">
-                      {item.productName} × {item.quantity}
+                    <span className="font-bold text-[#111111] uppercase line-clamp-1">
+                      {item.productName} <span className="text-neutral-500 font-normal">× {item.quantity} ({item.size}/{item.color})</span>
                     </span>
 
-                    <span className="shrink-0 whitespace-nowrap">
+                    <span className="shrink-0 font-black whitespace-nowrap text-[#111111]">
                       {formatPrice(item.price * item.quantity)}
                     </span>
                   </li>
@@ -185,40 +184,33 @@ function ConfirmationPage() {
               </ul>
             </div>
 
-            <div className="border-t border-brand-dark/10 mt-4 pt-4 text-sm">
-              <div className="flex justify-between">
-                <span>Payment</span>
-                <span className="font-bold">
-                  {order.paymentMethod}
-                </span>
-              </div>
-
-              <div className="flex justify-between mt-2">
-                <span>Status</span>
-                <span className="font-bold">
-                  {order.status}
-                </span>
-              </div>
+            <div className="pt-4 flex flex-wrap justify-between items-center text-xs font-display">
+              <span className="text-neutral-500 uppercase tracking-wider">
+                Payment: <strong className="text-[#111111]">{order.paymentMethod}</strong>
+              </span>
+              <span className="inline-block bg-[#FFD000] text-[#111111] font-black uppercase tracking-wider px-3 py-1 rounded-full text-[10px]">
+                Status: {order.status}
+              </span>
             </div>
           </div>
         )}
 
-        <div className="mt-8 inline-flex items-center gap-2 bg-brand-accent/20 px-4 py-3 text-sm">
+        <div className="mt-8 inline-flex items-center gap-2 bg-[#FFD000]/15 border border-[#FFD000] rounded-full px-5 py-2.5 text-xs font-display font-bold text-[#111111]">
           <Mail className="w-4 h-4" />
-          A confirmation email is on its way.
+          <span>Confirmation details sent to your registered contact.</span>
         </div>
 
-        <div className="mt-10 flex flex-wrap gap-3 justify-center">
+        <div className="mt-10 flex flex-wrap gap-4 justify-center">
           <Link
             to="/account"
-            className="bg-brand-dark text-background px-8 py-4 text-xs font-bold uppercase tracking-widest hover:bg-brand-accent hover:text-brand-dark"
+            className="bg-[#FFD000] text-[#111111] px-8 py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm"
           >
-            View Order in Account
+            View in Account
           </Link>
 
           <Link
             to="/"
-            className="border-2 border-brand-dark px-8 py-4 text-xs font-bold uppercase tracking-widest hover:bg-brand-dark hover:text-background"
+            className="bg-[#111111] text-white px-8 py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-sm"
           >
             Continue Shopping
           </Link>

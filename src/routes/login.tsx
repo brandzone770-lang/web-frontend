@@ -42,8 +42,13 @@ function LoginPage() {
   return (
     <PageShell>
       <div className="max-w-md mx-auto px-6 py-16 md:py-24">
-        <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-muted mb-3">Members Only</p>
-        <h1 className="text-4xl md:text-5xl uppercase tracking-tighter mb-8">Sign In</h1>
+        <div className="w-8 h-1 bg-[#FFD000] mb-3" />
+        <p className="text-xs font-display font-bold uppercase tracking-[0.25em] text-neutral-500 mb-2">
+          Member Access
+        </p>
+        <h1 className="text-3xl md:text-5xl font-display font-black uppercase tracking-tight text-[#111111] mb-8">
+          Sign In
+        </h1>
 
         <GoogleAuthButton
           mode="signin"
@@ -51,13 +56,22 @@ function LoginPage() {
           onSuccess={() => navigate({ to: targetRedirect })}
           onError={(msg) => setErr(msg)}
         />
-        <div className="my-6 flex items-center gap-4 text-xs uppercase tracking-widest text-muted-foreground">
-          <span className="h-px flex-1 bg-brand-dark/15" />
+
+        <div className="my-6 flex items-center gap-4 text-xs font-display font-bold uppercase tracking-wider text-neutral-400">
+          <span className="h-px flex-1 bg-neutral-200" />
           Or sign in with email
-          <span className="h-px flex-1 bg-brand-dark/15" />
+          <span className="h-px flex-1 bg-neutral-200" />
         </div>
+
         <form onSubmit={submit} className="space-y-4">
-          <input required type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-background border border-brand-dark/20 px-4 py-3 focus:outline-none focus:border-brand-dark" />
+          <input
+            required
+            type="email"
+            placeholder="Email Address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full bg-[#F5F5F2] rounded-xl border border-neutral-200/80 px-4 py-3.5 text-sm focus:outline-none focus:border-[#111111] focus:bg-white transition-all"
+          />
           <div className="relative">
             <input
               required
@@ -65,26 +79,49 @@ function LoginPage() {
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-background border border-brand-dark/20 px-4 py-3 pr-12 focus:outline-none focus:border-brand-dark"
+              className="w-full bg-[#F5F5F2] rounded-xl border border-neutral-200/80 px-4 py-3.5 pr-12 text-sm focus:outline-none focus:border-[#111111] focus:bg-white transition-all"
             />
             <button
               type="button"
               aria-label={showPassword ? "Hide password" : "Show password"}
               onClick={() => setShowPassword((visible) => !visible)}
-              className="absolute inset-y-0 right-0 flex items-center px-4 text-brand-dark/60 hover:text-brand-dark"
+              className="absolute inset-y-0 right-0 flex items-center px-4 text-neutral-400 hover:text-[#111111] cursor-pointer"
             >
               {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
           </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-            Remember me
-          </label>
-          {err && <p className="text-sm text-red-700">{err}</p>}
-          <button type="submit" className="w-full bg-brand-dark text-background px-6 py-4 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-accent hover:text-brand-dark">Sign In</button>
+
+          <div className="flex items-center justify-between text-xs">
+            <label className="flex items-center gap-2 cursor-pointer text-neutral-600">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="accent-[#111111] w-4 h-4 rounded"
+              />
+              <span className="font-display font-bold uppercase tracking-wider text-[11px]">Remember me</span>
+            </label>
+          </div>
+
+          {err && (
+            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-bold">
+              {err}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="w-full bg-[#FFD000] text-[#111111] py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm cursor-pointer mt-2"
+          >
+            Sign In
+          </button>
         </form>
-        <p className="mt-6 text-sm text-muted-foreground">
-          New here? <Link to="/register" className="font-bold text-brand-dark hover:text-brand-accent underline">Create an account</Link>
+
+        <p className="mt-8 text-center text-xs font-display text-neutral-500">
+          New to Brand Zone?{" "}
+          <Link to="/register" className="font-bold text-[#111111] hover:underline uppercase tracking-wider">
+            Create an Account
+          </Link>
         </p>
       </div>
     </PageShell>

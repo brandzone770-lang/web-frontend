@@ -4,7 +4,6 @@ import { PageShell } from "@/components/page-shell";
 import { ProductGrid } from "@/components/product-card";
 import { formatPrice, getCollection, type Product } from "@/lib/catalog";
 import { getCollectionProducts, getProducts } from "@/lib/products";
-import hero from "@/assets/hero.jpg";
 
 export const Route = createFileRoute("/the-edit")({
   head: () => ({
@@ -12,10 +11,9 @@ export const Route = createFileRoute("/the-edit")({
       { title: "The Edit · Autumn '26 — Brand Zone" },
       {
         name: "description",
-        content:
-          "The seasonal edit from Brand Zone — a curated story in clothing.",
+        content: "The seasonal edit from Brand Zone — a curated story in clothing.",
       },
-      { property: "og:image", content: hero },
+      { property: "og:image", content: "/images/brandzone-hero.webp" },
     ],
   }),
   component: TheEditPage,
@@ -23,7 +21,6 @@ export const Route = createFileRoute("/the-edit")({
 
 function TheEditPage() {
   const collection = getCollection("the-edit");
-
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -43,11 +40,7 @@ function TheEditPage() {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Failed to load products",
-          );
+          setError(err instanceof Error ? err.message : "Failed to load products");
         }
       } finally {
         if (!cancelled) {
@@ -65,118 +58,116 @@ function TheEditPage() {
 
   return (
     <PageShell>
-      <header className="relative bg-brand-dark text-background overflow-hidden">
+      {/* Editorial Hero Header */}
+      <header className="relative bg-[#080808] text-white overflow-hidden min-h-[500px] flex items-center">
         <img
-          src={hero}
+          src="/images/brandzone-hero.webp"
           alt="The Edit Autumn 26"
-          className="absolute inset-0 w-full h-full object-cover opacity-50"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-40"
         />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#080808] via-transparent to-black/40" />
 
-        <div className="relative max-w-7xl mx-auto px-6 md:px-8 py-24 md:py-40">
-          <p className="text-xs font-bold uppercase tracking-[0.4em] text-brand-accent mb-6">
-            Issue 06 · Autumn '26
+        <div className="relative max-w-7xl mx-auto px-6 md:px-8 py-24 md:py-36 w-full">
+          <div className="w-12 h-1 bg-[#FFD000] mb-6" />
+          <p className="text-xs font-display font-bold uppercase tracking-[0.3em] text-[#FFD000] mb-4">
+            Vol. 01 · Issue 06 · Autumn '26
           </p>
 
-          <h1 className="text-6xl md:text-9xl uppercase leading-[0.9] tracking-tighter">
-            The{" "}
-            <span
-              className="italic font-normal"
-              style={{ fontFamily: "Georgia, serif" }}
-            >
-              Edit
-            </span>
+          <h1 className="text-5xl md:text-8xl lg:text-9xl font-display font-black uppercase leading-[0.9] tracking-tight">
+            The <span className="text-[#FFD000]">Edit</span>
           </h1>
 
-          <p className="mt-8 max-w-xl text-lg md:text-xl font-light text-background/90">
-            A seasonal love letter to street-cut tailoring. Heavyweight knits,
-            raw indigo, and the silhouettes we'll be wearing all winter.
+          <p className="mt-6 max-w-xl text-base md:text-xl font-light text-neutral-300 leading-relaxed">
+            A curated streetwear editorial. Heavyweight knits, oversized boxy silhouettes, and the attitude of modern Gonawala.
           </p>
         </div>
       </header>
 
-      <section className="max-w-4xl mx-auto px-6 md:px-8 py-20 md:py-28">
-        <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-muted mb-4">
-          Brand Story
+      {/* Brand Story */}
+      <section className="max-w-4xl mx-auto px-6 md:px-8 py-16 md:py-24">
+        <div className="w-8 h-1 bg-[#FFD000] mb-4" />
+        <p className="text-xs font-display font-bold uppercase tracking-[0.25em] text-neutral-500 mb-2">
+          Editorial Manifesto
         </p>
 
-        <h2 className="text-3xl md:text-5xl uppercase tracking-tighter mb-8">
-          Wear Your{" "}
-          <span
-            className="italic font-normal"
-            style={{ fontFamily: "Georgia, serif" }}
-          >
-            Attitude
-          </span>
+        <h2 className="text-3xl md:text-5xl font-display font-black uppercase tracking-tight text-[#111111] mb-8">
+          Wear Your Attitude
         </h2>
 
-        <div className="space-y-6 text-lg leading-relaxed text-brand-dark/85 font-light">
+        <div className="space-y-6 text-base md:text-lg leading-relaxed text-neutral-700 font-sans">
           <p>
-            Brand Zone opened in Gonawala in 2024 with a small but unambiguous
-            brief: stock only the kind of clothes we'd wear ourselves. No
-            filler. No trend-chasing. Just the cuts, the weights, and the
-            finishing details that turn a t-shirt into a uniform.
+            Brand Zone opened in Gonawala with a clear vision: stock only the kind of clothes that speak without saying a word. No filler. No generic fast-fashion. Just the cuts, weights, and premium details that make every piece an essential statement.
           </p>
 
           <p>
-            This season we're leaning into texture. Cotton you can feel through
-            a screen. Indigo that ages with the wearer. Cargo silhouettes built
-            for cities and Sundays.
+            This season, we lean into tactile fabrics: heavyweight 240+ GSM cottons, structured drop-shoulder silhouettes, and clean graphics inspired by global youth culture.
           </p>
 
-          <p
-            className="italic"
-            style={{ fontFamily: "Georgia, serif" }}
-          >
-            "The best clothes don't shout. They sit on your shoulders like they
-            belong there."
-          </p>
+          <blockquote className="p-6 rounded-2xl bg-[#F5F5F2] border-l-4 border-[#FFD000] my-8 font-display font-bold text-base md:text-lg text-[#111111] uppercase tracking-wide">
+            "The best clothes don't shout. They sit on your shoulders with unmistakable presence."
+          </blockquote>
         </div>
       </section>
 
-      <section className="bg-brand-dark text-background py-20 md:py-28">
+      {/* Featured Pieces */}
+      <section className="bg-[#111111] text-white py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-accent mb-4">
-            Featured
-          </p>
-
-          <h2 className="text-4xl md:text-6xl uppercase tracking-tighter mb-12">
-            The Pieces
-          </h2>
+          <div className="flex items-end justify-between mb-10 pb-4 border-b border-white/10">
+            <div>
+              <div className="w-8 h-1 bg-[#FFD000] mb-3" />
+              <p className="text-xs font-display font-bold uppercase tracking-[0.25em] text-[#FFD000] mb-2">
+                Seasonal Drop
+              </p>
+              <h2 className="text-3xl md:text-5xl font-display font-black uppercase tracking-tight text-white">
+                Featured Pieces
+              </h2>
+            </div>
+            <Link
+              to="/new-arrivals"
+              className="text-xs font-display font-bold uppercase tracking-widest text-[#FFD000] hover:underline"
+            >
+              View All →
+            </Link>
+          </div>
 
           {loading && (
-            <p className="text-sm uppercase tracking-widest">
-              Loading products...
-            </p>
+            <div className="py-16 text-center">
+              <p className="text-xs font-display font-bold uppercase tracking-widest text-neutral-400 animate-pulse">
+                Loading collection...
+              </p>
+            </div>
           )}
 
           {!loading && error && (
-            <p className="text-sm text-red-300">{error}</p>
+            <p className="text-sm text-red-400">{error}</p>
           )}
 
           {!loading && !error && products.length === 0 && (
-            <p className="text-sm uppercase tracking-widest">No products available.</p>
+            <p className="text-sm text-neutral-400 uppercase tracking-widest">No products currently available.</p>
           )}
 
           {!loading && !error && products.length > 0 && (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-8">
               {products.slice(0, 8).map((product) => (
                 <Link
                   key={product.id}
                   to="/product/$slug"
                   params={{ slug: product.slug }}
-                  className="group"
+                  className="group relative flex flex-col"
                 >
-                  <div className="aspect-[4/5] bg-background/5 overflow-hidden mb-3">
+                  <div className="aspect-[4/5] rounded-2xl bg-[#1f1f1f] overflow-hidden mb-3.5">
                     <img
                       src={product.img}
                       alt={product.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
 
-                  <h3 className="text-sm uppercase">{product.name}</h3>
+                  <h3 className="font-display font-bold text-sm uppercase text-white group-hover:text-[#FFD000] transition-colors line-clamp-1">
+                    {product.name}
+                  </h3>
 
-                  <p className="text-brand-accent text-xs font-bold mt-1">
+                  <p className="text-[#FFD000] font-display font-black text-sm mt-1">
                     {formatPrice(product.price)}
                   </p>
                 </Link>
@@ -186,39 +177,42 @@ function TheEditPage() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-6 md:px-8 py-20 md:py-28 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-muted mb-4">
-          Shop the Edit
+      {/* Floor Navigation */}
+      <section className="max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-24 text-center">
+        <div className="w-10 h-1 bg-[#FFD000] mx-auto mb-4" />
+        <p className="text-xs font-display font-bold uppercase tracking-[0.25em] text-neutral-500 mb-2">
+          Explore by Department
         </p>
 
-        <h2 className="text-4xl md:text-6xl uppercase tracking-tighter mb-8">
-          Choose your floor
+        <h2 className="text-3xl md:text-5xl font-display font-black uppercase tracking-tight text-[#111111] mb-8">
+          Choose Your Floor
         </h2>
 
         <div className="flex flex-wrap gap-4 justify-center">
           <Link
             to="/men"
-            className="bg-brand-dark text-background px-10 py-5 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-accent hover:text-brand-dark"
+            className="bg-[#FFD000] text-[#111111] px-10 py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm"
           >
-            Shop Men
+            Men's Floor
           </Link>
 
           <Link
             to="/women"
-            className="border-2 border-brand-dark px-10 py-5 text-xs font-bold uppercase tracking-[0.2em] hover:bg-brand-dark hover:text-background"
+            className="bg-[#111111] text-white px-10 py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-sm"
           >
-            Shop Women
+            Women's Atelier
           </Link>
         </div>
       </section>
 
+      {/* Full Catalog Section */}
       {!loading && !error && products.length > 0 && (
-        <section className="bg-muted py-20">
+        <section className="bg-[#F5F5F2] py-16 md:py-24 border-t border-neutral-200">
           <div className="max-w-7xl mx-auto px-6 md:px-8">
-            <h2 className="text-2xl md:text-3xl uppercase tracking-tighter mb-8">
-              More from The Edit
+            <div className="w-8 h-1 bg-[#FFD000] mb-3" />
+            <h2 className="text-2xl md:text-3xl font-display font-black uppercase tracking-tight mb-8 text-[#111111]">
+              Full Seasonal Edit
             </h2>
-
             <ProductGrid products={products} />
           </div>
         </section>

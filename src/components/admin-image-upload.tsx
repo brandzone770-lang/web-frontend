@@ -69,10 +69,10 @@ export function CloudinaryImageUpload({
           void upload(event.currentTarget.files?.[0]);
           event.currentTarget.value = "";
         }}
-        className="border border-[#d6d1c3] bg-white px-3 py-2 text-sm normal-case"
+        className="border border-neutral-300 rounded-xl bg-white px-3 py-2 text-sm normal-case"
       />
       {uploading && (
-        <span className="normal-case text-[#6b7c70]">Uploading image… {progress}%</span>
+        <span className="normal-case text-neutral-500 font-sans">Uploading image… {progress}%</span>
       )}
       {error && (
         <span role="alert" className="normal-case text-red-800">

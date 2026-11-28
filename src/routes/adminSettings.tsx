@@ -279,25 +279,25 @@ function AdminSettingsPage() {
 
   if (authLoading || loading)
     return (
-      <div className="min-h-screen bg-[#f4f1e8] p-10 text-sm uppercase tracking-widest text-[#6b7c70]">
+      <div className="min-h-screen bg-[#F5F5F2] p-10 text-sm uppercase tracking-widest text-neutral-500 font-sans">
         Loading store settings...
       </div>
     );
   if (!user || user.role !== "ADMIN") return null;
   if (!settings || !theme || !hero || !announcement) {
     return (
-      <main className="min-h-screen bg-[#f4f1e8] px-4 py-8 text-[#163b32] md:px-10">
+      <main className="min-h-screen bg-[#F5F5F2] px-4 py-8 text-[#111111] md:px-10">
         <div className="mx-auto max-w-6xl">
-          <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#d6d1c3] pb-6">
+          <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-6">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#6b7c70]">
+              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-500 font-sans">
                 Admin / Store
               </p>
               <h1 className="mt-2 text-3xl font-black uppercase">Store Settings</h1>
             </div>
             <a
               href="/admin"
-              className="border border-[#163b32] px-4 py-2 text-xs font-bold uppercase tracking-widest"
+              className="border border-[#111111] px-4 py-2 text-xs font-bold uppercase tracking-widest"
             >
               Back to dashboard
             </a>
@@ -311,18 +311,18 @@ function AdminSettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f4f1e8] px-4 py-8 text-[#163b32] md:px-10">
+    <main className="min-h-screen bg-[#F5F5F2] px-4 py-8 text-[#111111] md:px-10">
       <div className="mx-auto max-w-6xl">
-        <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#d6d1c3] pb-6">
+        <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-6">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#6b7c70]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-500 font-sans">
               Admin / Store
             </p>
             <h1 className="mt-2 text-3xl font-black uppercase">Store Settings</h1>
           </div>
           <a
             href="/admin"
-            className="border border-[#163b32] px-4 py-2 text-xs font-bold uppercase tracking-widest"
+            className="border border-[#111111] px-4 py-2 text-xs font-bold uppercase tracking-widest"
           >
             Back to dashboard
           </a>
@@ -341,7 +341,7 @@ function AdminSettingsPage() {
           </p>
         )}
 
-        <section className="mb-6 border border-[#d6d1c3] bg-[#eeeadf] p-5 md:p-7">
+        <section className="mb-6 border border-neutral-200 bg-white rounded-2xl shadow-xs border border-neutral-200/80 p-5 md:p-7">
           <h2 className="mb-5 text-xl font-black uppercase">General Store Settings</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <TextField
@@ -442,7 +442,7 @@ function AdminSettingsPage() {
           </SaveButton>
         </section>
 
-        <section className="mb-6 border border-[#d6d1c3] bg-[#eeeadf] p-5 md:p-7">
+        <section className="mb-6 border border-neutral-200 bg-white rounded-2xl shadow-xs border border-neutral-200/80 p-5 md:p-7">
           <h2 className="mb-5 text-xl font-black uppercase">Store Configuration</h2>
           <div className="grid gap-4 md:grid-cols-3">
             <NumberField
@@ -481,7 +481,7 @@ function AdminSettingsPage() {
           </SaveButton>
         </section>
 
-        <section className="mb-6 border border-[#d6d1c3] bg-[#eeeadf] p-5 md:p-7">
+        <section className="mb-6 border border-neutral-200 bg-white rounded-2xl shadow-xs border border-neutral-200/80 p-5 md:p-7">
           <h2 className="mb-5 text-xl font-black uppercase">Policies and Information</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <TextArea
@@ -532,9 +532,9 @@ function AdminSettingsPage() {
           </SaveButton>
         </section>
 
-        <section className="mb-6 border border-[#d6d1c3] bg-[#eeeadf] p-5 md:p-7">
+        <section className="mb-6 border border-neutral-200 bg-white rounded-2xl shadow-xs border border-neutral-200/80 p-5 md:p-7">
           <h2 className="mb-2 text-xl font-black uppercase">Website Appearance</h2>
-          <p className="mb-5 text-sm text-[#6b7c70]">
+          <p className="mb-5 text-sm text-neutral-500 font-sans">
             HEX colors are validated and checked for readable text contrast.
           </p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -562,7 +562,7 @@ function AdminSettingsPage() {
             </SaveButton>
             <button
               type="button"
-              className="border border-[#163b32] px-4 py-2 text-xs font-bold uppercase tracking-widest"
+              className="border border-[#111111] px-4 py-2 text-xs font-bold uppercase tracking-widest"
               onClick={async () => {
                 setSaving("Theme");
                 try {
@@ -586,7 +586,7 @@ function AdminSettingsPage() {
             </button>
           </div>
           <div
-            className={`mt-6 overflow-hidden border border-[#d6d1c3] bg-background ${previewMode === "mobile" ? "max-w-sm" : "w-full"}`}
+            className={`mt-6 overflow-hidden border border-neutral-200 bg-background ${previewMode === "mobile" ? "max-w-sm" : "w-full"}`}
             style={{
               backgroundColor: theme.backgroundColor,
               color: theme.primaryTextColor,
@@ -635,7 +635,7 @@ function AdminSettingsPage() {
                 type="button"
                 aria-pressed={previewMode === mode}
                 onClick={() => setPreviewMode(mode)}
-                className={`border px-3 py-1 text-xs uppercase ${previewMode === mode ? "bg-[#163b32] text-white" : ""}`}
+                className={`border px-3 py-1 text-xs uppercase ${previewMode === mode ? "bg-[#111111] text-white" : ""}`}
               >
                 {mode}
               </button>
@@ -643,9 +643,9 @@ function AdminSettingsPage() {
           </div>
         </section>
 
-        <section className="mb-6 border border-[#d6d1c3] bg-[#eeeadf] p-5 md:p-7">
+        <section className="mb-6 border border-neutral-200 bg-white rounded-2xl shadow-xs border border-neutral-200/80 p-5 md:p-7">
           <h2 className="mb-2 text-xl font-black uppercase">Homepage Hero</h2>
-          <p className="mb-5 text-sm text-[#6b7c70]">
+          <p className="mb-5 text-sm text-neutral-500 font-sans">
             Upload or replace homepage hero images. Cloudinary stores and delivers the images.
           </p>
           <div className="mb-4 flex gap-5">
@@ -706,7 +706,7 @@ function AdminSettingsPage() {
                 onChange={(event) =>
                   updateHero("textAlignment", event.target.value as HomepageHero["textAlignment"])
                 }
-                className="border border-[#d6d1c3] bg-white px-3 py-2 text-sm normal-case"
+                className="border border-neutral-200 bg-white px-3 py-2 text-sm normal-case"
               >
                 {["left", "center", "right"].map((item) => (
                   <option key={item}>{item}</option>
@@ -726,7 +726,7 @@ function AdminSettingsPage() {
           </div>
           {(hero.desktopImageUrl || hero.mobileImageUrl) && (
             <div
-              className={`mt-5 overflow-hidden bg-[#163b32] ${previewMode === "mobile" ? "max-w-sm" : ""}`}
+              className={`mt-5 overflow-hidden bg-[#111111] ${previewMode === "mobile" ? "max-w-sm" : ""}`}
             >
               <img
                 src={
@@ -768,7 +768,7 @@ function AdminSettingsPage() {
           </SaveButton>
         </section>
 
-        <section className="mb-6 border border-[#d6d1c3] bg-[#eeeadf] p-5 md:p-7">
+        <section className="mb-6 border border-neutral-200 bg-white rounded-2xl shadow-xs border border-neutral-200/80 p-5 md:p-7">
           <h2 className="mb-5 text-xl font-black uppercase">Announcement Bar</h2>
           <CheckField
             label="Enabled"
@@ -833,16 +833,16 @@ function AdminSettingsPage() {
           </SaveButton>
         </section>
 
-        <section className="mb-6 border border-[#d6d1c3] bg-[#eeeadf] p-5 md:p-7">
+        <section className="mb-6 border border-neutral-200 bg-white rounded-2xl shadow-xs border border-neutral-200/80 p-5 md:p-7">
           <h2 className="mb-2 text-xl font-black uppercase">Promotional Campaigns</h2>
-          <p className="mb-5 text-sm text-[#6b7c70]">
+          <p className="mb-5 text-sm text-neutral-500 font-sans">
             Campaigns publish only during their scheduled server-time window.
           </p>
           <div className="mb-6 space-y-3">
             {banners.map((banner) => (
               <div
                 key={banner.id}
-                className="flex flex-wrap items-center justify-between gap-3 border border-[#d6d1c3] bg-white p-3"
+                className="flex flex-wrap items-center justify-between gap-3 border border-neutral-200 bg-white p-3"
               >
                 <div>
                   <strong>{banner.campaignName}</strong>
@@ -894,7 +894,7 @@ function AdminSettingsPage() {
                 </div>
               </div>
             ))}
-            {!banners.length && <p className="text-sm text-[#6b7c70]">No campaigns created yet.</p>}
+            {!banners.length && <p className="text-sm text-neutral-500 font-sans">No campaigns created yet.</p>}
           </div>
           <h3 className="mb-4 text-sm font-bold uppercase">
             {bannerForm.id ? "Edit campaign" : "Create campaign"}
@@ -992,7 +992,7 @@ function AdminSettingsPage() {
                     status: event.target.value as BannerForm["status"],
                   }))
                 }
-                className="border border-[#d6d1c3] bg-white px-3 py-2 text-sm normal-case"
+                className="border border-neutral-200 bg-white px-3 py-2 text-sm normal-case"
               >
                 <option value="DRAFT">Draft</option>
                 <option value="PUBLISHED">Published</option>
@@ -1000,7 +1000,7 @@ function AdminSettingsPage() {
             </label>
           </div>
           {(bannerForm.heading || bannerForm.desktopImageUrl || bannerForm.mobileImageUrl) && (
-            <div className="relative mt-5 min-h-44 overflow-hidden bg-[#163b32] text-white">
+            <div className="relative mt-5 min-h-44 overflow-hidden bg-[#111111] text-white">
               {(bannerForm.desktopImageUrl || bannerForm.mobileImageUrl) && (
                 <picture>
                   {bannerForm.mobileImageUrl && (
@@ -1084,7 +1084,7 @@ function TextField({
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="min-w-0 border border-[#d6d1c3] bg-white px-3 py-2 text-sm font-normal normal-case"
+        className="min-w-0 border border-neutral-200 bg-white px-3 py-2 text-sm font-normal normal-case"
       />
     </label>
   );
@@ -1105,7 +1105,7 @@ function TextArea({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         rows={4}
-        className="min-w-0 border border-[#d6d1c3] bg-white px-3 py-2 text-sm font-normal normal-case"
+        className="min-w-0 border border-neutral-200 bg-white px-3 py-2 text-sm font-normal normal-case"
       />
     </label>
   );
@@ -1128,7 +1128,7 @@ function NumberField({
         step="any"
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="min-w-0 border border-[#d6d1c3] bg-white px-3 py-2 text-sm font-normal normal-case"
+        className="min-w-0 border border-neutral-200 bg-white px-3 py-2 text-sm font-normal normal-case"
       />
     </label>
   );
@@ -1143,7 +1143,7 @@ function ColorField({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="flex items-center justify-between gap-3 border border-[#d6d1c3] bg-white p-3 text-xs font-bold uppercase tracking-widest">
+    <label className="flex items-center justify-between gap-3 border border-neutral-200 bg-white p-3 text-xs font-bold uppercase tracking-widest">
       {label}
       <div className="flex items-center gap-2">
         <input
@@ -1195,7 +1195,7 @@ function SaveButton({
       type="button"
       disabled={busy}
       onClick={onClick}
-      className="mt-5 border border-[#163b32] bg-[#163b32] px-4 py-2 text-xs font-bold uppercase tracking-widest text-white disabled:opacity-50"
+      className="mt-5 bg-[#FFD000] text-[#111111] px-6 py-2.5 rounded-full text-xs font-display font-black uppercase tracking-wider hover:bg-black hover:text-white transition-all shadow-sm disabled:opacity-50 cursor-pointer"
     >
       {busy ? "Saving..." : children}
     </button>

@@ -75,39 +75,43 @@ function CollectionPage() {
 
   return (
     <PageShell>
-      <header className="relative bg-brand-dark text-background overflow-hidden">
+      <header className="relative bg-[#111111] text-white overflow-hidden">
         <img
           src={collection.cover}
           alt={collection.name}
-          className="absolute inset-0 w-full h-full object-cover opacity-40"
+          className="absolute inset-0 w-full h-full object-cover opacity-35"
         />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-transparent to-black/30" />
 
-        <div className="relative max-w-7xl mx-auto px-6 md:px-8 py-20 md:py-32">
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-accent mb-4">
-            Collection
+        <div className="relative max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-28">
+          <div className="w-10 h-1 bg-[#FFD000] mb-4" />
+          <p className="text-xs font-display font-bold uppercase tracking-[0.25em] text-[#FFD000] mb-3">
+            Capsule Drop
           </p>
 
-          <h1 className="text-5xl md:text-7xl uppercase tracking-tighter">
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-display font-black uppercase tracking-tight text-white">
             {collection.name}
           </h1>
 
-          <p className="mt-6 text-lg max-w-xl font-light text-background/90">
+          <p className="mt-4 text-base md:text-lg max-w-xl font-light text-white/80 leading-relaxed">
             {collection.blurb}
           </p>
         </div>
       </header>
 
       {loading && (
-        <section className="py-16 px-6 text-center">
-          <p className="text-sm uppercase tracking-widest">
-            Loading products...
+        <section className="py-20 px-6 text-center">
+          <p className="text-xs font-display font-bold uppercase tracking-widest text-neutral-400 animate-pulse">
+            Loading collection products...
           </p>
         </section>
       )}
 
       {!loading && error && (
-        <section className="py-16 px-6 text-center">
-          <p className="text-sm text-red-700">{error}</p>
+        <section className="py-16 px-6 max-w-xl mx-auto text-center">
+          <div className="p-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl">
+            {error}
+          </div>
         </section>
       )}
 

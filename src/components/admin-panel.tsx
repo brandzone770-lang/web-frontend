@@ -545,21 +545,21 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
   };
 
   return (
-    <div className="flex h-screen w-screen bg-[#f1ede6] text-[#1b3b2b] font-sans overflow-hidden select-none">
+    <div className="flex h-screen w-screen bg-[#F5F5F2] text-[#111111] font-sans overflow-hidden select-none">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
         .heading-font { font-family: 'Montserrat', sans-serif; font-weight: 800; }
       `}</style>
 
       {/* SIDEBAR */}
-      <aside className="w-64 bg-[#e8e0d3] border-r border-[#ded6c4] flex flex-col justify-between p-5 flex-shrink-0">
+      <aside className="w-64 bg-[#111111] text-white border-r border-neutral-800 flex flex-col justify-between p-5 flex-shrink-0">
         <div>
           {/* Logo Section */}
           <div className="mb-8">
-            <h1 className="heading-font text-2xl text-[#1b3b2b] tracking-tight leading-none uppercase">
-              BRAND ZONE
+            <h1 className="font-display font-black text-2xl tracking-tight leading-none uppercase text-white">
+              BRAND <span className="text-[#FFD000]">ZONE</span>
             </h1>
-            <p className="text-[11px] font-extrabold text-[#726e63] uppercase tracking-widest mt-1">
+            <p className="text-[10px] font-display font-black text-[#FFD000] uppercase tracking-[0.25em] mt-1.5">
               OWNER WORKSPACE
             </p>
           </div>
@@ -575,8 +575,8 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                   onClick={() => handleNavClick(item.id as TabType, item.path)}
                   className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-xs tracking-wider transition-all uppercase ${
                     isActive
-                      ? "border-2 border-[#1b3b2b] bg-[#ece6da] text-[#1b3b2b] font-extrabold shadow-sm"
-                      : "border-2 border-transparent text-[#726e63] font-bold hover:text-[#1b3b2b] hover:bg-[#ece6da]/50"
+                      ? "border-2 border-transparent bg-[#FFD000] text-[#111111] font-black shadow-sm"
+                      : "border-2 border-transparent text-neutral-400 font-bold hover:text-white hover:bg-neutral-800"
                   }`}
                 >
                   <Icon className="w-4 h-4 stroke-[2.5]" />
@@ -587,7 +587,7 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
 
             <button
               onClick={() => navigate({ to: "/adminSettings" })}
-              className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-xs tracking-wider text-[#726e63] hover:text-[#1b3b2b] hover:bg-[#ece6da]/50 uppercase font-bold"
+              className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-xs tracking-wider text-neutral-400 hover:text-white hover:bg-neutral-800 uppercase font-bold"
             >
               <Settings className="w-4 h-4 stroke-[2]" />
               <span>SETTINGS</span>
@@ -596,17 +596,17 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
         </div>
 
         {/* Sidebar Footer */}
-        <div className="pt-4 border-t border-[#ded6c4] space-y-2">
+        <div className="pt-4 border-t border-[#E5E5E0] space-y-2">
           <Link
             to="/"
-            className="w-full flex items-center gap-3 px-3.5 py-2 text-xs uppercase font-extrabold text-[#726e63] hover:text-[#1b3b2b] transition-colors"
+            className="w-full flex items-center gap-3 px-3.5 py-2 text-xs uppercase font-extrabold text-[#777777] hover:text-[#111111] transition-colors"
           >
             <Store className="w-4 h-4" />
             <span>VIEW STORE</span>
           </Link>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3.5 py-2 text-xs uppercase font-extrabold text-[#726e63] hover:text-red-800 transition-colors"
+            className="w-full flex items-center gap-3 px-3.5 py-2 text-xs uppercase font-extrabold text-[#777777] hover:text-red-800 transition-colors"
           >
             <LogOut className="w-4 h-4" />
             <span>LOGOUT</span>
@@ -615,14 +615,14 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
       </aside>
 
       {/* MAIN VIEW AREA */}
-      <main className="flex-1 flex flex-col overflow-y-auto bg-[#f1ede6]">
+      <main className="flex-1 flex flex-col overflow-y-auto bg-[#F5F5F2]">
         {/* Header */}
-        <header className="px-8 py-6 flex items-center justify-between border-b border-[#ded6c4]/40">
+        <header className="px-8 py-6 flex items-center justify-between border-b border-[#E5E5E0]/40">
           <div>
-            <div className="text-[11px] font-bold text-[#726e63] uppercase tracking-wider mb-1">
-              ADMIN / <span className="text-[#1b3b2b] font-extrabold">{activeTab.toUpperCase()}</span>
+            <div className="text-[11px] font-bold text-[#777777] uppercase tracking-wider mb-1">
+              ADMIN / <span className="text-[#111111] font-extrabold">{activeTab.toUpperCase()}</span>
             </div>
-            <h2 className="heading-font text-3xl uppercase text-[#1b3b2b] tracking-tight">
+            <h2 className="heading-font text-3xl uppercase text-[#111111] tracking-tight">
               {activeTab.toUpperCase()}
             </h2>
           </div>
@@ -630,30 +630,30 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
           {/* Search Workspace & Profile */}
           <div className="flex items-center gap-6">
             <div className="relative w-72">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#726e63] w-3.5 h-3.5" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#777777] w-3.5 h-3.5" />
               <input
                 type="text"
                 value={globalSearch}
                 onChange={(e) => setGlobalSearch(e.target.value)}
                 placeholder="Search workspace"
-                className="w-full pl-9 pr-4 py-2 bg-[#ece6da] border border-[#ded6c4] rounded-lg text-xs text-[#1b3b2b] placeholder-[#726e63]/70 focus:outline-none focus:border-[#1b3b2b]"
+                className="w-full pl-9 pr-4 py-2 bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg text-xs text-[#111111] placeholder-[#777777]/70 focus:outline-none focus:border-[#111111]"
               />
             </div>
 
             <div className="flex items-center gap-4">
-              <span className="text-xs font-black text-[#1b3b2b]">
+              <span className="text-xs font-black text-[#111111]">
                 {user?.name || "Administrator"}
               </span>
               <button
                 onClick={() => void loadData()}
                 title="Refresh live data"
-                className="p-1.5 border border-[#ded6c4] hover:border-[#1b3b2b] rounded text-[#726e63] hover:text-[#1b3b2b] transition-colors"
+                className="p-1.5 border border-[#E5E5E0] hover:border-[#111111] rounded text-[#777777] hover:text-[#111111] transition-colors"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               </button>
               <Link
                 to="/"
-                className="px-3.5 py-1.5 border-2 border-[#1b3b2b] text-[#1b3b2b] text-xs font-black uppercase hover:bg-[#1b3b2b] hover:text-[#f1ede6] rounded transition-all"
+                className="px-3.5 py-1.5 border-2 border-[#111111] text-[#111111] text-xs font-black uppercase hover:bg-[#111111] hover:text-[#F5F5F2] rounded transition-all"
               >
                 VIEW STORE
               </Link>
@@ -664,8 +664,8 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
         {/* CONTENT CONTAINER */}
         <div className="p-8 flex-1">
           {loading && (
-            <div className="mb-6 bg-[#ece6da] border border-[#ded6c4] rounded-lg p-4 flex items-center gap-3 text-xs font-bold text-[#726e63]">
-              <RefreshCw className="w-4 h-4 animate-spin text-[#1b3b2b]" />
+            <div className="mb-6 bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-4 flex items-center gap-3 text-xs font-bold text-[#777777]">
+              <RefreshCw className="w-4 h-4 animate-spin text-[#111111]" />
               <span>Fetching live store data from backend API...</span>
             </div>
           )}
@@ -692,119 +692,119 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
             <div className="space-y-6">
               {/* 8 KPI Cards Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-5 flex flex-col justify-between">
+                <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-5 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#726e63]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#777777]">
                       REVENUE TODAY
                     </span>
-                    <div className="w-6 h-6 rounded-full border border-[#b89241]/40 flex items-center justify-center text-[#b89241]">
+                    <div className="w-6 h-6 rounded-full border border-[#FFD000]/40 flex items-center justify-center text-[#FFD000]">
                       <DollarSign className="w-3.5 h-3.5 stroke-[2.5]" />
                     </div>
                   </div>
                   <div className="mt-4">
-                    <h3 className="heading-font text-2xl text-[#1b3b2b]">
+                    <h3 className="heading-font text-2xl text-[#111111]">
                       LKR {kpis.revenueToday.toLocaleString()}
                     </h3>
                   </div>
                 </div>
 
-                <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-5 flex flex-col justify-between">
+                <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-5 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#726e63]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#777777]">
                       REVENUE THIS MONTH
                     </span>
-                    <div className="w-6 h-6 rounded-full border border-[#b89241]/40 flex items-center justify-center text-[#b89241]">
+                    <div className="w-6 h-6 rounded-full border border-[#FFD000]/40 flex items-center justify-center text-[#FFD000]">
                       <TrendingUp className="w-3.5 h-3.5 stroke-[2.5]" />
                     </div>
                   </div>
                   <div className="mt-4">
-                    <h3 className="heading-font text-2xl text-[#1b3b2b]">
+                    <h3 className="heading-font text-2xl text-[#111111]">
                       LKR {kpis.revenueThisMonth.toLocaleString()}
                     </h3>
                   </div>
                 </div>
 
-                <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-5 flex flex-col justify-between">
+                <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-5 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#726e63]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#777777]">
                       ORDERS TODAY
                     </span>
-                    <div className="w-6 h-6 rounded-full border border-[#b89241]/40 flex items-center justify-center text-[#b89241]">
+                    <div className="w-6 h-6 rounded-full border border-[#FFD000]/40 flex items-center justify-center text-[#FFD000]">
                       <ShoppingBag className="w-3.5 h-3.5 stroke-[2.5]" />
                     </div>
                   </div>
                   <div className="mt-4">
-                    <h3 className="heading-font text-2xl text-[#1b3b2b]">{kpis.ordersToday}</h3>
+                    <h3 className="heading-font text-2xl text-[#111111]">{kpis.ordersToday}</h3>
                   </div>
                 </div>
 
-                <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-5 flex flex-col justify-between">
+                <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-5 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#726e63]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#777777]">
                       PENDING ORDERS
                     </span>
-                    <div className="w-6 h-6 rounded-full border border-[#b89241]/40 flex items-center justify-center text-[#b89241]">
+                    <div className="w-6 h-6 rounded-full border border-[#FFD000]/40 flex items-center justify-center text-[#FFD000]">
                       <Box className="w-3.5 h-3.5 stroke-[2.5]" />
                     </div>
                   </div>
                   <div className="mt-4">
-                    <h3 className="heading-font text-2xl text-[#1b3b2b]">{kpis.pendingOrders}</h3>
+                    <h3 className="heading-font text-2xl text-[#111111]">{kpis.pendingOrders}</h3>
                   </div>
                 </div>
 
-                <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-5 flex flex-col justify-between">
+                <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-5 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#726e63]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#777777]">
                       CUSTOMERS
                     </span>
-                    <div className="w-6 h-6 rounded-full border border-[#b89241]/40 flex items-center justify-center text-[#b89241]">
+                    <div className="w-6 h-6 rounded-full border border-[#FFD000]/40 flex items-center justify-center text-[#FFD000]">
                       <Users className="w-3.5 h-3.5 stroke-[2.5]" />
                     </div>
                   </div>
                   <div className="mt-4">
-                    <h3 className="heading-font text-2xl text-[#1b3b2b]">{kpis.customersCount}</h3>
+                    <h3 className="heading-font text-2xl text-[#111111]">{kpis.customersCount}</h3>
                   </div>
                 </div>
 
-                <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-5 flex flex-col justify-between">
+                <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-5 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#726e63]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#777777]">
                       PRODUCTS
                     </span>
-                    <div className="w-6 h-6 rounded-full border border-[#b89241]/40 flex items-center justify-center text-[#b89241]">
+                    <div className="w-6 h-6 rounded-full border border-[#FFD000]/40 flex items-center justify-center text-[#FFD000]">
                       <Boxes className="w-3.5 h-3.5 stroke-[2.5]" />
                     </div>
                   </div>
                   <div className="mt-4">
-                    <h3 className="heading-font text-2xl text-[#1b3b2b]">{kpis.productsCount}</h3>
+                    <h3 className="heading-font text-2xl text-[#111111]">{kpis.productsCount}</h3>
                   </div>
                 </div>
 
-                <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-5 flex flex-col justify-between">
+                <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-5 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#726e63]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#777777]">
                       LOW STOCK
                     </span>
-                    <div className="w-6 h-6 rounded-full border border-[#b89241]/40 flex items-center justify-center text-[#b89241]">
+                    <div className="w-6 h-6 rounded-full border border-[#FFD000]/40 flex items-center justify-center text-[#FFD000]">
                       <Store className="w-3.5 h-3.5 stroke-[2.5]" />
                     </div>
                   </div>
                   <div className="mt-4">
-                    <h3 className="heading-font text-2xl text-[#1b3b2b]">{kpis.lowStockCount}</h3>
+                    <h3 className="heading-font text-2xl text-[#111111]">{kpis.lowStockCount}</h3>
                   </div>
                 </div>
 
-                <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-5 flex flex-col justify-between">
+                <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-5 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#726e63]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#777777]">
                       ACTIVE COUPONS
                     </span>
-                    <div className="w-6 h-6 rounded-full border border-[#b89241]/40 flex items-center justify-center text-[#b89241]">
+                    <div className="w-6 h-6 rounded-full border border-[#FFD000]/40 flex items-center justify-center text-[#FFD000]">
                       <Percent className="w-3.5 h-3.5 stroke-[2.5]" />
                     </div>
                   </div>
                   <div className="mt-4">
-                    <h3 className="heading-font text-2xl text-[#1b3b2b]">{kpis.activeCouponsCount}</h3>
+                    <h3 className="heading-font text-2xl text-[#111111]">{kpis.activeCouponsCount}</h3>
                   </div>
                 </div>
               </div>
@@ -812,22 +812,22 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
               {/* Bottom Section: Performance Chart & Low Stock Attention */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* 30-Day Performance Chart */}
-                <div className="lg:col-span-2 bg-[#ece6da] border border-[#ded6c4] rounded-lg p-6 flex flex-col justify-between">
+                <div className="lg:col-span-2 bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-6 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#726e63]">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#777777]">
                         PERFORMANCE
                       </span>
-                      <span className="text-xs font-bold text-[#726e63]">
+                      <span className="text-xs font-bold text-[#777777]">
                         Total: LKR {(analytics?.summary?.revenue ?? 0).toLocaleString()}
                       </span>
                     </div>
-                    <h3 className="heading-font text-xl text-[#1b3b2b] uppercase mb-6">
+                    <h3 className="heading-font text-xl text-[#111111] uppercase mb-6">
                       REVENUE, LAST 30 DAYS
                     </h3>
                   </div>
 
-                  <div className="h-56 relative w-full flex items-end justify-between px-1 border-b border-[#ded6c4]">
+                  <div className="h-56 relative w-full flex items-end justify-between px-1 border-b border-[#E5E5E0]">
                     {(analytics?.series || Array.from({ length: 30 })).map((item: any, idx) => {
                       const revenue = item?.revenue ?? 0;
                       const heightPercent = Math.max(4, Math.round((revenue / maxSeriesRevenue) * 100));
@@ -841,7 +841,7 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                           <div
                             style={{ height: `${heightPercent}%` }}
                             className={`w-full rounded-xs transition-all ${
-                              isHigh ? "bg-[#1b3b2b] group-hover:bg-[#b89241]" : "bg-[#ded6c4] h-1.5"
+                              isHigh ? "bg-[#111111] group-hover:bg-[#FFD000]" : "bg-[#E5E5E0] h-1.5"
                             }`}
                           />
                         </div>
@@ -849,7 +849,7 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                     })}
                   </div>
 
-                  <div className="flex justify-between items-center text-[10px] text-[#726e63] font-bold mt-2 pt-1">
+                  <div className="flex justify-between items-center text-[10px] text-[#777777] font-bold mt-2 pt-1">
                     <span>{analytics?.series?.[0]?.date || "30 days ago"}</span>
                     <span>{analytics?.series?.at(-1)?.date || "Today"}</span>
                   </div>
@@ -858,17 +858,17 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                 {/* Attention Low Stock Box */}
                 <div
                   onClick={() => handleNavClick("inventory", "/adminInventry")}
-                  className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-6 flex flex-col justify-between cursor-pointer hover:border-[#1b3b2b] transition-all group"
+                  className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-6 flex flex-col justify-between cursor-pointer hover:border-[#111111] transition-all group"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#726e63]">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#777777]">
                         ATTENTION
                       </span>
-                      <ChevronRight className="w-4 h-4 text-[#1b3b2b] group-hover:translate-x-1 transition-transform" />
+                      <ChevronRight className="w-4 h-4 text-[#111111] group-hover:translate-x-1 transition-transform" />
                     </div>
-                    <h3 className="heading-font text-xl text-[#1b3b2b] uppercase">LOW STOCK</h3>
-                    <p className="text-xs text-[#726e63] mt-4 font-medium">
+                    <h3 className="heading-font text-xl text-[#111111] uppercase">LOW STOCK</h3>
+                    <p className="text-xs text-[#777777] mt-4 font-medium">
                       {kpis.lowStockCount > 0
                         ? `${kpis.lowStockCount} items need stock refill.`
                         : "Inventory is healthy across all SKUs."}
@@ -876,11 +876,11 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                   </div>
 
                   <div className="pt-6">
-                    <div className="p-3 bg-[#f1ede6]/80 border border-[#ded6c4] rounded-lg flex items-center gap-3">
+                    <div className="p-3 bg-[#F5F5F2]/80 border border-[#E5E5E0] rounded-lg flex items-center gap-3">
                       <CheckCircle2
                         className={`w-5 h-5 ${kpis.lowStockCount > 0 ? "text-amber-700" : "text-emerald-800"}`}
                       />
-                      <span className="text-xs font-extrabold text-[#1b3b2b]">
+                      <span className="text-xs font-extrabold text-[#111111]">
                         {kpis.lowStockCount > 0
                           ? `${kpis.lowStockCount} items at or below threshold`
                           : `All ${kpis.productsCount} SKUs above reorder threshold`}
@@ -891,19 +891,19 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
               </div>
 
               {/* Recent Orders in Dashboard */}
-              <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-6">
+              <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h4 className="heading-font text-lg text-[#1b3b2b] uppercase">Recent Orders</h4>
+                  <h4 className="heading-font text-lg text-[#111111] uppercase">Recent Orders</h4>
                   <button
                     onClick={() => handleNavClick("orders", "/adminOrder")}
-                    className="text-xs font-extrabold text-[#1b3b2b] hover:underline"
+                    className="text-xs font-extrabold text-[#111111] hover:underline"
                   >
                     View All Orders →
                   </button>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs text-[#1b3b2b]">
-                    <thead className="bg-[#e8e0d3] uppercase font-extrabold text-[10px] tracking-wider text-[#726e63] border-b border-[#ded6c4]">
+                  <table className="w-full text-left text-xs text-[#111111]">
+                    <thead className="bg-[#111111] uppercase font-extrabold text-[10px] tracking-wider text-[#777777] border-b border-[#E5E5E0]">
                       <tr>
                         <th className="p-3">Order</th>
                         <th className="p-3">Customer</th>
@@ -912,15 +912,15 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                         <th className="p-3">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#ded6c4]">
+                    <tbody className="divide-y divide-[#E5E5E0]">
                       {orders.slice(0, 5).map((o) => (
-                        <tr key={o.id} className="hover:bg-[#f1ede6]/50">
+                        <tr key={o.id} className="hover:bg-[#F5F5F2]/50">
                           <td className="p-3 font-mono font-bold">{o.id.slice(0, 10)}</td>
                           <td className="p-3 font-bold">{o.customer}</td>
-                          <td className="p-3 text-[#726e63]">{o.date}</td>
+                          <td className="p-3 text-[#777777]">{o.date}</td>
                           <td className="p-3 font-bold">LKR {o.total.toLocaleString()}</td>
                           <td className="p-3">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-[#f1ede6] border border-[#ded6c4]">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-[#F5F5F2] border border-[#E5E5E0]">
                               {o.status}
                             </span>
                           </td>
@@ -939,12 +939,12 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
           {activeTab === "products" && (
             <div className="space-y-6">
               {/* Product Controls Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-4 bg-[#ece6da] p-4 rounded-lg border border-[#ded6c4]">
+              <div className="flex flex-wrap items-center justify-between gap-4 bg-[#FFFFFF] p-4 rounded-lg border border-[#E5E5E0]">
                 <div className="flex items-center gap-3 flex-wrap">
                   <select
                     value={productCatFilter}
                     onChange={(e) => setProductCatFilter(e.target.value)}
-                    className="bg-[#f1ede6] border border-[#ded6c4] rounded-md px-3 py-1.5 text-xs font-bold text-[#1b3b2b] focus:outline-none"
+                    className="bg-[#F5F5F2] border border-[#E5E5E0] rounded-md px-3 py-1.5 text-xs font-bold text-[#111111] focus:outline-none"
                   >
                     <option value="ALL">All Categories</option>
                     <option value="tops">Tops & Tees</option>
@@ -956,7 +956,7 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                   <select
                     value={productSortFilter}
                     onChange={(e) => setProductSortFilter(e.target.value)}
-                    className="bg-[#f1ede6] border border-[#ded6c4] rounded-md px-3 py-1.5 text-xs font-bold text-[#1b3b2b] focus:outline-none"
+                    className="bg-[#F5F5F2] border border-[#E5E5E0] rounded-md px-3 py-1.5 text-xs font-bold text-[#111111] focus:outline-none"
                   >
                     <option value="name">Sort by Name</option>
                     <option value="price-asc">Price: Low to High</option>
@@ -967,7 +967,7 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
 
                 <button
                   onClick={() => setIsAddProductOpen(true)}
-                  className="px-4 py-2 bg-[#1b3b2b] text-[#f1ede6] font-extrabold text-xs uppercase rounded-lg hover:bg-[#1b3b2b]/90 flex items-center gap-2"
+                  className="px-4 py-2 bg-[#111111] text-[#F5F5F2] font-extrabold text-xs uppercase rounded-lg hover:bg-[#111111]/90 flex items-center gap-2"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add New Product</span>
@@ -979,10 +979,10 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                 {filteredProducts.map((p) => (
                   <div
                     key={p.id}
-                    className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-4 flex flex-col justify-between hover:border-[#1b3b2b] transition-all group"
+                    className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-4 flex flex-col justify-between hover:border-[#111111] transition-all group"
                   >
                     <div>
-                      <div className="w-full h-32 bg-[#f1ede6] border border-[#ded6c4] rounded flex items-center justify-center text-[#726e63] mb-3 relative overflow-hidden">
+                      <div className="w-full h-32 bg-[#F5F5F2] border border-[#E5E5E0] rounded flex items-center justify-center text-[#777777] mb-3 relative overflow-hidden">
                         {p.img ? (
                           <img
                             src={p.img}
@@ -992,23 +992,23 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                         ) : (
                           <Package className="w-8 h-8 opacity-40" />
                         )}
-                        <span className="absolute top-2 left-2 bg-[#e8e0d3] text-[9px] font-extrabold uppercase px-2 py-0.5 rounded text-[#1b3b2b] border border-[#ded6c4]">
+                        <span className="absolute top-2 left-2 bg-[#111111] text-[9px] font-extrabold uppercase px-2 py-0.5 rounded text-[#111111] border border-[#E5E5E0]">
                           {p.category}
                         </span>
-                        <span className="absolute bottom-2 right-2 text-[10px] font-mono text-[#726e63] bg-[#f1ede6]/80 px-1.5 py-0.5 rounded">
+                        <span className="absolute bottom-2 right-2 text-[10px] font-mono text-[#777777] bg-[#F5F5F2]/80 px-1.5 py-0.5 rounded">
                           {p.sku}
                         </span>
                       </div>
-                      <h4 className="font-extrabold text-sm text-[#1b3b2b] line-clamp-1">{p.name}</h4>
-                      <p className="heading-font text-base text-[#1b3b2b] mt-1">
+                      <h4 className="font-extrabold text-sm text-[#111111] line-clamp-1">{p.name}</h4>
+                      <p className="heading-font text-base text-[#111111] mt-1">
                         LKR {p.price.toLocaleString()}
                       </p>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-[#ded6c4] flex items-center justify-between text-xs">
+                    <div className="mt-4 pt-3 border-t border-[#E5E5E0] flex items-center justify-between text-xs">
                       <span
                         className={`font-extrabold ${
-                          p.stock <= p.lowStockThreshold ? "text-red-800" : "text-[#726e63]"
+                          p.stock <= p.lowStockThreshold ? "text-red-800" : "text-[#777777]"
                         }`}
                       >
                         Stock: {p.stock} pcs
@@ -1016,7 +1016,7 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                       <button
                         onClick={() => deleteProduct(p.id)}
                         title="Delete product"
-                        className="text-[#726e63] hover:text-red-800 p-1 transition-colors"
+                        className="text-[#777777] hover:text-red-800 p-1 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1032,24 +1032,24 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
              ======================================================== */}
           {activeTab === "inventory" && (
             <div className="space-y-6">
-              <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-4 flex items-center justify-between">
+              <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-4 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <div className="relative w-64">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#726e63] w-3.5 h-3.5" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#777777] w-3.5 h-3.5" />
                     <input
                       type="text"
                       value={inventorySearch}
                       onChange={(e) => setInventorySearch(e.target.value)}
                       placeholder="Filter by SKU or Name..."
-                      className="w-full pl-8 pr-3 py-1.5 bg-[#f1ede6] border border-[#ded6c4] text-xs rounded text-[#1b3b2b] focus:outline-none"
+                      className="w-full pl-8 pr-3 py-1.5 bg-[#F5F5F2] border border-[#E5E5E0] text-xs rounded text-[#111111] focus:outline-none"
                     />
                   </div>
-                  <span className="text-xs text-[#726e63] font-bold">
+                  <span className="text-xs text-[#777777] font-bold">
                     {products.length} Items total catalog
                   </span>
                 </div>
 
-                <div className="text-xs font-extrabold text-[#1b3b2b]">
+                <div className="text-xs font-extrabold text-[#111111]">
                   Total Stock Value:{" "}
                   <span className="heading-font">
                     LKR{" "}
@@ -1060,9 +1060,9 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                 </div>
               </div>
 
-              <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg overflow-hidden">
-                <table className="w-full text-left text-xs text-[#1b3b2b]">
-                  <thead className="bg-[#e8e0d3] uppercase font-extrabold text-[10px] tracking-wider text-[#726e63] border-b border-[#ded6c4]">
+              <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg overflow-hidden">
+                <table className="w-full text-left text-xs text-[#111111]">
+                  <thead className="bg-[#111111] uppercase font-extrabold text-[10px] tracking-wider text-[#777777] border-b border-[#E5E5E0]">
                     <tr>
                       <th className="p-3.5">SKU</th>
                       <th className="p-3.5">Item Name</th>
@@ -1074,7 +1074,7 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                       <th className="p-3.5 text-right">Quick Adjust</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ded6c4]">
+                  <tbody className="divide-y divide-[#E5E5E0]">
                     {products
                       .filter(
                         (p) =>
@@ -1084,10 +1084,10 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                       .map((p) => {
                         const isLow = p.stock <= p.lowStockThreshold;
                         return (
-                          <tr key={p.id} className="hover:bg-[#f1ede6]/50 transition-colors">
-                            <td className="p-3.5 font-mono text-[#726e63] font-bold">{p.sku}</td>
-                            <td className="p-3.5 font-extrabold text-[#1b3b2b]">{p.name}</td>
-                            <td className="p-3.5 text-[#726e63]">{p.category}</td>
+                          <tr key={p.id} className="hover:bg-[#F5F5F2]/50 transition-colors">
+                            <td className="p-3.5 font-mono text-[#777777] font-bold">{p.sku}</td>
+                            <td className="p-3.5 font-extrabold text-[#111111]">{p.name}</td>
+                            <td className="p-3.5 text-[#777777]">{p.category}</td>
                             <td className="p-3.5 font-bold">LKR {p.price.toLocaleString()}</td>
                             <td className={`p-3.5 font-black ${isLow ? "text-red-800" : ""}`}>
                               {p.stock}
@@ -1110,14 +1110,14 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                               <button
                                 onClick={() => adjustStock(p.id, -1)}
                                 title="Subtract 1 unit"
-                                className="w-6 h-6 bg-[#f1ede6] border border-[#ded6c4] font-bold rounded text-[#1b3b2b] hover:bg-[#ded6c4]"
+                                className="w-6 h-6 bg-[#F5F5F2] border border-[#E5E5E0] font-bold rounded text-[#111111] hover:bg-[#E5E5E0]"
                               >
                                 -
                               </button>
                               <button
                                 onClick={() => adjustStock(p.id, 1)}
                                 title="Add 1 unit"
-                                className="w-6 h-6 bg-[#f1ede6] border border-[#ded6c4] font-bold rounded text-[#1b3b2b] hover:bg-[#ded6c4]"
+                                className="w-6 h-6 bg-[#F5F5F2] border border-[#E5E5E0] font-bold rounded text-[#111111] hover:bg-[#E5E5E0]"
                               >
                                 +
                               </button>
@@ -1137,7 +1137,7 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
           {activeTab === "orders" && (
             <div className="space-y-6">
               {/* Filter Pills */}
-              <div className="flex gap-2 border-b border-[#ded6c4] pb-2 overflow-x-auto">
+              <div className="flex gap-2 border-b border-[#E5E5E0] pb-2 overflow-x-auto">
                 {["ALL", "PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELED"].map(
                   (status) => (
                     <button
@@ -1145,8 +1145,8 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                       onClick={() => setOrderStatusFilter(status)}
                       className={`px-4 py-1.5 rounded-md text-xs font-extrabold uppercase transition-all ${
                         orderStatusFilter === status
-                          ? "bg-[#1b3b2b] text-[#f1ede6]"
-                          : "bg-[#ece6da] text-[#726e63] hover:text-[#1b3b2b]"
+                          ? "bg-[#111111] text-[#F5F5F2]"
+                          : "bg-[#FFFFFF] text-[#777777] hover:text-[#111111]"
                       }`}
                     >
                       {status === "ALL" ? "All Orders" : status}
@@ -1156,9 +1156,9 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
               </div>
 
               {/* Orders Table */}
-              <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg overflow-hidden">
-                <table className="w-full text-left text-xs text-[#1b3b2b]">
-                  <thead className="bg-[#e8e0d3] uppercase font-extrabold text-[10px] tracking-wider text-[#726e63] border-b border-[#ded6c4]">
+              <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg overflow-hidden">
+                <table className="w-full text-left text-xs text-[#111111]">
+                  <thead className="bg-[#111111] uppercase font-extrabold text-[10px] tracking-wider text-[#777777] border-b border-[#E5E5E0]">
                     <tr>
                       <th className="p-3.5">Order ID</th>
                       <th className="p-3.5">Customer</th>
@@ -1170,7 +1170,7 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                       <th className="p-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ded6c4]">
+                  <tbody className="divide-y divide-[#E5E5E0]">
                     {orders
                       .filter(
                         (o) =>
@@ -1178,16 +1178,16 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                           o.status.toUpperCase() === orderStatusFilter
                       )
                       .map((o) => (
-                        <tr key={o.id} className="hover:bg-[#f1ede6]/50 transition-colors">
+                        <tr key={o.id} className="hover:bg-[#F5F5F2]/50 transition-colors">
                           <td className="p-3.5 font-mono font-extrabold">{o.id.slice(0, 10)}</td>
                           <td className="p-3.5 font-bold">
                             {o.customer}
-                            <div className="text-[10px] text-[#726e63] font-normal">{o.email}</div>
+                            <div className="text-[10px] text-[#777777] font-normal">{o.email}</div>
                           </td>
-                          <td className="p-3.5 text-[#726e63]">{o.date}</td>
-                          <td className="p-3.5 text-[#726e63] max-w-xs truncate">{o.items}</td>
+                          <td className="p-3.5 text-[#777777]">{o.date}</td>
+                          <td className="p-3.5 text-[#777777] max-w-xs truncate">{o.items}</td>
                           <td className="p-3.5 font-bold">LKR {o.total.toLocaleString()}</td>
-                          <td className="p-3.5 text-[#726e63]">{o.payment}</td>
+                          <td className="p-3.5 text-[#777777]">{o.payment}</td>
                           <td className="p-3.5">
                             <span
                               className={`px-2.5 py-1 rounded text-[10px] font-extrabold uppercase ${
@@ -1208,7 +1208,7 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                           <td className="p-3.5 text-right">
                             <button
                               onClick={() => setSelectedOrder(o)}
-                              className="text-xs font-extrabold text-[#1b3b2b] hover:underline flex items-center justify-end gap-1 ml-auto"
+                              className="text-xs font-extrabold text-[#111111] hover:underline flex items-center justify-end gap-1 ml-auto"
                             >
                               <Eye className="w-3.5 h-3.5" />
                               <span>View</span>
@@ -1227,18 +1227,18 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
              ======================================================== */}
           {activeTab === "customers" && (
             <div className="space-y-6">
-              <div className="bg-[#ece6da] p-4 rounded-lg border border-[#ded6c4] flex items-center justify-between">
+              <div className="bg-[#FFFFFF] p-4 rounded-lg border border-[#E5E5E0] flex items-center justify-between">
                 <div className="relative w-72">
-                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#726e63] w-3.5 h-3.5" />
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#777777] w-3.5 h-3.5" />
                   <input
                     type="text"
                     value={customerSearch}
                     onChange={(e) => setCustomerSearch(e.target.value)}
                     placeholder="Search by customer name or email..."
-                    className="w-full pl-9 pr-4 py-1.5 bg-[#f1ede6] border border-[#ded6c4] rounded text-xs text-[#1b3b2b] focus:outline-none"
+                    className="w-full pl-9 pr-4 py-1.5 bg-[#F5F5F2] border border-[#E5E5E0] rounded text-xs text-[#111111] focus:outline-none"
                   />
                 </div>
-                <span className="text-xs font-bold text-[#726e63]">
+                <span className="text-xs font-bold text-[#777777]">
                   {customers.length} Registered buyers
                 </span>
               </div>
@@ -1253,34 +1253,34 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                   .map((c) => (
                     <div
                       key={c.id}
-                      className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-5 flex flex-col justify-between"
+                      className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-5 flex flex-col justify-between"
                     >
                       <div>
-                        <div className="w-10 h-10 rounded-full bg-[#e8e0d3] border border-[#ded6c4] flex items-center justify-center font-black text-[#1b3b2b] text-base mb-3">
+                        <div className="w-10 h-10 rounded-full bg-[#111111] border border-[#E5E5E0] flex items-center justify-center font-black text-[#111111] text-base mb-3">
                           {c.name.charAt(0).toUpperCase()}
                         </div>
-                        <h4 className="font-extrabold text-[#1b3b2b] text-sm">{c.name}</h4>
-                        <p className="text-xs text-[#726e63] mt-0.5 truncate">{c.email}</p>
-                        <p className="text-xs font-bold text-[#1b3b2b] mt-2 flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-[#726e63]" />
+                        <h4 className="font-extrabold text-[#111111] text-sm">{c.name}</h4>
+                        <p className="text-xs text-[#777777] mt-0.5 truncate">{c.email}</p>
+                        <p className="text-xs font-bold text-[#111111] mt-2 flex items-center gap-1">
+                          <MapPin className="w-3 h-3 text-[#777777]" />
                           <span>{c.location}</span>
                         </p>
                       </div>
 
-                      <div className="mt-4 pt-3 border-t border-[#ded6c4] text-xs space-y-1">
-                        <div className="flex justify-between text-[#726e63]">
+                      <div className="mt-4 pt-3 border-t border-[#E5E5E0] text-xs space-y-1">
+                        <div className="flex justify-between text-[#777777]">
                           <span>Total Orders:</span>{" "}
-                          <span className="font-bold text-[#1b3b2b]">{c.ordersCount}</span>
+                          <span className="font-bold text-[#111111]">{c.ordersCount}</span>
                         </div>
-                        <div className="flex justify-between text-[#726e63]">
+                        <div className="flex justify-between text-[#777777]">
                           <span>Total Spent:</span>{" "}
-                          <span className="font-bold text-[#1b3b2b]">
+                          <span className="font-bold text-[#111111]">
                             LKR {c.spent.toLocaleString()}
                           </span>
                         </div>
-                        <div className="flex justify-between text-[#726e63]">
+                        <div className="flex justify-between text-[#777777]">
                           <span>Last Order:</span>{" "}
-                          <span className="font-bold text-[#1b3b2b]">{c.lastOrder}</span>
+                          <span className="font-bold text-[#111111]">{c.lastOrder}</span>
                         </div>
                       </div>
                     </div>
@@ -1294,14 +1294,14 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
              ======================================================== */}
           {activeTab === "promotions" && (
             <div className="space-y-6">
-              <div className="flex justify-between items-center bg-[#ece6da] p-4 rounded-lg border border-[#ded6c4]">
+              <div className="flex justify-between items-center bg-[#FFFFFF] p-4 rounded-lg border border-[#E5E5E0]">
                 <div>
-                  <h4 className="heading-font text-lg text-[#1b3b2b] uppercase">Active Store Coupons</h4>
-                  <p className="text-xs text-[#726e63]">Manage promo codes and checkout discounts</p>
+                  <h4 className="heading-font text-lg text-[#111111] uppercase">Active Store Coupons</h4>
+                  <p className="text-xs text-[#777777]">Manage promo codes and checkout discounts</p>
                 </div>
                 <button
                   onClick={() => setIsAddCouponOpen(true)}
-                  className="px-4 py-2 bg-[#1b3b2b] text-[#f1ede6] font-extrabold text-xs uppercase rounded-lg hover:bg-[#1b3b2b]/90 flex items-center gap-2"
+                  className="px-4 py-2 bg-[#111111] text-[#F5F5F2] font-extrabold text-xs uppercase rounded-lg hover:bg-[#111111]/90 flex items-center gap-2"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Create Coupon</span>
@@ -1312,16 +1312,16 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                 {coupons.map((cp) => (
                   <div
                     key={cp.id}
-                    className={`bg-[#ece6da] border ${
-                      cp.active ? "border-[#1b3b2b]" : "border-[#ded6c4]"
+                    className={`bg-[#FFFFFF] border ${
+                      cp.active ? "border-[#111111]" : "border-[#E5E5E0]"
                     } rounded-lg p-5 relative`}
                   >
                     <div className="flex justify-between items-start mb-3">
                       <div>
-                        <span className="px-2 py-0.5 bg-[#f1ede6] border border-[#ded6c4] rounded text-[10px] font-mono font-bold uppercase text-[#1b3b2b]">
+                        <span className="px-2 py-0.5 bg-[#F5F5F2] border border-[#E5E5E0] rounded text-[10px] font-mono font-bold uppercase text-[#111111]">
                           {cp.code}
                         </span>
-                        <h3 className="heading-font text-2xl text-[#1b3b2b] mt-2">{cp.discount}</h3>
+                        <h3 className="heading-font text-2xl text-[#111111] mt-2">{cp.discount}</h3>
                       </div>
                       <button
                         onClick={() => toggleCoupon(cp)}
@@ -1332,7 +1332,7 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                         {cp.active ? "ACTIVE" : "PAUSED"}
                       </button>
                     </div>
-                    <p className="text-xs text-[#726e63]">
+                    <p className="text-xs text-[#777777]">
                       Limit: {cp.limit} • {cp.redeemed} Redeemed
                     </p>
                   </div>
@@ -1348,35 +1348,35 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
             <div className="space-y-6">
               {/* Summary KPIs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-5">
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#726e63]">
+                <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-5">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#777777]">
                     TOTAL REVENUE (30D)
                   </p>
-                  <h3 className="heading-font text-2xl text-[#1b3b2b] mt-3">
+                  <h3 className="heading-font text-2xl text-[#111111] mt-3">
                     LKR {(analytics?.summary?.revenue ?? 0).toLocaleString()}
                   </h3>
                 </div>
-                <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-5">
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#726e63]">
+                <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-5">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#777777]">
                     TOTAL ORDERS (30D)
                   </p>
-                  <h3 className="heading-font text-2xl text-[#1b3b2b] mt-3">
+                  <h3 className="heading-font text-2xl text-[#111111] mt-3">
                     {analytics?.summary?.orders ?? 0}
                   </h3>
                 </div>
-                <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-5">
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#726e63]">
+                <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-5">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#777777]">
                     UNITS SOLD (30D)
                   </p>
-                  <h3 className="heading-font text-2xl text-[#1b3b2b] mt-3">
+                  <h3 className="heading-font text-2xl text-[#111111] mt-3">
                     {analytics?.summary?.units ?? 0}
                   </h3>
                 </div>
-                <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-5">
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#726e63]">
+                <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-5">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#777777]">
                     AVG ORDER VALUE
                   </p>
-                  <h3 className="heading-font text-2xl text-[#1b3b2b] mt-3">
+                  <h3 className="heading-font text-2xl text-[#111111] mt-3">
                     LKR {(analytics?.summary?.averageOrderValue ?? 0).toLocaleString()}
                   </h3>
                 </div>
@@ -1384,8 +1384,8 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Visual Category Share */}
-                <div className="bg-[#ece6da] border border-[#ded6c4] rounded-lg p-6">
-                  <h4 className="heading-font text-base uppercase text-[#1b3b2b] mb-4">
+                <div className="bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-6">
+                  <h4 className="heading-font text-base uppercase text-[#111111] mb-4">
                     Category Share
                   </h4>
                   <div className="space-y-3 text-xs">
@@ -1395,9 +1395,9 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                           <span>{cat.name}</span>
                           <span>{cat.percent}%</span>
                         </div>
-                        <div className="w-full bg-[#f1ede6] h-2 rounded-full overflow-hidden">
+                        <div className="w-full bg-[#F5F5F2] h-2 rounded-full overflow-hidden">
                           <div
-                            className="bg-[#1b3b2b] h-full transition-all"
+                            className="bg-[#111111] h-full transition-all"
                             style={{ width: `${cat.percent}%` }}
                           />
                         </div>
@@ -1407,24 +1407,24 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                 </div>
 
                 {/* Top Selling Products */}
-                <div className="lg:col-span-2 bg-[#ece6da] border border-[#ded6c4] rounded-lg p-6">
-                  <h4 className="heading-font text-base uppercase text-[#1b3b2b] mb-4">
+                <div className="lg:col-span-2 bg-[#FFFFFF] border border-[#E5E5E0] rounded-lg p-6">
+                  <h4 className="heading-font text-base uppercase text-[#111111] mb-4">
                     Top Performing Items
                   </h4>
                   <div className="space-y-3">
                     {topProducts.map((p, i) => (
                       <div
                         key={p.id}
-                        className="flex items-center justify-between p-3 bg-[#f1ede6] rounded border border-[#ded6c4] text-xs"
+                        className="flex items-center justify-between p-3 bg-[#F5F5F2] rounded border border-[#E5E5E0] text-xs"
                       >
                         <div className="flex items-center gap-3">
-                          <span className="font-extrabold text-[#1b3b2b] font-mono">#0{i + 1}</span>
+                          <span className="font-extrabold text-[#111111] font-mono">#0{i + 1}</span>
                           <div>
-                            <p className="font-extrabold text-[#1b3b2b]">{p.name}</p>
-                            <p className="text-[10px] text-[#726e63]">{p.units} units sold</p>
+                            <p className="font-extrabold text-[#111111]">{p.name}</p>
+                            <p className="text-[10px] text-[#777777]">{p.units} units sold</p>
                           </div>
                         </div>
-                        <span className="font-bold text-[#1b3b2b]">
+                        <span className="font-bold text-[#111111]">
                           LKR {p.revenue.toLocaleString()}
                         </span>
                       </div>
@@ -1443,32 +1443,32 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
       {isAddProductOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="absolute inset-0 bg-[#1b3b2b]/40 backdrop-blur-xs"
+            className="absolute inset-0 bg-[#111111]/40 backdrop-blur-xs"
             onClick={() => setIsAddProductOpen(false)}
           />
-          <div className="bg-[#ece6da] border-2 border-[#1b3b2b] rounded-xl w-full max-w-md p-6 relative z-10 shadow-2xl">
+          <div className="bg-[#FFFFFF] border-2 border-[#111111] rounded-xl w-full max-w-md p-6 relative z-10 shadow-2xl">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="heading-font text-xl text-[#1b3b2b] uppercase">Add New Product</h3>
+              <h3 className="heading-font text-xl text-[#111111] uppercase">Add New Product</h3>
               <button onClick={() => setIsAddProductOpen(false)}>
-                <X className="w-5 h-5 text-[#726e63]" />
+                <X className="w-5 h-5 text-[#777777]" />
               </button>
             </div>
             <form onSubmit={handleAddProduct} className="space-y-3">
               <div>
-                <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
+                <label className="block text-[10px] font-extrabold uppercase text-[#777777] mb-1">
                   Product Title
                 </label>
                 <input
                   name="name"
                   required
                   placeholder="e.g. Vintage Oversized Tee"
-                  className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
+                  className="w-full bg-[#F5F5F2] border border-[#E5E5E0] rounded px-3 py-2 text-xs text-[#111111] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
+                  <label className="block text-[10px] font-extrabold uppercase text-[#777777] mb-1">
                     Price (LKR)
                   </label>
                   <input
@@ -1476,11 +1476,11 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                     type="number"
                     required
                     placeholder="3500"
-                    className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
+                    className="w-full bg-[#F5F5F2] border border-[#E5E5E0] rounded px-3 py-2 text-xs text-[#111111] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
+                  <label className="block text-[10px] font-extrabold uppercase text-[#777777] mb-1">
                     Initial Stock
                   </label>
                   <input
@@ -1488,19 +1488,19 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                     type="number"
                     required
                     placeholder="25"
-                    className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
+                    className="w-full bg-[#F5F5F2] border border-[#E5E5E0] rounded px-3 py-2 text-xs text-[#111111] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
+                  <label className="block text-[10px] font-extrabold uppercase text-[#777777] mb-1">
                     Category
                   </label>
                   <select
                     name="category"
-                    className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
+                    className="w-full bg-[#F5F5F2] border border-[#E5E5E0] rounded px-3 py-2 text-xs text-[#111111] focus:outline-none"
                   >
                     <option value="tops">Tops & Tees</option>
                     <option value="bottoms">Bottoms & Trousers</option>
@@ -1509,12 +1509,12 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
+                  <label className="block text-[10px] font-extrabold uppercase text-[#777777] mb-1">
                     Gender
                   </label>
                   <select
                     name="gender"
-                    className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
+                    className="w-full bg-[#F5F5F2] border border-[#E5E5E0] rounded px-3 py-2 text-xs text-[#111111] focus:outline-none"
                   >
                     <option value="men">Men</option>
                     <option value="women">Women</option>
@@ -1524,28 +1524,28 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
               </div>
 
               <div>
-                <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
+                <label className="block text-[10px] font-extrabold uppercase text-[#777777] mb-1">
                   SKU / Product ID
                 </label>
                 <input
                   name="sku"
                   required
                   placeholder="BZ-TOP-099"
-                  className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
+                  className="w-full bg-[#F5F5F2] border border-[#E5E5E0] rounded px-3 py-2 text-xs text-[#111111] focus:outline-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-[#ded6c4]">
+              <div className="flex justify-end gap-3 pt-4 border-t border-[#E5E5E0]">
                 <button
                   type="button"
                   onClick={() => setIsAddProductOpen(false)}
-                  className="px-4 py-2 border border-[#ded6c4] text-[#726e63] font-bold text-xs uppercase rounded"
+                  className="px-4 py-2 border border-[#E5E5E0] text-[#777777] font-bold text-xs uppercase rounded"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#1b3b2b] text-[#f1ede6] font-extrabold text-xs uppercase rounded hover:bg-[#1b3b2b]/90"
+                  className="px-5 py-2 bg-[#111111] text-[#F5F5F2] font-extrabold text-xs uppercase rounded hover:bg-[#111111]/90"
                 >
                   Save Product
                 </button>
@@ -1561,44 +1561,44 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
       {isAddCouponOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="absolute inset-0 bg-[#1b3b2b]/40 backdrop-blur-xs"
+            className="absolute inset-0 bg-[#111111]/40 backdrop-blur-xs"
             onClick={() => setIsAddCouponOpen(false)}
           />
-          <div className="bg-[#ece6da] border-2 border-[#1b3b2b] rounded-xl w-full max-w-md p-6 relative z-10 shadow-2xl">
+          <div className="bg-[#FFFFFF] border-2 border-[#111111] rounded-xl w-full max-w-md p-6 relative z-10 shadow-2xl">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="heading-font text-xl text-[#1b3b2b] uppercase">Create Promo Code</h3>
+              <h3 className="heading-font text-xl text-[#111111] uppercase">Create Promo Code</h3>
               <button onClick={() => setIsAddCouponOpen(false)}>
-                <X className="w-5 h-5 text-[#726e63]" />
+                <X className="w-5 h-5 text-[#777777]" />
               </button>
             </div>
             <form onSubmit={handleAddCoupon} className="space-y-3">
               <div>
-                <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
+                <label className="block text-[10px] font-extrabold uppercase text-[#777777] mb-1">
                   Coupon Code
                 </label>
                 <input
                   name="code"
                   required
                   placeholder="SUMMER20"
-                  className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs font-mono uppercase text-[#1b3b2b] focus:outline-none"
+                  className="w-full bg-[#F5F5F2] border border-[#E5E5E0] rounded px-3 py-2 text-xs font-mono uppercase text-[#111111] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
+                  <label className="block text-[10px] font-extrabold uppercase text-[#777777] mb-1">
                     Discount Type
                   </label>
                   <select
                     name="type"
-                    className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
+                    className="w-full bg-[#F5F5F2] border border-[#E5E5E0] rounded px-3 py-2 text-xs text-[#111111] focus:outline-none"
                   >
                     <option value="PERCENTAGE">Percentage (%)</option>
                     <option value="FIXED">Fixed Amount (LKR)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
+                  <label className="block text-[10px] font-extrabold uppercase text-[#777777] mb-1">
                     Discount Value
                   </label>
                   <input
@@ -1606,34 +1606,34 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                     type="number"
                     required
                     placeholder="15"
-                    className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
+                    className="w-full bg-[#F5F5F2] border border-[#E5E5E0] rounded px-3 py-2 text-xs text-[#111111] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-extrabold uppercase text-[#726e63] mb-1">
+                <label className="block text-[10px] font-extrabold uppercase text-[#777777] mb-1">
                   Usage Limit (Optional)
                 </label>
                 <input
                   name="limit"
                   type="number"
                   placeholder="100"
-                  className="w-full bg-[#f1ede6] border border-[#ded6c4] rounded px-3 py-2 text-xs text-[#1b3b2b] focus:outline-none"
+                  className="w-full bg-[#F5F5F2] border border-[#E5E5E0] rounded px-3 py-2 text-xs text-[#111111] focus:outline-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-[#ded6c4]">
+              <div className="flex justify-end gap-3 pt-4 border-t border-[#E5E5E0]">
                 <button
                   type="button"
                   onClick={() => setIsAddCouponOpen(false)}
-                  className="px-4 py-2 border border-[#ded6c4] text-[#726e63] font-bold text-xs uppercase rounded"
+                  className="px-4 py-2 border border-[#E5E5E0] text-[#777777] font-bold text-xs uppercase rounded"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#1b3b2b] text-[#f1ede6] font-extrabold text-xs uppercase rounded hover:bg-[#1b3b2b]/90"
+                  className="px-5 py-2 bg-[#111111] text-[#F5F5F2] font-extrabold text-xs uppercase rounded hover:bg-[#111111]/90"
                 >
                   Publish Promo
                 </button>
@@ -1649,52 +1649,52 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
       {selectedOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="absolute inset-0 bg-[#1b3b2b]/40 backdrop-blur-xs"
+            className="absolute inset-0 bg-[#111111]/40 backdrop-blur-xs"
             onClick={() => setSelectedOrder(null)}
           />
-          <div className="bg-[#ece6da] border-2 border-[#1b3b2b] rounded-xl w-full max-w-md p-6 relative z-10 shadow-2xl">
-            <div className="flex justify-between items-start mb-4 border-b border-[#ded6c4] pb-3">
+          <div className="bg-[#FFFFFF] border-2 border-[#111111] rounded-xl w-full max-w-md p-6 relative z-10 shadow-2xl">
+            <div className="flex justify-between items-start mb-4 border-b border-[#E5E5E0] pb-3">
               <div>
-                <h3 className="heading-font text-xl text-[#1b3b2b] uppercase">
+                <h3 className="heading-font text-xl text-[#111111] uppercase">
                   {selectedOrder.id}
                 </h3>
-                <p className="text-xs text-[#726e63]">{selectedOrder.date}</p>
+                <p className="text-xs text-[#777777]">{selectedOrder.date}</p>
               </div>
-              <span className="px-2.5 py-1 rounded text-xs font-bold bg-[#f1ede6] text-[#1b3b2b] border border-[#ded6c4]">
+              <span className="px-2.5 py-1 rounded text-xs font-bold bg-[#F5F5F2] text-[#111111] border border-[#E5E5E0]">
                 {selectedOrder.status}
               </span>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <h5 className="font-extrabold uppercase text-[#726e63] text-[10px]">
+                <h5 className="font-extrabold uppercase text-[#777777] text-[10px]">
                   Customer Details
                 </h5>
-                <p className="font-bold text-[#1b3b2b]">{selectedOrder.customer}</p>
-                <p className="text-[#726e63]">{selectedOrder.email}</p>
-                <p className="text-[#726e63] mt-1">{selectedOrder.address}</p>
+                <p className="font-bold text-[#111111]">{selectedOrder.customer}</p>
+                <p className="text-[#777777]">{selectedOrder.email}</p>
+                <p className="text-[#777777] mt-1">{selectedOrder.address}</p>
               </div>
 
               <div>
-                <h5 className="font-extrabold uppercase text-[#726e63] text-[10px] mb-1">
+                <h5 className="font-extrabold uppercase text-[#777777] text-[10px] mb-1">
                   Purchased Items
                 </h5>
-                <div className="bg-[#f1ede6] p-3 rounded border border-[#ded6c4] font-bold text-[#1b3b2b] flex justify-between">
+                <div className="bg-[#F5F5F2] p-3 rounded border border-[#E5E5E0] font-bold text-[#111111] flex justify-between">
                   <span>{selectedOrder.items}</span>
                   <span>LKR {selectedOrder.total.toLocaleString()}</span>
                 </div>
               </div>
 
-              <div className="flex justify-between items-center pt-2 border-t border-[#ded6c4] text-sm font-bold">
+              <div className="flex justify-between items-center pt-2 border-t border-[#E5E5E0] text-sm font-bold">
                 <span>Total Amount:</span>
-                <span className="text-[#1b3b2b] heading-font">
+                <span className="text-[#111111] heading-font">
                   LKR {selectedOrder.total.toLocaleString()}
                 </span>
               </div>
 
               {/* Status Update Actions */}
-              <div className="pt-3 border-t border-[#ded6c4]">
-                <h5 className="font-extrabold uppercase text-[#726e63] text-[10px] mb-2">
+              <div className="pt-3 border-t border-[#E5E5E0]">
+                <h5 className="font-extrabold uppercase text-[#777777] text-[10px] mb-2">
                   Update Fulfillment Status
                 </h5>
                 <div className="flex flex-wrap gap-2">
@@ -1744,7 +1744,7 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
                     </button>
                   )}
                   {(selectedOrder.status === "DELIVERED" || selectedOrder.status === "CANCELED") && (
-                    <span className="text-[10px] font-bold text-[#726e63]">
+                    <span className="text-[10px] font-bold text-[#777777]">
                       Order is {selectedOrder.status.toLowerCase()} (Final state)
                     </span>
                   )}
@@ -1752,10 +1752,10 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-4 border-t border-[#ded6c4] mt-4">
+            <div className="flex justify-end gap-2 pt-4 border-t border-[#E5E5E0] mt-4">
               <button
                 onClick={() => setSelectedOrder(null)}
-                className="px-4 py-1.5 bg-[#1b3b2b] text-[#f1ede6] text-xs font-bold uppercase rounded"
+                className="px-4 py-1.5 bg-[#111111] text-[#F5F5F2] text-xs font-bold uppercase rounded"
               >
                 Close
               </button>
@@ -1766,7 +1766,7 @@ export function AdminPanel({ initialTab = "dashboard" }: { initialTab?: TabType 
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 bg-[#1b3b2b] text-[#f1ede6] px-5 py-3 rounded-lg font-bold text-xs shadow-2xl z-50 flex items-center gap-2">
+        <div className="fixed bottom-6 right-6 bg-[#111111] text-[#F5F5F2] px-5 py-3 rounded-lg font-bold text-xs shadow-2xl z-50 flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           <span>{toastMessage}</span>
         </div>
