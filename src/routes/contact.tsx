@@ -42,7 +42,7 @@ function ContactPage() {
       <PageHero
         eyebrow="Flagship Destination"
         title="Visit The Zone"
-        subtitle="Visit our flagship retail space in Gonawala, connect with our style advisors, or send us an inquiry."
+        subtitle="Visit our flagship retail space in Makola, connect with our style advisors, or send us an inquiry."
       />
 
       <section className="max-w-7xl mx-auto px-6 md:px-8 py-14 md:py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
@@ -121,7 +121,7 @@ function ContactPage() {
                   Message Dispatched
                 </h4>
                 <p className="text-xs text-neutral-600 max-w-sm mx-auto">
-                  Your note has been received by the Gonawala retail team. We will get back to you promptly.
+                  Your note has been received by the Makola retail team. We will get back to you promptly.
                 </p>
                 <button
                   type="button"
