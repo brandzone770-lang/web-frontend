@@ -8,7 +8,6 @@ import {
   User,
   Instagram,
   Facebook,
-  Youtube,
   Mail,
   MapPin,
   Search,
@@ -73,7 +72,7 @@ export function SiteNav() {
           <div className="flex items-center gap-4 text-white/80">
             <div className="hidden md:flex items-center gap-3">
               <a
-                href={storefront?.settings?.facebookUrl || "https://facebook.com/brandzone.lk"}
+                href={storefront?.settings?.facebookUrl || "https://web.facebook.com/profile.php?id=100063809161220"}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -82,33 +81,13 @@ export function SiteNav() {
                 <Facebook className="w-3.5 h-3.5" />
               </a>
               <a
-                href={storefront?.settings?.instagramUrl || "https://instagram.com/brandzone.lk"}
+                href={storefront?.settings?.instagramUrl || "https://www.instagram.com/brand.zone87/"}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
                 className="hover:text-[#FFD000] transition-colors"
               >
                 <Instagram className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href="https://tiktok.com/@brandzone.lk"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="TikTok"
-                className="hover:text-[#FFD000] transition-colors"
-              >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.86.12V9.42a6.37 6.37 0 0 0-.86-.06A6.33 6.33 0 0 0 3 15.69a6.34 6.34 0 0 0 10.82 4.47 6.3 6.3 0 0 0 1.86-4.49V8.52a8.27 8.27 0 0 0 4.84 1.55v-3.38h-.93z"/>
-                </svg>
-              </a>
-              <a
-                href="https://youtube.com/@brandzone"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="YouTube"
-                className="hover:text-[#FFD000] transition-colors"
-              >
-                <Youtube className="w-3.5 h-3.5" />
               </a>
             </div>
 
@@ -119,7 +98,7 @@ export function SiteNav() {
               className="inline-flex items-center gap-1.5 hover:text-[#FFD000] transition-colors font-semibold"
             >
               <MapPin className="w-3.5 h-3.5 text-[#FFD000]" />
-              <span>Gonawala</span>
+              <span>Makola</span>
             </Link>
           </div>
         </div>
@@ -387,11 +366,11 @@ export function SiteNav() {
 
                   <div className="p-6 border-t border-[#E5E5E0] bg-[#F5F5F2]">
                     <a
-                      href={`tel:${storefront?.settings?.phone || "0755290926"}`}
+                      href={`tel:${(storefront?.settings?.phone || "0760121943").replace(/\s+/g, "")}`}
                       className="flex items-center justify-center gap-2 w-full bg-[#FFD000] text-[#111111] px-4 py-3 font-black uppercase tracking-wider text-xs rounded hover:bg-black hover:text-[#FFD000] transition-colors"
                     >
                       <Phone className="w-4 h-4" />
-                      <span>{storefront?.settings?.phone || "075 529 0926"}</span>
+                      <span>{storefront?.settings?.phone || "076 0121943"}</span>
                     </a>
                   </div>
                 </div>
@@ -484,17 +463,17 @@ export function SiteFooter() {
             <ul className="space-y-2.5 text-xs text-white/70">
               <li>
                 <a
-                  href={`tel:${settings?.phone || "+94771234567"}`}
+                  href={`tel:${(settings?.phone || "0760121943").replace(/\s+/g, "")}`}
                   className="inline-flex items-center gap-2.5 hover:text-[#FFD000] transition-colors"
                 >
                   <Phone className="w-3.5 h-3.5 text-[#FFD000]" />
-                  <span>{settings?.phone || "+94 77 123 4567"}</span>
+                  <span>{settings?.phone || "076 0121943"}</span>
                 </a>
               </li>
               <li>
                 <div className="inline-flex items-start gap-2.5">
                   <MapPin className="w-3.5 h-3.5 text-[#FFD000] mt-0.5 shrink-0" />
-                  <span>{settings?.address || "Gonawala, Sri Lanka"}</span>
+                  <span>{settings?.address || "74/3/3, Makola South, Makola."}</span>
                 </div>
               </li>
               <li>
@@ -516,7 +495,7 @@ export function SiteFooter() {
             </h4>
             <div className="flex items-center gap-3">
               <a
-                href={settings?.facebookUrl || "https://facebook.com/brandzone.lk"}
+                href={settings?.facebookUrl || "https://web.facebook.com/profile.php?id=100063809161220"}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -525,33 +504,13 @@ export function SiteFooter() {
                 <Facebook className="w-4 h-4" />
               </a>
               <a
-                href={settings?.instagramUrl || "https://instagram.com/brandzone.lk"}
+                href={settings?.instagramUrl || "https://www.instagram.com/brand.zone87/"}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
                 className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-[#FFD000] hover:border-[#FFD000] hover:text-[#111111] transition-all"
               >
                 <Instagram className="w-4 h-4" />
-              </a>
-              <a
-                href="https://tiktok.com/@brandzone.lk"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="TikTok"
-                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-[#FFD000] hover:border-[#FFD000] hover:text-[#111111] transition-all"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.86.12V9.42a6.37 6.37 0 0 0-.86-.06A6.33 6.33 0 0 0 3 15.69a6.34 6.34 0 0 0 10.82 4.47 6.3 6.3 0 0 0 1.86-4.49V8.52a8.27 8.27 0 0 0 4.84 1.55v-3.38h-.93z"/>
-                </svg>
-              </a>
-              <a
-                href="https://youtube.com/@brandzone"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="YouTube"
-                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-[#FFD000] hover:border-[#FFD000] hover:text-[#111111] transition-all"
-              >
-                <Youtube className="w-4 h-4" />
               </a>
             </div>
           </div>

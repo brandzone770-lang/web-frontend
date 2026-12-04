@@ -115,11 +115,11 @@ export const BRAND_ZONE_DEFAULT_POLICIES = {
 5. Data Rights: You have the right to review, update, or request the deletion of your personal data at any time by contacting hello@brandzone.lk.`,
   supportInformation: `Our customer care team is here to assist you with sizing advice, order tracking, styling, and general inquiries:
 
-• Flagship Store: Brand Zone, Gonawala, Sri Lanka
+• Flagship Store: Brand Zone, 74/3/3, Makola South, Makola.
 • Store Opening Hours:
   – Monday to Saturday: 10:00 AM – 8:00 PM
   – Sunday: 10:00 AM – 6:00 PM
-• Hotline & WhatsApp: +94 77 123 4567
+• Hotline & WhatsApp: 076 0121943
 • Support Email: hello@brandzone.lk
 • Average Response Time: Inquiries received via WhatsApp and email are typically addressed within 2 to 4 business hours.`,
 };
@@ -213,6 +213,14 @@ function AdminSettingsPage() {
         const incomingSettings = response.settings;
         const mergedSettings: SettingsForm = {
           ...incomingSettings,
+          phone: incomingSettings.phone?.trim() || "076 0121943",
+          address: incomingSettings.address?.trim() || "74/3/3, Makola South, Makola.",
+          facebookUrl:
+            incomingSettings.facebookUrl?.trim() ||
+            "https://web.facebook.com/profile.php?id=100063809161220",
+          instagramUrl:
+            incomingSettings.instagramUrl?.trim() ||
+            "https://www.instagram.com/brand.zone87/",
           shippingInformation:
             incomingSettings.shippingInformation?.trim() ||
             BRAND_ZONE_DEFAULT_POLICIES.shippingInformation,

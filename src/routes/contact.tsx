@@ -2,19 +2,21 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageShell, PageHero } from "@/components/page-shell";
 import { api } from "@/lib/api";
+import { useStorefrontData } from "@/lib/storefront-state";
 import { Phone, MapPin, Clock, Mail, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — Brand Zone Gonawala" },
-      { name: "description", content: "Visit Brand Zone in Gonawala, Sri Lanka. Open daily until 9 PM." },
+      { title: "Contact — Brand Zone" },
+      { name: "description", content: "Visit Brand Zone at 74/3/3, Makola South, Makola. Open daily until 9 PM." },
     ],
   }),
   component: ContactPage,
 });
 
 function ContactPage() {
+  const { data: storefront } = useStorefrontData();
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -64,8 +66,8 @@ function ContactPage() {
                 <MapPin className="w-5 h-5" />
               </div>
               <p className="text-[10px] font-display font-bold uppercase tracking-[0.25em] text-neutral-500">Location</p>
-              <p className="font-display font-black text-base text-[#111111] mt-1">CK Auto Parts Pvt Ltd</p>
-              <p className="text-xs text-neutral-600 mt-0.5">Gonawala, Sri Lanka</p>
+              <p className="font-display font-black text-base text-[#111111] mt-1">Brand Zone</p>
+              <p className="text-xs text-neutral-600 mt-0.5">{storefront?.settings?.address || "74/3/3, Makola South, Makola."}</p>
             </div>
 
             <div className="p-5 rounded-2xl bg-[#F5F5F2] border border-neutral-200/60">
@@ -82,8 +84,11 @@ function ContactPage() {
                 <Phone className="w-5 h-5" />
               </div>
               <p className="text-[10px] font-display font-bold uppercase tracking-[0.25em] text-neutral-500">Phone Hotline</p>
-              <a href="tel:0755290926" className="font-display font-black text-lg text-[#111111] hover:text-neutral-600 mt-1 block">
-                075 529 0926
+              <a
+                href={`tel:${(storefront?.settings?.phone || "0760121943").replace(/\s+/g, "")}`}
+                className="font-display font-black text-lg text-[#111111] hover:text-neutral-600 mt-1 block"
+              >
+                {storefront?.settings?.phone || "076 0121943"}
               </a>
             </div>
 
