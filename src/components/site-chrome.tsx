@@ -21,6 +21,18 @@ import { useStorefrontData } from "@/lib/storefront-state";
 import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 
+const FACEBOOK_URL = "https://web.facebook.com/profile.php?id=100063809161220";
+const INSTAGRAM_URL = "https://www.instagram.com/brand.zone87/";
+const TIKTOK_URL = "https://www.tiktok.com/@brand.zone87?_r=1&_t=ZS-9BzwYZKMo32";
+
+function TikTokIcon({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.31V2h-3.53v13.67a2.89 2.89 0 0 1-2.9 2.74 2.9 2.9 0 0 1 0-5.8c.3 0 .6.05.88.14V9.14a6.4 6.4 0 0 0-.88-.06 6.43 6.43 0 1 0 6.43 6.43V8.56a8.36 8.36 0 0 0 4.89 1.57V6.6a4.85 4.85 0 0 1-1.12.09Z" />
+    </svg>
+  );
+}
+
 export function SiteNav() {
   const { count } = useCart();
   const wl = useWishlist();
@@ -72,7 +84,7 @@ export function SiteNav() {
           <div className="flex items-center gap-4 text-white/80">
             <div className="hidden md:flex items-center gap-3">
               <a
-                href={storefront?.settings?.facebookUrl || "https://web.facebook.com/profile.php?id=100063809161220"}
+                href={FACEBOOK_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -81,13 +93,22 @@ export function SiteNav() {
                 <Facebook className="w-3.5 h-3.5" />
               </a>
               <a
-                href={storefront?.settings?.instagramUrl || "https://www.instagram.com/brand.zone87/"}
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
                 className="hover:text-[#FFD000] transition-colors"
               >
                 <Instagram className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href={TIKTOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok"
+                className="hover:text-[#FFD000] transition-colors"
+              >
+                <TikTokIcon className="w-3.5 h-3.5" />
               </a>
             </div>
 
@@ -495,7 +516,7 @@ export function SiteFooter() {
             </h4>
             <div className="flex items-center gap-3">
               <a
-                href={settings?.facebookUrl || "https://web.facebook.com/profile.php?id=100063809161220"}
+                href={FACEBOOK_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -504,13 +525,22 @@ export function SiteFooter() {
                 <Facebook className="w-4 h-4" />
               </a>
               <a
-                href={settings?.instagramUrl || "https://www.instagram.com/brand.zone87/"}
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
                 className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-[#FFD000] hover:border-[#FFD000] hover:text-[#111111] transition-all"
               >
                 <Instagram className="w-4 h-4" />
+              </a>
+              <a
+                href={TIKTOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok"
+                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-[#FFD000] hover:border-[#FFD000] hover:text-[#111111] transition-all"
+              >
+                <TikTokIcon className="w-4 h-4" />
               </a>
             </div>
           </div>
