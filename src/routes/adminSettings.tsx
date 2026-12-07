@@ -40,6 +40,8 @@ import {
   ChevronRight,
   Monitor,
   Smartphone,
+  Menu,
+  X,
 } from "lucide-react";
 
 type SettingsForm = StorefrontSettings & {
@@ -162,15 +164,15 @@ type SettingsTab =
   | "campaigns"
   | "all";
 
-const settingsTabs: Array<{ id: SettingsTab; label: string; icon: typeof Palette }> = [
-  { id: "theme", label: "BRAND & THEME", icon: Palette },
-  { id: "policies", label: "STORE POLICIES", icon: ShieldCheck },
-  { id: "general", label: "GENERAL STORE", icon: Store },
-  { id: "delivery", label: "DELIVERY & ORDERS", icon: Sliders },
-  { id: "hero", label: "HERO BANNER", icon: Sparkles },
-  { id: "announcement", label: "ANNOUNCEMENT BAR", icon: Megaphone },
-  { id: "campaigns", label: "CAMPAIGNS", icon: Tag },
-  { id: "all", label: "ALL SECTIONS", icon: Layers },
+const settingsTabs: Array<{ id: SettingsTab; label: string; keywords: string; icon: typeof Palette }> = [
+  { id: "theme", label: "BRAND & THEME", keywords: "brand theme colors palette appearance header footer button", icon: Palette },
+  { id: "policies", label: "STORE POLICIES", keywords: "store policies shipping return refund terms privacy support", icon: ShieldCheck },
+  { id: "general", label: "GENERAL STORE", keywords: "general store name currency email phone address logo favicon social instagram facebook", icon: Store },
+  { id: "delivery", label: "DELIVERY & ORDERS", keywords: "delivery shipping fee threshold items minimum order stock limit", icon: Sliders },
+  { id: "hero", label: "HERO BANNER", keywords: "hero homepage banner image heading subtitle cta alignment overlay", icon: Sparkles },
+  { id: "announcement", label: "ANNOUNCEMENT BAR", keywords: "announcement bar ticker banner message schedule", icon: Megaphone },
+  { id: "campaigns", label: "CAMPAIGNS", keywords: "campaigns promotional banners discount offer", icon: Tag },
+  { id: "all", label: "ALL SECTIONS", keywords: "all sections", icon: Layers },
 ];
 
 export const Route = createFileRoute("/adminSettings")({
@@ -196,6 +198,7 @@ function AdminSettingsPage() {
   const [notice, setNotice] = useState("");
   const [savedImageIds, setSavedImageIds] = useState<Record<string, string>>({});
   const [globalSearch, setGlobalSearch] = useState("");
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     if (authLoading) return;
@@ -319,8 +322,8 @@ function AdminSettingsPage() {
         cleanupFailed
           ? `${section} saved, but one or more replaced images could not be deleted.`
           : refreshed
-            ? `✓ ${section} saved and storefront updated successfully.`
-            : `✓ ${section} saved.`,
+            ? `${section} saved and storefront updated successfully.`
+            : `${section} saved.`,
       );
     } catch (requestError) {
       setError(
@@ -409,8 +412,8 @@ function AdminSettingsPage() {
         cleanupFailed
           ? "Campaign saved, but one or more replaced images could not be deleted."
           : refreshed
-            ? "✓ Campaign saved and published to storefront."
-            : "✓ Campaign saved.",
+            ? "Campaign saved and published to storefront."
+            : "Campaign saved.",
       );
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Unable to save campaign");
@@ -440,8 +443,8 @@ function AdminSettingsPage() {
         cleanupFailed
           ? "Campaign deleted, but one or more Cloudinary images could not be deleted."
           : refreshed
-            ? "✓ Campaign deleted and storefront updated."
-            : "✓ Campaign deleted.",
+            ? "Campaign deleted and storefront updated."
+            : "Campaign deleted.",
       );
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Unable to delete campaign");
@@ -483,24 +486,56 @@ function AdminSettingsPage() {
     );
   }
 
-  const shouldShowSection = (id: SettingsTab) => activeTab === "all" || activeTab === id;
+  const normalizedSearch = globalSearch.trim().toLowerCase();
+  const shouldShowSection = (id: SettingsTab) => {
+    if (normalizedSearch) {
+      const tab = settingsTabs.find((item) => item.id === id);
+      return Boolean(
+        tab && (tab.label.toLowerCase().includes(normalizedSearch) || tab.keywords.includes(normalizedSearch)),
+      );
+    }
+    return activeTab === "all" || activeTab === id;
+  };
 
   return (
     <div className="min-h-screen bg-[#F5F5F2] flex">
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation"
+          onClick={() => setMobileOpen(false)}
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs lg:hidden"
+        />
+      )}
+
       {/* 1. LEFT SIDEBAR (BRAND ZONE THEME) */}
-      <aside className="w-64 bg-[#111111] text-[#FFFFFF] p-6 flex flex-col justify-between shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto">
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#111111] text-[#FFFFFF] p-6 flex flex-col justify-between shrink-0 overflow-y-auto transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
         <div>
           {/* Brand Logo & Edition */}
-          <div className="mb-8">
-            <div className="flex items-center gap-3">
-              <BrandLogo variant="light" size="sm" />
+          <div className="mb-8 flex items-start justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-3">
+                <BrandLogo variant="dark" size="sm" />
+              </div>
+              <div className="mt-2 flex items-center gap-2">
+                <div className="w-4 h-[2px] bg-[#FFD000]" />
+                <span className="text-[10px] font-extrabold tracking-widest text-[#FFD000] uppercase font-mono">
+                  OWNER WORKSPACE
+                </span>
+              </div>
             </div>
-            <div className="mt-2 flex items-center gap-2">
-              <div className="w-4 h-[2px] bg-[#FFD000]" />
-              <span className="text-[10px] font-extrabold tracking-widest text-[#FFD000] uppercase font-mono">
-                GONAWALA · EDITION
-              </span>
-            </div>
+            <button
+              type="button"
+              aria-label="Close navigation"
+              onClick={() => setMobileOpen(false)}
+              className="lg:hidden text-neutral-400 hover:text-white p-1"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
           {/* Navigation Items */}
@@ -510,7 +545,10 @@ function AdminSettingsPage() {
               return (
                 <button
                   key={item.id}
-                  onClick={() => navigate({ to: item.path })}
+                  onClick={() => {
+                    setMobileOpen(false);
+                    void navigate({ to: item.path });
+                  }}
                   className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-xs tracking-wider transition-all uppercase border-2 border-transparent text-neutral-400 font-bold hover:text-white hover:bg-neutral-800 cursor-pointer"
                 >
                   <Icon className="w-4 h-4 stroke-[2.5]" />
@@ -521,7 +559,10 @@ function AdminSettingsPage() {
 
             {/* SETTINGS IS ACTIVE */}
             <button
-              onClick={() => navigate({ to: "/adminSettings" })}
+              onClick={() => {
+                setMobileOpen(false);
+                void navigate({ to: "/adminSettings" });
+              }}
               className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-xs tracking-wider uppercase border-2 border-transparent bg-[#FFD000] text-[#111111] font-black shadow-sm cursor-pointer"
             >
               <Settings className="w-4 h-4 stroke-[2.5]" />
@@ -554,70 +595,84 @@ function AdminSettingsPage() {
 
       {/* 2. MAIN VIEW AREA */}
       <main className="flex-1 flex flex-col min-w-0 bg-[#F5F5F2]">
-        {/* Top Header */}
-        <header className="px-8 py-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E5E0] bg-[#FFFFFF] sticky top-0 z-30 shadow-xs">
-          <div>
-            <div className="text-[11px] font-bold text-[#777777] uppercase tracking-wider mb-1 flex items-center gap-1.5">
-              <span>ADMIN</span>
-              <ChevronRight className="w-3 h-3 text-[#777777]" />
-              <span className="text-[#111111] font-extrabold">STORE CONFIGURATION & POLICIES</span>
-            </div>
-            <h2 className="heading-font text-2xl lg:text-3xl uppercase text-[#111111] tracking-tight">
-              STORE SETTINGS
-            </h2>
-          </div>
-
-          {/* Search Workspace & Profile */}
-          <div className="flex items-center gap-4">
-            <div className="relative w-64 hidden sm:block">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#777777] w-3.5 h-3.5" />
-              <input
-                type="text"
-                value={globalSearch}
-                onChange={(e) => setGlobalSearch(e.target.value)}
-                placeholder="Filter settings..."
-                className="w-full pl-9 pr-4 py-2 bg-[#F5F5F2] border border-[#E5E5E0] rounded-lg text-xs text-[#111111] placeholder-[#777777]/70 focus:outline-none focus:border-[#111111] focus:bg-white"
-              />
+        {/* Top Header + Tabs */}
+        <div className="sticky top-0 z-30 bg-[#FFFFFF] border-b border-[#E5E5E0] shadow-xs">
+          <header className="px-4 sm:px-6 lg:px-8 py-4 lg:py-5 flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E5E0]/70">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                aria-label="Open navigation"
+                onClick={() => setMobileOpen(true)}
+                className="lg:hidden p-2 rounded-lg bg-[#F5F5F2] border border-[#E5E5E0] text-[#111111] hover:bg-[#FFD000] transition-colors shrink-0"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+              <div className="min-w-0">
+                <div className="text-[10px] sm:text-[11px] font-bold text-[#777777] uppercase tracking-wider mb-0.5 flex items-center gap-1.5 truncate">
+                  <span>ADMIN</span>
+                  <ChevronRight className="w-3 h-3 text-[#777777] shrink-0" />
+                  <span className="text-[#111111] font-extrabold truncate">STORE CONFIGURATION & POLICIES</span>
+                </div>
+                <h2 className="heading-font text-xl sm:text-2xl lg:text-3xl uppercase text-[#111111] tracking-tight">
+                  STORE SETTINGS
+                </h2>
+              </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            {/* Search Workspace & Store Button */}
+            <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+              <div className="relative flex-1 sm:flex-initial sm:w-60">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#777777] w-3.5 h-3.5" />
+                <input
+                  type="text"
+                  value={globalSearch}
+                  onChange={(e) => setGlobalSearch(e.target.value)}
+                  placeholder="Filter settings..."
+                  className="w-full pl-9 pr-4 py-2 bg-[#F5F5F2] border border-[#E5E5E0] rounded-lg text-xs text-[#111111] placeholder-[#777777]/70 focus:outline-none focus:border-[#111111] focus:bg-white"
+                />
+              </div>
+
               <button
                 onClick={() => window.location.assign("/")}
-                className="flex items-center gap-2 px-3.5 py-2 bg-[#111111] text-[#FFFFFF] text-xs font-black uppercase hover:bg-[#FFD000] hover:text-[#111111] rounded-lg transition-all cursor-pointer shadow-xs"
+                className="flex items-center gap-2 px-3.5 py-2 bg-[#111111] text-[#FFFFFF] text-xs font-black uppercase hover:bg-[#FFD000] hover:text-[#111111] rounded-lg transition-all cursor-pointer shadow-xs shrink-0"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>VIEW STORE</span>
+                <span className="hidden sm:inline">VIEW STORE</span>
               </button>
             </div>
-          </div>
-        </header>
+          </header>
 
-        {/* TOP SEGMENTED NAVIGATION TABS */}
-        <div className="px-8 pt-6 pb-2 border-b border-[#E5E5E0] bg-[#FFFFFF]/80 backdrop-blur-xs sticky top-[85px] z-20">
-          <div className="flex items-center gap-2 overflow-x-auto pb-3 scrollbar-none">
-            {settingsTabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs tracking-wider uppercase font-black transition-all shrink-0 cursor-pointer ${
-                    isActive
-                      ? "bg-[#111111] text-[#FFD000] shadow-sm border border-[#111111]"
-                      : "bg-[#F5F5F2] text-[#555555] hover:text-[#111111] hover:bg-neutral-200 border border-[#E5E5E0]"
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#FFD000]" : "text-[#777777]"}`} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
+          {/* TOP SEGMENTED NAVIGATION TABS */}
+          <div className="px-4 sm:px-6 lg:px-8 py-3 bg-[#FFFFFF]">
+            <div className="flex flex-wrap items-center gap-2">
+              {settingsTabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = !normalizedSearch && activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setGlobalSearch("");
+                      setActiveTab(tab.id);
+                    }}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] tracking-wider uppercase font-black transition-all cursor-pointer ${
+                      isActive
+                        ? "bg-[#111111] text-[#FFD000] shadow-xs border border-[#111111]"
+                        : "bg-[#F5F5F2] text-[#555555] hover:text-[#111111] hover:bg-neutral-200 border border-[#E5E5E0]"
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-[#FFD000]" : "text-[#777777]"}`} />
+                    <span className="whitespace-nowrap">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
         {/* Content Container */}
-        <div className="p-6 sm:p-8 max-w-6xl space-y-8">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-6xl w-full space-y-6 sm:space-y-8">
           {/* Alert Messages */}
           {error && (
             <div
@@ -684,7 +739,7 @@ function AdminSettingsPage() {
                         );
                         setTheme(response.theme || BRAND_ZONE_THEME_PRESET);
                         await refreshStorefront();
-                        setNotice("✓ Theme colors reset to BrandZone default palette.");
+                        setNotice("Theme colors reset to BrandZone default palette.");
                       } catch (requestError) {
                         setError(
                           requestError instanceof Error
@@ -908,7 +963,7 @@ function AdminSettingsPage() {
                         : cur,
                     );
                     setNotice(
-                      "✓ BrandZone standard store policies pre-filled. Click 'Save Store Policies' to commit changes.",
+                      "BrandZone standard store policies pre-filled. Click 'Save Store Policies' to commit changes.",
                     );
                   }}
                   className="flex items-center gap-2 bg-[#FFD000] text-[#111111] px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-[#111111] hover:text-[#FFD000] transition-all cursor-pointer shadow-xs"
@@ -1123,7 +1178,7 @@ function AdminSettingsPage() {
                 </div>
               </div>
 
-              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-5">
+              <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 items-stretch">
                 <NumberField
                   label="Standard Delivery (LKR)"
                   value={settings.deliveryFee}
@@ -1366,7 +1421,7 @@ function AdminSettingsPage() {
                   onClick={() => {
                     updateAnnouncement("background", "#111111");
                     updateAnnouncement("textColor", "#FFD000");
-                    setNotice("✓ Set Announcement colors to BrandZone Yellow on Black.");
+                    setNotice("Set Announcement colors to BrandZone Yellow on Black.");
                   }}
                   className="flex items-center gap-2 bg-[#FFD000] text-[#111111] px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-[#111111] hover:text-[#FFD000] transition-all cursor-pointer shadow-xs"
                 >
@@ -1781,8 +1836,8 @@ function TextField({
   type?: string;
 }) {
   return (
-    <div>
-      <label className="block text-[11px] font-black uppercase tracking-wider text-[#777777] mb-1.5">
+    <div className="flex flex-col justify-between h-full">
+      <label className="block text-[11px] font-black uppercase tracking-wider text-[#777777] mb-1.5 leading-snug">
         {label}
       </label>
       <input
@@ -1839,15 +1894,15 @@ function NumberField({
   step?: string;
 }) {
   return (
-    <div>
-      <label className="block text-[11px] font-black uppercase tracking-wider text-[#777777] mb-1.5">
+    <div className="flex flex-col justify-between h-full">
+      <label className="block text-[11px] font-black uppercase tracking-wider text-[#777777] mb-1.5 leading-snug">
         {label}
       </label>
       <input
         type="number"
         min="0"
         step={step}
-        value={value}
+        value={Number.isFinite(value) ? value : 0}
         onChange={(event) => onChange(Number(event.target.value))}
         className="w-full bg-[#F5F5F2] border border-[#E5E5E0] rounded-lg px-3.5 py-2.5 text-xs text-[#111111] font-medium focus:border-[#111111] focus:bg-white focus:outline-none transition-all"
       />
