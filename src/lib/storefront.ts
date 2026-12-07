@@ -13,6 +13,7 @@ export type StorefrontSettings = {
   currency: string;
   deliveryFee: number;
   freeDeliveryThreshold: number;
+  freeDeliveryItemThreshold: number;
   minimumOrderValue: number;
   returnPolicy: string;
   refundPolicy: string;

@@ -1123,7 +1123,7 @@ function AdminSettingsPage() {
                 </div>
               </div>
 
-              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-5">
                 <NumberField
                   label="Standard Delivery (LKR)"
                   value={settings.deliveryFee}
@@ -1133,6 +1133,12 @@ function AdminSettingsPage() {
                   label="Free Delivery Threshold (LKR)"
                   value={settings.freeDeliveryThreshold}
                   onChange={(value) => updateSettings("freeDeliveryThreshold", value)}
+                />
+                <NumberField
+                  label="Free Delivery Above (Items)"
+                  value={settings.freeDeliveryItemThreshold}
+                  step="1"
+                  onChange={(value) => updateSettings("freeDeliveryItemThreshold", value)}
                 />
                 <NumberField
                   label="Minimum Order (LKR)"
@@ -1145,6 +1151,11 @@ function AdminSettingsPage() {
                   onChange={(value) => updateSettings("lowStockThreshold", value)}
                 />
               </div>
+              <p className="mt-3 text-xs leading-relaxed text-[#777777]">
+                Set either free-delivery threshold to 0 to disable it. For example, a delivery
+                charge of LKR 450 and an item threshold of 3 means orders of 4 or more items ship
+                free; the charge applies to orders of 1–3 items.
+              </p>
 
               <div className="mt-6">
                 <SaveButton
@@ -1153,6 +1164,7 @@ function AdminSettingsPage() {
                     void save("Delivery configuration", "/api/admin/settings", {
                       deliveryFee: settings.deliveryFee,
                       freeDeliveryThreshold: settings.freeDeliveryThreshold,
+                      freeDeliveryItemThreshold: settings.freeDeliveryItemThreshold,
                       minimumOrderValue: settings.minimumOrderValue,
                       lowStockThreshold: settings.lowStockThreshold,
                     })
@@ -1819,10 +1831,12 @@ function NumberField({
   label,
   value,
   onChange,
+  step = "any",
 }: {
   label: string;
   value: number;
   onChange: (value: number) => void;
+  step?: string;
 }) {
   return (
     <div>
@@ -1832,7 +1846,7 @@ function NumberField({
       <input
         type="number"
         min="0"
-        step="any"
+        step={step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
         className="w-full bg-[#F5F5F2] border border-[#E5E5E0] rounded-lg px-3.5 py-2.5 text-xs text-[#111111] font-medium focus:border-[#111111] focus:bg-white focus:outline-none transition-all"

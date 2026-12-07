@@ -4,6 +4,7 @@ import { useCart } from "@/lib/store";
 import { formatPrice } from "@/lib/catalog";
 import { Trash2, Share2, Check } from "lucide-react";
 import { useStorefrontData } from "@/lib/storefront-state";
+import { calculateDeliveryFee } from "@/lib/delivery";
 import { useState } from "react";
 
 export const Route = createFileRoute("/cart")({
@@ -18,9 +19,8 @@ function CartPage() {
   const storeSettings = storefront?.settings ?? null;
   const [copied, setCopied] = useState(false);
 
-  const delivery = cart.subtotal > (storeSettings?.freeDeliveryThreshold ?? Number.POSITIVE_INFINITY)
-    ? 0
-    : storeSettings?.deliveryFee ?? 0;
+  const itemCount = cart.items.reduce((total, item) => total + item.quantity, 0);
+  const delivery = calculateDeliveryFee(cart.subtotal, itemCount, storeSettings);
   const total = cart.subtotal + delivery;
   const belowMinimumOrder = cart.subtotal < (storeSettings?.minimumOrderValue ?? 0);
 

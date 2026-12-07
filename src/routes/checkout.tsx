@@ -5,6 +5,7 @@ import { useAuth, useCart } from "@/lib/store";
 import { formatPrice } from "@/lib/catalog";
 import { api } from "@/lib/api";
 import { useStorefrontData } from "@/lib/storefront-state";
+import { calculateDeliveryFee } from "@/lib/delivery";
 import { CheckCircle2, ShieldCheck, Tag } from "lucide-react";
 
 type PaymentMethod = "COD";
@@ -79,10 +80,9 @@ function CheckoutPage() {
   const subtotal = cart.subtotal;
   const storeSettings = storefront?.settings ?? null;
 
-  const deliveryFee = storeSettings?.deliveryFee ?? 0;
-  const freeDeliveryThreshold = storeSettings?.freeDeliveryThreshold ?? Number.POSITIVE_INFINITY;
   const minimumOrderValue = storeSettings?.minimumOrderValue ?? Number.POSITIVE_INFINITY;
-  const delivery = subtotal > freeDeliveryThreshold ? 0 : deliveryFee;
+  const itemCount = cart.items.reduce((total, item) => total + item.quantity, 0);
+  const delivery = calculateDeliveryFee(subtotal, itemCount, storeSettings);
   const belowMinimumOrder = subtotal < minimumOrderValue;
 
   const total = useMemo(
@@ -107,6 +107,7 @@ function CheckoutPage() {
         {
           code: coupon,
           subtotal,
+          itemCount,
         },
         {
           auth: false,
