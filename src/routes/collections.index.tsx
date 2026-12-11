@@ -7,9 +7,13 @@ import { ArrowRight } from "lucide-react";
 
 export const Route = createFileRoute("/collections/")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://brandzone.lk/collections/" }],
     meta: [
-      { title: "Collections — Brand Zone" },
-      { name: "description", content: "Curated collections from Brand Zone." },
+      { title: "Clothing Collections — Brand Zone Sri Lanka" },
+      {
+        name: "description",
+        content: "Explore curated streetwear and clothing collections from Brand Zone Sri Lanka.",
+      },
     ],
   }),
   component: CollectionsPage,

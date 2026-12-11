@@ -21,6 +21,7 @@ import { useWishlist, useCart } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://brandzone.lk/" }],
     meta: [
       { title: "Brand Zone — Editorial Streetwear & Modern Fashion in Gonawala" },
       {

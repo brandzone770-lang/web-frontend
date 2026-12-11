@@ -7,6 +7,7 @@ import { Phone, MapPin, Clock, Mail, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://brandzone.lk/contact" }],
     meta: [
       { title: "Contact — Brand Zone" },
       { name: "description", content: "Visit Brand Zone at 74/3/3, Makola South, Makola. Open daily until 9 PM." },

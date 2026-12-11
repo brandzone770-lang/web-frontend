@@ -3,7 +3,16 @@ import { GenderView } from "@/components/gender-page";
 import { getCategories } from "@/lib/categories";
 
 export const Route = createFileRoute("/men/")({
-  head: () => ({ meta: [{ title: "Men — Brand Zone" }] }),
+  head: () => ({
+    links: [{ rel: "canonical", href: "https://brandzone.lk/men/" }],
+    meta: [
+      { title: "Men's Clothing & Streetwear — Brand Zone Sri Lanka" },
+      {
+        name: "description",
+        content: "Shop men's streetwear, clothing, shoes, and everyday essentials at Brand Zone Sri Lanka.",
+      },
+    ],
+  }),
   loader: async () => {
     try {
       return await getCategories("men");

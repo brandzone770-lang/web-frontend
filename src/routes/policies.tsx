@@ -4,7 +4,16 @@ import { useStorefrontData } from "@/lib/storefront-state";
 import { ShieldCheck, Truck, RotateCcw, CreditCard, FileText, Headphones } from "lucide-react";
 
 export const Route = createFileRoute("/policies")({
-  head: () => ({ meta: [{ title: "Store Policies — Brand Zone" }] }),
+  head: () => ({
+    links: [{ rel: "canonical", href: "https://brandzone.lk/policies" }],
+    meta: [
+      { title: "Delivery, Returns & Store Policies — Brand Zone" },
+      {
+        name: "description",
+        content: "Read Brand Zone's delivery, payment, returns, and exchange policies for online orders in Sri Lanka.",
+      },
+    ],
+  }),
   component: PoliciesPage,
 });
 
