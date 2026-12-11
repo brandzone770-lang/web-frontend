@@ -7,9 +7,13 @@ import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/new-arrivals")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.brand-zone.lk/new-arrivals" }],
     meta: [
-      { title: "New Arrivals — Brand Zone" },
-      { name: "description", content: "The latest drops at Brand Zone Gonawala." },
+      { title: "New Arrivals — Brand Zone Makola" },
+      {
+        name: "description",
+        content: "Discover the latest clothing and streetwear arrivals at Brand Zone in Makola, Sri Lanka.",
+      },
     ],
   }),
   component: NewArrivalsPage,

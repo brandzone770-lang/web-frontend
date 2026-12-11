@@ -21,15 +21,16 @@ import { useWishlist, useCart } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.brand-zone.lk/" }],
     meta: [
-      { title: "Brand Zone — Editorial Streetwear & Modern Fashion in Gonawala" },
+      { title: "Brand Zone — Streetwear & Modern Fashion in Makola, Sri Lanka" },
       {
         name: "description",
         content:
-          "Brand Zone is a curated clothing store in Gonawala, Sri Lanka. Modern streetwear, raw denim, heavyweight tees, and essentials. Open daily until 9 PM.",
+          "Brand Zone is a clothing and streetwear store in Makola, Sri Lanka. Explore modern streetwear, denim, tees, shoes, and everyday essentials. Open daily until 9 PM.",
       },
       { property: "og:title", content: "Brand Zone — Wear Your Attitude" },
-      { property: "og:description", content: "Curated streetwear & essentials in Gonawala." },
+      { property: "og:description", content: "Curated streetwear and essentials in Makola, Sri Lanka." },
       { property: "og:image", content: "/images/brandzone-hero.webp" },
     ],
   }),
@@ -120,7 +121,7 @@ function Home() {
 
             {/* Subtitle */}
             <p className="mt-6 text-base md:text-lg text-white/80 font-normal leading-relaxed max-w-md">
-              {customHero?.subtitle || "A curated streetwear destination in Gonawala."}
+              {customHero?.subtitle || "A curated streetwear destination in Makola."}
             </p>
 
             {/* CTA */}
@@ -199,7 +200,7 @@ function Home() {
               </div>
               <div>
                 <p className="text-2xl md:text-3xl font-black text-[#111111] tracking-tight">1</p>
-                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">Store in Gonawala</p>
+                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">Store in Makola</p>
               </div>
             </div>
           </div>
@@ -454,7 +455,7 @@ function Home() {
                 Visit the Zone
               </h2>
               <p className="text-sm md:text-base text-white/80 leading-relaxed font-normal max-w-md">
-                Experience the latest trends at our store in Gonawala.
+                Experience the latest trends at our store in Makola.
               </p>
               <div className="pt-2">
                 <Link
@@ -472,7 +473,7 @@ function Home() {
               <div className="relative rounded-xl overflow-hidden aspect-[16/9] shadow-2xl border border-white/10">
                 <img
                   src="/images/store-interior.webp"
-                  alt="Brand Zone Store Interior in Gonawala"
+                  alt="Brand Zone Store Interior in Makola"
                   className="w-full h-full object-cover"
                 />
               </div>

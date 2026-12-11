@@ -62,7 +62,7 @@ export function SiteNav() {
         <div className="max-w-7xl mx-auto px-6 md:px-8 py-2.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-white/80 font-semibold tracking-wider uppercase">
-              Vol. 01 - Issue 06 • Gonawala Edition
+              Vol. 01 - Issue 06 • Makola Edition
             </span>
             {announcement?.enabled && (
               <span className="hidden sm:inline-flex items-center gap-2 pl-3 border-l border-white/20 text-[#FFD000] font-semibold">
@@ -472,7 +472,7 @@ export function SiteFooter() {
             </p>
             <p className="text-xs text-white/50 leading-relaxed max-w-sm">
               {settings?.description ||
-                "A curated streetwear and editorial apparel destination in Gonawala, Sri Lanka. Built for individuality, comfort, and enduring style."}
+                "A curated streetwear and editorial apparel destination in Makola, Sri Lanka. Built for individuality, comfort, and enduring style."}
             </p>
           </div>
 

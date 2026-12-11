@@ -17,6 +17,9 @@ export const Route = createFileRoute("/collections/$slug")({
   },
 
   head: ({ loaderData }) => ({
+    links: loaderData
+      ? [{ rel: "canonical", href: `https://www.brand-zone.lk/collections/${loaderData.collection.slug}` }]
+      : [],
     meta: [
       {
         title: `${loaderData?.collection.name ?? "Collection"} — Brand Zone`,
