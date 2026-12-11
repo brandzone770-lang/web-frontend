@@ -4,6 +4,7 @@ import { PageShell } from "@/components/page-shell";
 import { ProductGrid } from "@/components/product-card";
 import { formatPrice, type Product } from "@/lib/catalog";
 import { getProducts } from "@/lib/products";
+import { savePendingCartItem } from "@/lib/pending-cart-item";
 import { useAuth, useCart, useWishlist } from "@/lib/store";
 import { api } from "@/lib/api";
 import { Heart, Share2, Truck, Undo2, Ruler, ImageOff, X, ChevronRight, Check } from "lucide-react";
@@ -69,6 +70,7 @@ function ProductPage() {
   const [zoom, setZoom] = useState(false);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [cartActionError, setCartActionError] = useState("");
   const [reviews, setReviews] = useState<Array<{
     id: string;
     rating: number;
@@ -116,11 +118,38 @@ function ProductPage() {
       (variant: any) =>
         variant.size === variantSize && variant.color === variantColor && variant.stock > 0,
     ) ?? true;
-  const add = () => cart.add({ productId: product.id, size, color, quantity: qty });
-  const buyNow = () => {
-    add();
-    navigate({ to: "/checkout" });
+  const handleCartAction = async (redirect: string) => {
+    setCartActionError("");
+    const item = { productId: product.id, size, color, quantity: qty };
+
+    if (!user) {
+      try {
+        savePendingCartItem(item);
+        await navigate({
+          to: "/login",
+          search: { redirect },
+        });
+      } catch (error) {
+        setCartActionError(
+          error instanceof Error ? error.message : "Unable to continue with this purchase.",
+        );
+      }
+      return;
+    }
+
+    try {
+      await cart.add(item);
+      if (redirect === "/checkout") {
+        await navigate({ to: "/checkout" });
+      }
+    } catch (error) {
+      setCartActionError(
+        error instanceof Error ? error.message : "Unable to continue with this purchase.",
+      );
+    }
   };
+  const add = () => handleCartAction(`/product/${product.slug}`);
+  const buyNow = () => handleCartAction("/checkout");
   const share = async () => {
     const url = typeof window !== "undefined" ? window.location.href : "";
     if (navigator.share) {
@@ -355,6 +384,11 @@ function ProductPage() {
               >
                 Buy Now
               </button>
+              {cartActionError && (
+                <p role="alert" className="text-sm text-red-600">
+                  {cartActionError}
+                </p>
+              )}
 
               <div className="grid grid-cols-2 gap-3 mt-1">
                 <button

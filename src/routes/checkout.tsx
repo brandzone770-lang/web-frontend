@@ -72,10 +72,22 @@ function CheckoutPage() {
   }, [user]);
 
   useEffect(() => {
+    if (cart.isLoading) return;
+
+    if (!user) {
+      navigate({
+        to: "/login",
+        search: {
+          redirect: "/checkout",
+        },
+      });
+      return;
+    }
+
     if (cart.items.length === 0) {
       navigate({ to: "/cart" });
     }
-  }, [cart.items.length, navigate]);
+  }, [cart.isLoading, cart.items.length, navigate, user]);
 
   const subtotal = cart.subtotal;
   const storeSettings = storefront?.settings ?? null;
@@ -89,6 +101,18 @@ function CheckoutPage() {
     () => Number((subtotal + delivery - discount).toFixed(2)),
     [subtotal, delivery, discount],
   );
+
+  if (cart.isLoading || !user) {
+    return (
+      <PageShell>
+        <div className="max-w-6xl mx-auto px-6 py-24 text-center">
+          <p className="text-xs font-display uppercase tracking-[0.2em] font-bold text-neutral-400 animate-pulse">
+            Preparing your checkout...
+          </p>
+        </div>
+      </PageShell>
+    );
+  }
 
   const applyCoupon = async () => {
     if (!coupon.trim()) {
