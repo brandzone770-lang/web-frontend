@@ -1,4 +1,4 @@
-// BrandZone Official Storefront — Gonawala Flagship Edition
+// BrandZone Official Storefront — Makola Flagship Edition
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -60,8 +60,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Brand Zone — Editorial Clothing in Gonawala" },
-      { name: "description", content: "Curated streetwear & essentials in Gonawala, Sri Lanka." },
+      { title: "Brand Zone — Streetwear & Clothing in Makola, Sri Lanka" },
+      { name: "description", content: "Discover curated streetwear, clothing, shoes, and everyday essentials at Brand Zone in Makola, Sri Lanka." },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

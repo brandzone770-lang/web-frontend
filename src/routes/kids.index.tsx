@@ -4,12 +4,12 @@ import { getCategories } from "@/lib/categories";
 
 export const Route = createFileRoute("/kids/")({
   head: () => ({
-    links: [{ rel: "canonical", href: "https://brandzone.lk/kids/" }],
+    links: [{ rel: "canonical", href: "https://www.brand-zone.lk/kids/" }],
     meta: [
-      { title: "Kids' Clothing & Shoes — Brand Zone Sri Lanka" },
+      { title: "Kids' Clothing & Shoes in Makola — Brand Zone" },
       {
         name: "description",
-        content: "Shop kids' clothing, shoes, and everyday essentials at Brand Zone Sri Lanka.",
+        content: "Shop kids' clothing, shoes, and everyday essentials at Brand Zone in Makola, Sri Lanka.",
       },
     ],
   }),

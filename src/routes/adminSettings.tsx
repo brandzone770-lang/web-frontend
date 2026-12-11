@@ -90,18 +90,18 @@ export const BRAND_ZONE_DEFAULT_POLICIES = {
 • Standard Islandwide Delivery Fee: Flat rate of LKR 800.
 • Free Islandwide Shipping: Automatically applied at checkout on all orders of LKR 15,000 or above.
 • Order Tracking: You will receive an SMS and email notification with a live tracking link as soon as your parcel is dispatched.
-• Free In-Store Pickup: Order online and pick up at our flagship store in Gonawala at no additional charge during regular store hours.`,
+• Free In-Store Pickup: Order online and pick up at our flagship store in Makola at no additional charge during regular store hours.`,
   returnPolicy: `We want you to love your streetwear fit. If you need a different size or style:
 
 • 14-Day Exchange Window: Items can be exchanged within 14 calendar days of delivery.
 • Condition Guidelines: Garments must be unworn, unwashed, unaltered, and returned in their original packaging with all Brand Zone tags intact.
-• In-Store Exchanges: Bring your receipt or order confirmation to our Gonawala store for immediate, on-the-spot exchange.
+• In-Store Exchanges: Bring your receipt or order confirmation to our Makola store for immediate, on-the-spot exchange.
 • Doorstep Courier Exchange: Contact customer care via WhatsApp or email to arrange a two-way courier exchange directly at your address.
 • Hygiene Exclusions: For hygiene and safety standards, caps, beanies, innerwear, socks, and items marked 'Final Sale' are non-exchangeable.`,
   refundPolicy: `• Manufacturing Defects & Damaged Goods: If your item arrives with any defect or damage, notify us within 48 hours of receipt for an immediate full refund or complimentary replacement.
 • Sizing & Preference: Sizing exchanges or style changes are fulfilled via item replacement or digital store credit valid for 12 months.
 • Processing Timelines: Approved bank/card payment refunds are initiated within 3–5 working days and credited back to your original payment method in accordance with your issuing bank's policies.`,
-  termsAndConditions: `Welcome to Brand Zone (brandzone.lk). By using our website and purchasing our products, you agree to comply with and be bound by the following terms:
+  termsAndConditions: `Welcome to Brand Zone (www.brand-zone.lk). By using our website and purchasing our products, you agree to comply with and be bound by the following terms:
 
 1. Product Availability: All products are subject to stock availability. In the rare event an item is oversold, we will notify you immediately and issue a prompt refund.
 2. Pricing: All prices are displayed in Sri Lankan Rupees (LKR) and include applicable local taxes. We reserve the right to correct pricing errors and adjust rates prior to order confirmation.
@@ -914,7 +914,7 @@ function AdminSettingsPage() {
                           : theme.buttonTextColor,
                     }}
                   >
-                    <span>© 2026 {settings.storeName || "Brand Zone"}. Gonawala Edition.</span>
+                    <span>© 2026 {settings.storeName || "Brand Zone"}. Makola Edition.</span>
                     <span className="text-[10px] opacity-75 font-mono">
                       Crafted by Code Ministry
                     </span>

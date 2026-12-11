@@ -45,7 +45,7 @@ export const Route = createFileRoute("/product/$slug")({
   },
   head: ({ loaderData }) => ({
     links: loaderData
-      ? [{ rel: "canonical", href: `https://brandzone.lk/product/${loaderData.product.slug}` }]
+      ? [{ rel: "canonical", href: `https://www.brand-zone.lk/product/${loaderData.product.slug}` }]
       : [],
     meta: [
       { title: `${loaderData?.product.name ?? "Product"} — Brand Zone` },

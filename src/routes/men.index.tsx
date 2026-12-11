@@ -4,12 +4,12 @@ import { getCategories } from "@/lib/categories";
 
 export const Route = createFileRoute("/men/")({
   head: () => ({
-    links: [{ rel: "canonical", href: "https://brandzone.lk/men/" }],
+    links: [{ rel: "canonical", href: "https://www.brand-zone.lk/men/" }],
     meta: [
-      { title: "Men's Clothing & Streetwear — Brand Zone Sri Lanka" },
+      { title: "Men's Clothing & Streetwear in Makola — Brand Zone" },
       {
         name: "description",
-        content: "Shop men's streetwear, clothing, shoes, and everyday essentials at Brand Zone Sri Lanka.",
+        content: "Shop men's streetwear, clothing, shoes, and everyday essentials at Brand Zone in Makola, Sri Lanka.",
       },
     ],
   }),
