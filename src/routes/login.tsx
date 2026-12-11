@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PageShell } from "@/components/page-shell";
-import { useAuth } from "@/lib/store";
+import { clearPendingCartItem, getPendingCartItem } from "@/lib/pending-cart-item";
+import { useAuth, useCart } from "@/lib/store";
 import { Eye, EyeOff } from "lucide-react";
 import { GoogleAuthButton } from "@/components/google-auth-button";
 
@@ -15,7 +16,9 @@ function LoginPage() {
   const { redirect } = Route.useSearch();
   const targetRedirect = redirect && redirect.startsWith("/") ? redirect : "/account";
   const { user, loading, login } = useAuth();
+  const cart = useCart();
   const navigate = useNavigate();
+  const redirectHandled = useRef(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -23,10 +26,28 @@ function LoginPage() {
   const [err, setErr] = useState("");
 
   useEffect(() => {
-    if (!loading && user) {
-      navigate({ to: targetRedirect });
-    }
-  }, [user, loading, navigate, targetRedirect]);
+    if (loading || !user || cart.isLoading || redirectHandled.current) return;
+
+    redirectHandled.current = true;
+    const completeSignIn = async () => {
+      try {
+        const pendingItem = getPendingCartItem();
+        if (pendingItem) {
+          await cart.add(pendingItem);
+          clearPendingCartItem();
+        }
+        await navigate({ to: targetRedirect });
+      } catch (error) {
+        setErr(
+          error instanceof Error
+            ? `You are signed in, but the purchase could not be resumed: ${error.message}`
+            : "You are signed in, but the purchase could not be resumed.",
+        );
+      }
+    };
+
+    void completeSignIn();
+  }, [cart, loading, navigate, targetRedirect, user]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,7 +74,6 @@ function LoginPage() {
         <GoogleAuthButton
           mode="signin"
           remember={remember}
-          onSuccess={() => navigate({ to: targetRedirect })}
           onError={(msg) => setErr(msg)}
         />
 

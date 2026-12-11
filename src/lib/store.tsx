@@ -513,6 +513,7 @@ type BackendCartItem = {
 type CartState = {
   items: CartItem[];
   products: Record<string, Product>;
+  isLoading: boolean;
   add: (item: CartItem) => Promise<void>;
   remove: (productId: string, size: string, color: string) => Promise<void>;
   setQty: (
@@ -539,10 +540,12 @@ function mapCartItem(item: BackendCartItem): CartItem {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
 
   const [items, setItems] = useState<CartItem[]>([]);
   const [products, setProducts] = useState<Record<string, Product>>({});
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
+  const isLoading = authLoading || (user !== null && loadedUserId !== user.id);
 
   useEffect(() => {
     if (!user) {
@@ -570,8 +573,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   const loadCart = useCallback(async () => {
+    if (authLoading) return;
+
     if (!user) {
       setItems([]);
+      setLoadedUserId(null);
       return;
     }
 
@@ -585,8 +591,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setItems(response.cart.items.map(mapCartItem));
     } catch (error) {
       console.error("Failed to load cart:", error);
+    } finally {
+      setLoadedUserId(user.id);
     }
-  }, [user]);
+  }, [authLoading, user]);
 
   useEffect(() => {
     void loadCart();
@@ -724,6 +732,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       value={{
         items,
         products,
+        isLoading,
         add,
         remove,
         setQty,
