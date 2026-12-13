@@ -30,7 +30,10 @@ export const Route = createFileRoute("/")({
           "Brand Zone is a clothing and streetwear store in Makola, Sri Lanka. Explore modern streetwear, denim, tees, shoes, and everyday essentials. Open daily until 9 PM.",
       },
       { property: "og:title", content: "Brand Zone — Wear Your Attitude" },
-      { property: "og:description", content: "Curated streetwear and essentials in Makola, Sri Lanka." },
+      {
+        property: "og:description",
+        content: "Curated streetwear and essentials in Makola, Sri Lanka.",
+      },
       { property: "og:image", content: "/images/brandzone-hero.webp" },
     ],
   }),
@@ -50,7 +53,63 @@ type CustomerReview = {
 function Home() {
   const { data: storefront } = useStorefrontData();
   const customHero = storefront?.hero;
-  const campaigns = storefront?.banners ?? [];
+  const now = Date.now();
+  const campaigns = (storefront?.banners ?? [])
+    .filter((banner) => {
+      if (!banner.active || banner.status !== "PUBLISHED") return false;
+      if (banner.startAt && !(Date.parse(banner.startAt) <= now)) return false;
+      if (banner.endAt && !(Date.parse(banner.endAt) >= now)) return false;
+      return true;
+    })
+    .sort((left, right) => left.displayOrder - right.displayOrder);
+  const showCustomHero = Boolean(customHero?.enabled && customHero.published);
+  const slideCount = campaigns.length + 1;
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
+  const activeSlideIndex = heroSlideIndex % slideCount;
+  const activeCampaign = activeSlideIndex > 0 ? campaigns[activeSlideIndex - 1] : undefined;
+  const heroAlignment = showCustomHero ? customHero?.textAlignment || "left" : "left";
+  const heroAlignmentClass =
+    heroAlignment === "center"
+      ? "items-center text-center"
+      : heroAlignment === "right"
+        ? "items-end text-right"
+        : "items-start text-left";
+  const heroImage = activeCampaign
+    ? activeCampaign.desktopImageUrl ||
+      activeCampaign.mobileImageUrl ||
+      "/images/brandzone-hero.webp"
+    : showCustomHero
+      ? customHero?.desktopImageUrl || customHero?.mobileImageUrl || "/images/brandzone-hero.webp"
+      : "/images/brandzone-hero.webp";
+  const mobileHeroImage = activeCampaign
+    ? activeCampaign.mobileImageUrl
+    : showCustomHero
+      ? customHero?.mobileImageUrl
+      : undefined;
+  const heroOpacity = activeCampaign
+    ? 0.4
+    : showCustomHero
+      ? Math.max(0, Math.min(1, Number(customHero?.overlayOpacity) || 0))
+      : 0.2;
+  const heroCtaUrl = getSafeDestination(
+    activeCampaign?.destinationUrl || (showCustomHero ? customHero?.ctaUrl : undefined),
+    "/new-arrivals",
+  );
+  const heroHeading = activeCampaign
+    ? activeCampaign.heading
+    : showCustomHero
+      ? customHero?.heading || ""
+      : "";
+  const heroSubtitle = activeCampaign
+    ? activeCampaign.description
+    : showCustomHero
+      ? customHero?.subtitle
+      : "A curated streetwear destination in Makola.";
+  const heroCtaText = activeCampaign
+    ? activeCampaign.ctaText || "Shop Campaign"
+    : showCustomHero
+      ? customHero?.ctaText
+      : "Shop New Arrivals";
   const [backendProducts, setBackendProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [customerReviews, setCustomerReviews] = useState<CustomerReview[]>([]);
@@ -60,6 +119,10 @@ function Home() {
 
   const wl = useWishlist();
   const cart = useCart();
+
+  useEffect(() => {
+    setHeroSlideIndex((index) => index % slideCount);
+  }, [slideCount]);
 
   useEffect(() => {
     getProducts()
@@ -85,73 +148,101 @@ function Home() {
 
   return (
     <PageShell>
-      {/* 1. HERO SECTION */}
-      <section className="relative bg-[#0d0d0d] text-white overflow-hidden min-h-[580px] lg:min-h-[660px] flex items-center">
-        {/* Background Editorial Image */}
+      <section
+        key={activeSlideIndex}
+        className="relative bg-[#0d0d0d] text-white overflow-hidden min-h-[580px] lg:min-h-[660px] flex items-center animate-in fade-in duration-500"
+      >
         <div className="absolute inset-0 z-0">
           <picture>
-            <source srcSet="/images/brandzone-hero.webp" type="image/webp" />
+            {mobileHeroImage && <source media="(max-width: 767px)" srcSet={mobileHeroImage} />}
             <img
-              src="/images/brandzone-hero.webp"
-              alt="Brand Zone Streetwear Campaign"
-              className="w-full h-full object-cover object-[75%_center] lg:object-right"
+              src={heroImage}
+              alt={
+                activeCampaign?.heading || customHero?.heading || "Brand Zone Streetwear Campaign"
+              }
+              className="w-full h-full object-cover"
+              style={{
+                objectPosition: activeCampaign
+                  ? "center"
+                  : showCustomHero
+                    ? customHero?.imagePosition || "75% center"
+                    : "75% center",
+              }}
             />
           </picture>
-          {/* Subtle dark gradient overlay from left for text contrast */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0d0d0d] via-[#0d0d0d]/85 to-transparent lg:w-3/5" />
-          <div className="absolute inset-0 bg-black/20" />
+          <div className="absolute inset-0 bg-black" style={{ opacity: heroOpacity }} />
         </div>
 
-        {/* Hero Content */}
         <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-20 lg:py-28 w-full">
-          <div className="max-w-xl">
-            {/* Tagline Accent */}
+          <div className={`max-w-xl flex flex-col ${heroAlignmentClass}`}>
             <div className="inline-flex items-center gap-2 mb-4">
-              <span className="w-8 h-[3px] bg-[#FFD000]" />
+              <span className="w-8 h-[3px] bg-[var(--brand-accent)]" />
               <span className="text-xs md:text-sm font-bold tracking-widest text-white/90 uppercase">
-                {customHero ? storefront?.settings?.storeName || "Brand Zone" : "Brand Zone"}
+                {storefront?.settings?.storeName || "Brand Zone"}
               </span>
             </div>
 
-            {/* Main Headline */}
+            {activeCampaign?.discountLabel && (
+              <span className="mb-4 inline-flex rounded-sm bg-[var(--brand-accent)] px-3 py-1 text-xs font-black uppercase tracking-wider text-[#111111]">
+                {activeCampaign.discountLabel}
+              </span>
+            )}
+
             <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black uppercase tracking-tight leading-[0.95]">
-              Wear Your{" "}
-              <span className="text-[#FFD000] block mt-1">Attitude</span>
+              {heroHeading ? (
+                heroHeading
+              ) : (
+                <>
+                  Wear Your <span className="text-[var(--brand-accent)]">Attitude</span>
+                </>
+              )}
             </h1>
 
-            {/* Subtitle */}
-            <p className="mt-6 text-base md:text-lg text-white/80 font-normal leading-relaxed max-w-md">
-              {customHero?.subtitle || "A curated streetwear destination in Makola."}
-            </p>
+            {heroSubtitle && (
+              <p className="mt-6 text-base md:text-lg text-white/80 font-normal leading-relaxed max-w-md">
+                {heroSubtitle}
+              </p>
+            )}
 
-            {/* CTA */}
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
-                to="/new-arrivals"
-                className="inline-flex items-center gap-2 bg-[#FFD000] text-[#111111] px-7 py-3.5 text-xs font-black uppercase tracking-widest rounded-full hover:bg-white hover:text-black transition-all duration-200 shadow-lg shadow-black/30"
-              >
-                <span>Shop New Arrivals</span>
-                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-              </Link>
-            </div>
+            {heroCtaText && (
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <a
+                  href={heroCtaUrl}
+                  target={/^https?:\/\//i.test(heroCtaUrl) ? "_blank" : undefined}
+                  rel={/^https?:\/\//i.test(heroCtaUrl) ? "noopener noreferrer" : undefined}
+                  className="inline-flex items-center gap-2 bg-[#FFD000] text-[#111111] px-7 py-3.5 text-xs font-black uppercase tracking-widest rounded-full hover:bg-white hover:text-black transition-all duration-200 shadow-lg shadow-black/30"
+                  style={{
+                    backgroundColor: "var(--button-background)",
+                    color: "var(--button-text)",
+                  }}
+                >
+                  <span>{heroCtaText}</span>
+                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                </a>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Carousel Arrow Controls (Visual indicator) */}
-        <div className="absolute bottom-8 right-8 z-10 hidden sm:flex items-center gap-3">
+        <div className="absolute bottom-8 right-8 z-20 flex items-center gap-3">
+          <span className="mr-1 text-xs font-bold tracking-wider text-white/80">
+            {activeSlideIndex + 1} / {slideCount}
+          </span>
           <button
             type="button"
-            aria-label="Previous slide"
-            className="w-10 h-10 rounded-full border border-white/30 bg-black/40 backdrop-blur text-white flex items-center justify-center hover:bg-[#FFD000] hover:text-[#111111] hover:border-[#FFD000] transition-colors"
+            aria-label="Previous hero slide"
+            onClick={() => setHeroSlideIndex((index) => (index - 1 + slideCount) % slideCount)}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white backdrop-blur transition-colors hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[#111111]"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="h-5 w-5" />
           </button>
           <button
             type="button"
-            aria-label="Next slide"
-            className="w-10 h-10 rounded-full border border-white/30 bg-black/40 backdrop-blur text-white flex items-center justify-center hover:bg-[#FFD000] hover:text-[#111111] hover:border-[#FFD000] transition-colors"
+            aria-label="Next hero slide"
+            onClick={() => setHeroSlideIndex((index) => (index + 1) % slideCount)}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white backdrop-blur transition-colors hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[#111111]"
           >
-            <ChevronRight className="w-5 h-5" />
+            <ChevronRight className="h-5 w-5" />
           </button>
         </div>
       </section>
@@ -167,7 +258,9 @@ function Home() {
               </div>
               <div>
                 <p className="text-2xl md:text-3xl font-black text-[#111111] tracking-tight">3+</p>
-                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">Departments</p>
+                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">
+                  Departments
+                </p>
               </div>
             </div>
 
@@ -177,8 +270,12 @@ function Home() {
                 <Star className="w-6 h-6 fill-[#FFD000] stroke-none" />
               </div>
               <div>
-                <p className="text-2xl md:text-3xl font-black text-[#111111] tracking-tight">4.8+</p>
-                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">Customer Rating</p>
+                <p className="text-2xl md:text-3xl font-black text-[#111111] tracking-tight">
+                  4.8+
+                </p>
+                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">
+                  Customer Rating
+                </p>
               </div>
             </div>
 
@@ -188,8 +285,12 @@ function Home() {
                 <Users className="w-6 h-6 stroke-[1.8]" />
               </div>
               <div>
-                <p className="text-2xl md:text-3xl font-black text-[#111111] tracking-tight">10K+</p>
-                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">Happy Customers</p>
+                <p className="text-2xl md:text-3xl font-black text-[#111111] tracking-tight">
+                  10K+
+                </p>
+                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">
+                  Happy Customers
+                </p>
               </div>
             </div>
 
@@ -200,56 +301,16 @@ function Home() {
               </div>
               <div>
                 <p className="text-2xl md:text-3xl font-black text-[#111111] tracking-tight">1</p>
-                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">Store in Makola</p>
+                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">
+                  Store in Makola
+                </p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. CAMPAIGNS (Storefront Custom Banners if any) */}
-      {campaigns.length > 0 && (
-        <section className="max-w-7xl mx-auto px-6 md:px-8 pt-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {campaigns.map((banner) => (
-              <a
-                key={banner.id}
-                href={banner.destinationUrl}
-                className="group relative block min-h-60 rounded-xl overflow-hidden bg-[#111111] text-white"
-              >
-                {banner.desktopImageUrl && (
-                  <img
-                    src={banner.desktopImageUrl}
-                    alt={banner.heading}
-                    className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700"
-                  />
-                )}
-                <div className="relative p-8 flex flex-col justify-between h-full z-10">
-                  {banner.discountLabel && (
-                    <span className="inline-block bg-[#FFD000] text-[#111111] px-3 py-1 text-xs font-black uppercase tracking-wider rounded-sm self-start">
-                      {banner.discountLabel}
-                    </span>
-                  )}
-                  <div className="mt-4">
-                    <h3 className="text-2xl md:text-3xl font-black uppercase">{banner.heading}</h3>
-                    {banner.description && (
-                      <p className="mt-2 text-sm text-white/80 max-w-md">{banner.description}</p>
-                    )}
-                    {banner.ctaText && (
-                      <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#FFD000] group-hover:translate-x-1 transition-transform">
-                        <span>{banner.ctaText}</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 4. THE DEPARTMENTS SHOWCASE */}
+      {/* 3. THE DEPARTMENTS SHOWCASE */}
       <section className="max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-24">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
@@ -285,7 +346,9 @@ function Home() {
             {/* Bottom Caption & Action Button */}
             <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
               <h3 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tight leading-none drop-shadow">
-                Men's<br />Floor
+                Men's
+                <br />
+                Floor
               </h3>
               <div className="w-10 h-10 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-white transition-all shadow-md">
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -306,7 +369,9 @@ function Home() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
             <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
               <h3 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tight leading-none drop-shadow">
-                Women's<br />Atelier
+                Women's
+                <br />
+                Atelier
               </h3>
               <div className="w-10 h-10 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-white transition-all shadow-md">
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -327,7 +392,9 @@ function Home() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
             <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
               <h3 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tight leading-none drop-shadow">
-                Little<br />Citizens
+                Little
+                <br />
+                Citizens
               </h3>
               <div className="w-10 h-10 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-white transition-all shadow-md">
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -361,7 +428,10 @@ function Home() {
           {loadingProducts && (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-5">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="animate-pulse bg-[#F5F5F2] rounded-lg p-3 aspect-[3/4] flex flex-col justify-between">
+                <div
+                  key={i}
+                  className="animate-pulse bg-[#F5F5F2] rounded-lg p-3 aspect-[3/4] flex flex-col justify-between"
+                >
                   <div className="w-full aspect-square bg-[#EBEBE6] rounded" />
                   <div className="space-y-2 pt-2">
                     <div className="h-3 bg-[#EBEBE6] rounded w-3/4" />
@@ -375,8 +445,12 @@ function Home() {
           {/* Empty State when DB has no products */}
           {!loadingProducts && displayProducts.length === 0 && (
             <div className="py-12 px-6 text-center text-[#777777] bg-[#F5F5F2] rounded-xl border border-[#E5E5E0]">
-              <p className="font-bold text-[#111111] text-sm uppercase tracking-wide">No products published yet</p>
-              <p className="mt-1 text-xs">New season drops will appear here once added to the catalog.</p>
+              <p className="font-bold text-[#111111] text-sm uppercase tracking-wide">
+                No products published yet
+              </p>
+              <p className="mt-1 text-xs">
+                New season drops will appear here once added to the catalog.
+              </p>
             </div>
           )}
 
@@ -585,4 +659,12 @@ function Home() {
       </section>
     </PageShell>
   );
+}
+
+function getSafeDestination(destination: string | undefined, fallback: string) {
+  const value = destination?.trim();
+  return value &&
+    ((value.startsWith("/") && !value.startsWith("//")) || /^https?:\/\//i.test(value))
+    ? value
+    : fallback;
 }
