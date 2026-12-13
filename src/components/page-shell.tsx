@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { SiteNav, SiteFooter } from "@/components/site-chrome";
 import { useStorefrontData } from "@/lib/storefront-state";
+import { isAnnouncementVisible } from "@/lib/storefront";
 import { ArrowRight, Sparkles } from "lucide-react";
 
 export function PageShell({ children }: { children: ReactNode }) {
@@ -8,10 +9,6 @@ export function PageShell({ children }: { children: ReactNode }) {
   const announcement = storefront?.announcement;
   const announcementLink = announcement?.ctaUrl || "/";
   const externalLink = /^https?:\/\//i.test(announcementLink);
-  const now = Date.now();
-  const announcementIsInSchedule =
-    (!announcement?.startAt || Date.parse(announcement.startAt) <= now) &&
-    (!announcement?.endAt || Date.parse(announcement.endAt) >= now);
   const announcementBackground =
     announcement && /^#[\da-f]{6}$/i.test(announcement.background)
       ? announcement.background
@@ -23,7 +20,7 @@ export function PageShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-white text-[#111111] flex flex-col font-sans selection:bg-[#FFD000] selection:text-[#111111]">
-      {announcement?.enabled && announcementIsInSchedule && (
+      {announcement && isAnnouncementVisible(announcement) && (
         <div
           className="relative overflow-hidden px-4 py-2.5 text-center font-display tracking-wide"
           style={{
@@ -32,29 +29,39 @@ export function PageShell({ children }: { children: ReactNode }) {
           }}
         >
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-          <div className="relative mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-current/25 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em]">
-              <Sparkles className="h-3 w-3" />
-              Special offer
-            </span>
-            <span className="text-xs font-bold sm:text-sm">{announcement.text}</span>
-            {announcement.ctaText && (
-              <a
-                className="group inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[10px] font-black uppercase tracking-wider shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                href={announcementLink}
-                target={externalLink ? "_blank" : undefined}
-                rel={externalLink ? "noopener noreferrer" : undefined}
-                aria-label={`Learn more about: ${announcement.text}`}
+          {announcement.ctaText ? (
+            <a
+              className="group relative mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              href={announcementLink}
+              target={externalLink ? "_blank" : undefined}
+              rel={externalLink ? "noopener noreferrer" : undefined}
+              aria-label={`Learn more about: ${announcement.text}`}
+            >
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-current/25 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em]">
+                <Sparkles className="h-3 w-3" />
+                Special offer
+              </span>
+              <span className="text-xs font-bold sm:text-sm">{announcement.text}</span>
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[10px] font-black uppercase tracking-wider shadow-sm transition group-hover:-translate-y-0.5 group-hover:shadow-md"
                 style={{
-                  backgroundColor: announcementTextColor,
-                  color: announcementBackground,
+                  backgroundColor: "#FFD000",
+                  color: "#111111",
                 }}
               >
                 {announcement.ctaText}
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-              </a>
-            )}
-          </div>
+              </span>
+            </a>
+          ) : (
+            <div className="relative mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-current/25 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em]">
+                <Sparkles className="h-3 w-3" />
+                Special offer
+              </span>
+              <span className="text-xs font-bold sm:text-sm">{announcement.text}</span>
+            </div>
+          )}
         </div>
       )}
       <SiteNav />

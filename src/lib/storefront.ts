@@ -94,6 +94,41 @@ export type StorefrontData = {
   banners: PromotionalBanner[];
 };
 
+export function isWithinActiveWindow(
+  startAt?: string | null,
+  endAt?: string | null,
+  now = Date.now(),
+) {
+  if (startAt) {
+    const start = Date.parse(startAt);
+    if (!Number.isFinite(start) || now < start) return false;
+  }
+
+  if (endAt) {
+    const end = Date.parse(endAt);
+    if (!Number.isFinite(end) || now >= end) return false;
+  }
+
+  return true;
+}
+
+export function isAnnouncementVisible(
+  announcement: AnnouncementBar | null | undefined,
+  now = Date.now(),
+) {
+  return Boolean(
+    announcement?.enabled && isWithinActiveWindow(announcement.startAt, announcement.endAt, now),
+  );
+}
+
+export function isPromotionalBannerVisible(banner: PromotionalBanner, now = Date.now()) {
+  return Boolean(
+    banner.active &&
+    banner.status === "PUBLISHED" &&
+    isWithinActiveWindow(banner.startAt, banner.endAt, now),
+  );
+}
+
 export function getStorefront() {
   return api.get<StorefrontData>("/api/storefront", { auth: false });
 }
