@@ -4,6 +4,7 @@ import { PageShell } from "@/components/page-shell";
 import { getProducts } from "@/lib/products";
 import { formatPrice, type Product } from "@/lib/catalog";
 import { useStorefrontData } from "@/lib/storefront-state";
+import { isPromotionalBannerVisible } from "@/lib/storefront";
 import { api } from "@/lib/api";
 import {
   ArrowRight,
@@ -54,14 +55,8 @@ type CustomerReview = {
 function Home() {
   const { data: storefront } = useStorefrontData();
   const customHero = storefront?.hero;
-  const now = Date.now();
   const campaigns = (storefront?.banners ?? [])
-    .filter((banner) => {
-      if (!banner.active || banner.status !== "PUBLISHED") return false;
-      if (banner.startAt && !(Date.parse(banner.startAt) <= now)) return false;
-      if (banner.endAt && !(Date.parse(banner.endAt) >= now)) return false;
-      return true;
-    })
+    .filter((banner) => isPromotionalBannerVisible(banner))
     .sort((left, right) => left.displayOrder - right.displayOrder);
   const showCustomHero = Boolean(customHero?.enabled && customHero.published);
   const slideCount = campaigns.length + 1;
@@ -203,7 +198,7 @@ function Home() {
             }`}
           >
             <div className="mb-5 inline-flex items-center gap-2.5">
-              <span className="h-px w-9 bg-[var(--brand-accent)]" />
+              <span className="h-px w-9 bg-[#FFD000]" />
               <span className="text-[11px] font-black uppercase tracking-[0.24em] text-white/85 sm:text-xs">
                 {storefront?.settings?.storeName || "Brand Zone"}
               </span>
@@ -212,18 +207,18 @@ function Home() {
             {activeCampaign && (
               <>
                 <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-white/80 sm:text-[10px]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)] shadow-[0_0_12px_var(--brand-accent)]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FFD000] shadow-[0_0_12px_#FFD000]" />
                   {activeCampaign.campaignName || "Featured campaign"}
                 </span>
                 <div className="mb-6 flex w-full max-w-sm items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-3 backdrop-blur-md sm:mb-7 sm:gap-4 sm:p-4">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-accent)] text-[#111111] shadow-lg shadow-black/20 sm:h-14 sm:w-14">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FFD000] text-[#111111] shadow-lg shadow-black/20 sm:h-14 sm:w-14">
                     <Sparkles className="h-5 w-5 sm:h-6 sm:w-6" />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[9px] font-black uppercase tracking-[0.2em] text-white/65 sm:text-[10px]">
                       Limited-time offer
                     </span>
-                    <span className="mt-0.5 block text-base font-black uppercase tracking-wide text-[var(--brand-accent)] sm:text-lg">
+                    <span className="mt-0.5 block text-base font-black uppercase tracking-wide text-[#FFD000] sm:text-lg">
                       {activeCampaign.discountLabel || "Shop the campaign"}
                     </span>
                   </span>
@@ -236,7 +231,7 @@ function Home() {
                 heroHeading
               ) : (
                 <>
-                  Wear Your <span className="text-[var(--brand-accent)]">Attitude</span>
+                  Wear Your <span className="text-[#FFD000]">Attitude</span>
                 </>
               )}
             </h1>
@@ -255,8 +250,8 @@ function Home() {
                   rel={/^https?:\/\//i.test(heroCtaUrl) ? "noopener noreferrer" : undefined}
                   className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#FFD000] py-1.5 pl-4 pr-1.5 text-[10px] font-black uppercase tracking-[0.08em] text-[#111111] shadow-[0_12px_35px_rgba(0,0,0,.3)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(0,0,0,.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:min-h-14 sm:gap-4 sm:pl-8 sm:pr-2 sm:text-xs sm:tracking-[0.14em]"
                   style={{
-                    backgroundColor: "var(--button-background)",
-                    color: "var(--button-text)",
+                    backgroundColor: "#FFD000",
+                    color: "#111111",
                   }}
                 >
                   <span className="whitespace-nowrap">{heroCtaText}</span>
@@ -279,7 +274,7 @@ function Home() {
             type="button"
             aria-label="Previous hero slide"
             onClick={() => setHeroSlideIndex((index) => (index - 1 + slideCount) % slideCount)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-11 sm:w-11"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:border-[#FFD000] hover:bg-[#FFD000] hover:text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-11 sm:w-11"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -287,7 +282,7 @@ function Home() {
             type="button"
             aria-label="Next hero slide"
             onClick={() => setHeroSlideIndex((index) => (index + 1) % slideCount)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-11 sm:w-11"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:border-[#FFD000] hover:bg-[#FFD000] hover:text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-11 sm:w-11"
           >
             <ChevronRight className="h-5 w-5" />
           </button>

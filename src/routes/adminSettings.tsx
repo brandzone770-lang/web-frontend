@@ -2,12 +2,14 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/store";
-import type {
-  AnnouncementBar,
-  HomepageHero,
-  PromotionalBanner,
-  StorefrontSettings,
-  StorefrontTheme,
+import {
+  isAnnouncementVisible,
+  isPromotionalBannerVisible,
+  type AnnouncementBar,
+  type HomepageHero,
+  type PromotionalBanner,
+  type StorefrontSettings,
+  type StorefrontTheme,
 } from "@/lib/storefront";
 import { useStorefrontData } from "@/lib/storefront-state";
 import { CloudinaryImageUpload, type UploadedImage } from "@/components/admin-image-upload";
@@ -144,6 +146,12 @@ const emptyBanner: BannerForm = {
   status: "DRAFT",
 };
 
+function toDateTimeLocal(value: string) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
 const navItems = [
   { id: "dashboard", label: "DASHBOARD", icon: LayoutDashboard, path: "/admin" },
   { id: "products", label: "PRODUCTS", icon: Package, path: "/adminProducts" },
@@ -266,8 +274,10 @@ function AdminSettingsPage() {
           ...incomingAnnouncement,
           background: annBg,
           textColor: annText,
-          startAt: incomingAnnouncement.startAt ? incomingAnnouncement.startAt.slice(0, 16) : "",
-          endAt: incomingAnnouncement.endAt ? incomingAnnouncement.endAt.slice(0, 16) : "",
+          startAt: incomingAnnouncement.startAt
+            ? toDateTimeLocal(incomingAnnouncement.startAt)
+            : "",
+          endAt: incomingAnnouncement.endAt ? toDateTimeLocal(incomingAnnouncement.endAt) : "",
         });
 
         setBanners(response.banners);
@@ -318,12 +328,25 @@ function AdminSettingsPage() {
         cleanupFailed = true;
       }
       const refreshed = await refreshStorefront();
-      setNotice(
-        cleanupFailed
-          ? `${section} saved, but one or more replaced images could not be deleted.`
+      const saveNotice =
+        section === "Announcement"
+          ? !announcement?.enabled
+            ? "Announcement saved but disabled; enable it to show on the storefront."
+            : !isAnnouncementVisible(announcement)
+              ? "Announcement saved, but it is outside its scheduled display window."
+              : refreshed
+                ? "Announcement saved and storefront data refreshed."
+                : "Announcement saved, but the storefront could not be refreshed."
           : refreshed
             ? `${section} saved and storefront updated successfully.`
-            : `${section} saved.`,
+            : `${section} saved.`;
+      setNotice(
+        [
+          saveNotice,
+          cleanupFailed ? "One or more replaced images could not be deleted." : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
       );
     } catch (requestError) {
       setError(
@@ -355,13 +378,26 @@ function AdminSettingsPage() {
   const editBanner = (banner: PromotionalBanner) =>
     setBannerForm({
       ...banner,
-      startAt: new Date(banner.startAt).toISOString().slice(0, 16),
-      endAt: new Date(banner.endAt).toISOString().slice(0, 16),
+      startAt: toDateTimeLocal(banner.startAt),
+      endAt: toDateTimeLocal(banner.endAt),
     });
 
   const saveBanner = async () => {
-    setSaving("Campaign");
     setError("");
+    const startAt = new Date(bannerForm.startAt);
+    const endAt = new Date(bannerForm.endAt);
+    if (
+      !bannerForm.startAt ||
+      !bannerForm.endAt ||
+      !Number.isFinite(startAt.getTime()) ||
+      !Number.isFinite(endAt.getTime()) ||
+      endAt.getTime() <= startAt.getTime()
+    ) {
+      setError("Set a valid campaign start and end time; the end must be after the start.");
+      return;
+    }
+
+    setSaving("Campaign");
     let cleanupFailed = false;
     try {
       const path = bannerForm.id
@@ -378,8 +414,8 @@ function AdminSettingsPage() {
         mobileImagePublicId: bannerForm.mobileImagePublicId || null,
         ctaText: bannerForm.ctaText,
         destinationUrl: bannerForm.destinationUrl,
-        startAt: new Date(bannerForm.startAt).toISOString(),
-        endAt: new Date(bannerForm.endAt).toISOString(),
+        startAt: startAt.toISOString(),
+        endAt: endAt.toISOString(),
         displayOrder: bannerForm.displayOrder,
         active: bannerForm.active,
         status: bannerForm.status,
@@ -408,12 +444,24 @@ function AdminSettingsPage() {
       }
       const refreshed = await refreshStorefront();
       setBannerForm(emptyBanner);
+      const visibilityNotice =
+        updated.status !== "PUBLISHED"
+          ? "Campaign saved as a draft; publish it to display on the storefront."
+          : !updated.active
+            ? "Campaign saved as inactive; activate it to display on the storefront."
+            : !isPromotionalBannerVisible(updated)
+              ? "Campaign saved, but it is outside its scheduled display window."
+              : refreshed
+                ? "Campaign saved and published to storefront."
+                : "Campaign published, but the storefront could not be refreshed.";
       setNotice(
-        cleanupFailed
-          ? "Campaign saved, but one or more replaced images could not be deleted."
-          : refreshed
-            ? "Campaign saved and published to storefront."
-            : "Campaign saved.",
+        [
+          visibilityNotice,
+          !refreshed ? "Refresh the storefront and try again." : "",
+          cleanupFailed ? "One or more replaced images could not be deleted." : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
       );
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Unable to save campaign");
