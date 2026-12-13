@@ -52,18 +52,93 @@ type CustomerReview = {
   verifiedBuyer: boolean;
 };
 
+type HomepageSlide = {
+  id: string;
+  type: "hero" | "campaign";
+  desktopImageUrl: string;
+  mobileImageUrl?: string;
+  heading: string;
+  subtitle?: string;
+  ctaText: string;
+  ctaUrl?: string;
+  label: string;
+  textAlignment: "left" | "center" | "right";
+  imagePosition: string;
+  overlayOpacity: number;
+  campaignName?: string;
+  discountLabel?: string;
+  destinationUrl?: string;
+};
+
 function Home() {
   const { data: storefront } = useStorefrontData();
   const customHero = storefront?.hero;
+  const storeName = storefront?.settings?.storeName || "Brand Zone";
   const campaigns = (storefront?.banners ?? [])
     .filter((banner) => isPromotionalBannerVisible(banner))
     .sort((left, right) => left.displayOrder - right.displayOrder);
-  const showCustomHero = Boolean(customHero?.enabled && customHero.published);
-  const slideCount = campaigns.length + 1;
+  const defaultHeroSlide: HomepageSlide = {
+    id: "brand-zone-home",
+    type: "hero",
+    desktopImageUrl: "/images/brandzone-hero.webp",
+    mobileImageUrl: "/images/brandzone-hero.webp",
+    heading: "",
+    subtitle: "A curated streetwear destination in Makola.",
+    ctaText: "Shop New Arrivals",
+    ctaUrl: "/new-arrivals",
+    label: storeName,
+    textAlignment: "left",
+    imagePosition: "75% center",
+    overlayOpacity: 0.2,
+  };
+  const customHeroSlide: HomepageSlide | undefined =
+    customHero?.enabled && customHero.published
+      ? {
+          id: "homepage-hero",
+          type: "hero",
+          desktopImageUrl:
+            customHero.desktopImageUrl ||
+            customHero.mobileImageUrl ||
+            "/images/brandzone-hero.webp",
+          mobileImageUrl: customHero.mobileImageUrl || customHero.desktopImageUrl || undefined,
+          heading: customHero.heading || "",
+          subtitle: customHero.subtitle,
+          ctaText: customHero.ctaText,
+          ctaUrl: customHero.ctaUrl,
+          label: storeName,
+          textAlignment: customHero.textAlignment,
+          imagePosition: customHero.imagePosition,
+          overlayOpacity: Math.max(0, Math.min(1, Number(customHero.overlayOpacity) || 0)),
+        }
+      : undefined;
+  const slides: HomepageSlide[] = [
+    defaultHeroSlide,
+    ...(customHeroSlide ? [customHeroSlide] : []),
+    ...campaigns.map((banner) => ({
+      id: banner.id,
+      type: "campaign" as const,
+      desktopImageUrl:
+        banner.desktopImageUrl || banner.mobileImageUrl || "/images/brandzone-hero.webp",
+      mobileImageUrl: banner.mobileImageUrl || banner.desktopImageUrl || undefined,
+      heading: banner.heading,
+      subtitle: banner.description,
+      ctaText: banner.ctaText || "Shop Campaign",
+      ctaUrl: banner.destinationUrl,
+      destinationUrl: banner.destinationUrl,
+      label: storeName,
+      campaignName: banner.campaignName || "Featured Campaign",
+      discountLabel: banner.discountLabel,
+      textAlignment: "left" as const,
+      imagePosition: "center",
+      overlayOpacity: 0.4,
+    })),
+  ];
+  const slideCount = slides.length;
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
   const activeSlideIndex = heroSlideIndex % slideCount;
-  const activeCampaign = activeSlideIndex > 0 ? campaigns[activeSlideIndex - 1] : undefined;
-  const heroAlignment = showCustomHero ? customHero?.textAlignment || "left" : "left";
+  const currentSlide = slides[activeSlideIndex] ?? defaultHeroSlide;
+  const activeCampaign = currentSlide.type === "campaign" ? currentSlide : undefined;
+  const heroAlignment = currentSlide.textAlignment;
   const heroPositionClass =
     heroAlignment === "center"
       ? "justify-center text-center"
@@ -76,42 +151,16 @@ function Home() {
       : heroAlignment === "right"
         ? "items-end"
         : "items-start";
-  const heroImage = activeCampaign
-    ? activeCampaign.desktopImageUrl ||
-      activeCampaign.mobileImageUrl ||
-      "/images/brandzone-hero.webp"
-    : showCustomHero
-      ? customHero?.desktopImageUrl || customHero?.mobileImageUrl || "/images/brandzone-hero.webp"
-      : "/images/brandzone-hero.webp";
-  const mobileHeroImage = activeCampaign
-    ? activeCampaign.mobileImageUrl
-    : showCustomHero
-      ? customHero?.mobileImageUrl
-      : undefined;
-  const heroOpacity = activeCampaign
-    ? 0.4
-    : showCustomHero
-      ? Math.max(0, Math.min(1, Number(customHero?.overlayOpacity) || 0))
-      : 0.2;
+  const heroImage = currentSlide.desktopImageUrl;
+  const mobileHeroImage = currentSlide.mobileImageUrl;
+  const heroOpacity = currentSlide.overlayOpacity;
   const heroCtaUrl = getSafeDestination(
-    activeCampaign?.destinationUrl || (showCustomHero ? customHero?.ctaUrl : undefined),
+    activeCampaign?.destinationUrl || currentSlide.ctaUrl,
     "/new-arrivals",
   );
-  const heroHeading = activeCampaign
-    ? activeCampaign.heading
-    : showCustomHero
-      ? customHero?.heading || ""
-      : "";
-  const heroSubtitle = activeCampaign
-    ? activeCampaign.description
-    : showCustomHero
-      ? customHero?.subtitle
-      : "A curated streetwear destination in Makola.";
-  const heroCtaText = activeCampaign
-    ? activeCampaign.ctaText || "Shop Campaign"
-    : showCustomHero
-      ? customHero?.ctaText
-      : "Shop New Arrivals";
+  const heroHeading = currentSlide.heading;
+  const heroSubtitle = currentSlide.subtitle;
+  const heroCtaText = currentSlide.ctaText;
   const [backendProducts, setBackendProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [customerReviews, setCustomerReviews] = useState<CustomerReview[]>([]);
@@ -159,17 +208,9 @@ function Home() {
             {mobileHeroImage && <source media="(max-width: 767px)" srcSet={mobileHeroImage} />}
             <img
               src={heroImage}
-              alt={
-                activeCampaign?.heading || customHero?.heading || "Brand Zone Streetwear Campaign"
-              }
+              alt={currentSlide.heading || currentSlide.label || "Brand Zone Streetwear Campaign"}
               className="w-full h-full object-cover"
-              style={{
-                objectPosition: activeCampaign
-                  ? "center"
-                  : showCustomHero
-                    ? customHero?.imagePosition || "75% center"
-                    : "75% center",
-              }}
+              style={{ objectPosition: currentSlide.imagePosition }}
             />
           </picture>
           <div className="absolute inset-0 bg-black" style={{ opacity: heroOpacity }} />
@@ -201,7 +242,7 @@ function Home() {
             <div className="mb-5 inline-flex items-center gap-2.5">
               <span className="h-px w-9 bg-[#FFD000]" />
               <span className="text-[11px] font-black uppercase tracking-[0.24em] text-white/85 sm:text-xs">
-                {storefront?.settings?.storeName || "Brand Zone"}
+                {currentSlide.label}
               </span>
             </div>
 
