@@ -1,7 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { PageShell } from "@/components/page-shell";
-import { clearPendingCartItem, getPendingCartItem } from "@/lib/pending-cart-item";
+import {
+  clearPendingCartItem,
+  getPendingCartItem,
+  saveCartFlowMessage,
+} from "@/lib/pending-cart-item";
 import { useAuth, useCart } from "@/lib/store";
 import { Eye, EyeOff } from "lucide-react";
 import { GoogleAuthButton } from "@/components/google-auth-button";
@@ -31,9 +35,49 @@ function LoginPage() {
     redirectHandled.current = true;
     const completeSignIn = async () => {
       try {
-        const pendingItem = getPendingCartItem();
-        if (pendingItem) {
-          await cart.add(pendingItem);
+        const pendingPurchase = getPendingCartItem();
+        if (pendingPurchase) {
+          const existingItem = cart.items.find(
+            (item) =>
+              item.productId === pendingPurchase.item.productId &&
+              item.size === pendingPurchase.item.size &&
+              item.color === pendingPurchase.item.color,
+          );
+
+          try {
+            await cart.add(pendingPurchase.item);
+          } catch (error) {
+            const availableStock =
+              error instanceof Error
+                ? Number(error.message.match(/^Only (\d+) items available for this size and colour$/i)?.[1])
+                : Number.NaN;
+
+            if (!Number.isInteger(availableStock)) throw error;
+
+            clearPendingCartItem();
+            if (
+              targetRedirect === "/checkout" &&
+              existingItem &&
+              existingItem.quantity <= availableStock
+            ) {
+              saveCartFlowMessage(
+                `This item is already in your cart. Only ${availableStock} are available for this size and colour, so checkout will use the ${existingItem.quantity} already in your cart.`,
+              );
+              await navigate({ to: "/checkout" });
+              return;
+            }
+
+            saveCartFlowMessage(
+              existingItem && existingItem.quantity > availableStock
+                ? `Your cart has ${existingItem.quantity} of this size and colour, but only ${availableStock} are available. Reduce the cart quantity before checkout.`
+                : `Only ${availableStock} of this size and colour are available. Update the quantity and try again.`,
+            );
+            await navigate({
+              to: existingItem ? "/cart" : pendingPurchase.productPath,
+            });
+            return;
+          }
+
           clearPendingCartItem();
         }
         await navigate({ to: targetRedirect });
@@ -54,7 +98,6 @@ function LoginPage() {
     setErr("");
     try {
       await login(email, password, remember);
-      navigate({ to: targetRedirect });
     } catch (e) {
       setErr((e as Error).message);
     }
