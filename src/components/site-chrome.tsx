@@ -38,6 +38,7 @@ export function SiteNav() {
   const wl = useWishlist();
   const { user } = useAuth();
   const { data: storefront } = useStorefrontData();
+  const settings = storefront?.settings;
   const routerState = useRouterState();
 
   const [departments, setDepartments] = useState<Category[]>([]);
@@ -51,40 +52,24 @@ export function SiteNav() {
       .catch(() => setDepartments([]));
   }, []);
 
-  const announcement = storefront?.announcement;
-  const announcementLink = announcement?.ctaUrl || "/";
-  const externalLink = announcementLink.startsWith("https://");
+  const facebookUrl = getExternalUrl(settings?.facebookUrl, FACEBOOK_URL);
+  const instagramUrl = getExternalUrl(settings?.instagramUrl, INSTAGRAM_URL);
 
   return (
     <>
-      {/* Top Black Edition & Announcement Bar */}
+      {/* Top Black Edition Bar */}
       <div className="bg-[#111111] text-[#FFFFFF] border-b border-white/10 text-[11px] font-medium tracking-wide">
         <div className="max-w-7xl mx-auto px-6 md:px-8 py-2.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-white/80 font-semibold tracking-wider uppercase">
               Vol. 01 - Issue 06 • Makola Edition
             </span>
-            {announcement?.enabled && (
-              <span className="hidden sm:inline-flex items-center gap-2 pl-3 border-l border-white/20 text-[#FFD000] font-semibold">
-                <span>{announcement.text}</span>
-                {announcement.ctaText && (
-                  <a
-                    href={announcementLink}
-                    target={externalLink ? "_blank" : undefined}
-                    rel={externalLink ? "noopener noreferrer" : undefined}
-                    className="underline underline-offset-2 hover:text-white transition-colors"
-                  >
-                    {announcement.ctaText}
-                  </a>
-                )}
-              </span>
-            )}
           </div>
 
           <div className="flex items-center gap-4 text-white/80">
             <div className="hidden md:flex items-center gap-3">
               <a
-                href={FACEBOOK_URL}
+                href={facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -93,7 +78,7 @@ export function SiteNav() {
                 <Facebook className="w-3.5 h-3.5" />
               </a>
               <a
-                href={INSTAGRAM_URL}
+                href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
@@ -130,15 +115,17 @@ export function SiteNav() {
         <div className="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between">
           {/* Brand Logo */}
           <Link to="/" className="inline-flex items-center group">
-            <BrandLogo variant="light" size="default" />
+            <BrandLogo
+              variant="light"
+              size="default"
+              logoUrl={settings?.logoUrl}
+              storeName={settings?.storeName || "Brand Zone"}
+            />
           </Link>
 
           {/* Center Navigation Links */}
           <div className="hidden lg:flex items-center gap-8 text-[13px] font-bold uppercase tracking-wider text-[#111111]">
-            <Link
-              to="/"
-              className="relative py-2 hover:text-black transition-colors"
-            >
+            <Link to="/" className="relative py-2 hover:text-black transition-colors">
               {({ isActive }) => (
                 <>
                   <span>Home</span>
@@ -171,7 +158,9 @@ export function SiteNav() {
                     className="flex items-center justify-between px-4 py-2.5 text-xs font-bold uppercase hover:bg-[#F5F5F2] hover:text-[#111111] transition-colors"
                   >
                     <span>Men's Floor</span>
-                    <span className="text-[10px] text-muted-foreground tracking-widest font-normal">Explore</span>
+                    <span className="text-[10px] text-muted-foreground tracking-widest font-normal">
+                      Explore
+                    </span>
                   </Link>
                   <Link
                     to="/women"
@@ -179,7 +168,9 @@ export function SiteNav() {
                     className="flex items-center justify-between px-4 py-2.5 text-xs font-bold uppercase hover:bg-[#F5F5F2] hover:text-[#111111] transition-colors"
                   >
                     <span>Women's Atelier</span>
-                    <span className="text-[10px] text-muted-foreground tracking-widest font-normal">Explore</span>
+                    <span className="text-[10px] text-muted-foreground tracking-widest font-normal">
+                      Explore
+                    </span>
                   </Link>
                   <Link
                     to="/kids"
@@ -187,7 +178,9 @@ export function SiteNav() {
                     className="flex items-center justify-between px-4 py-2.5 text-xs font-bold uppercase hover:bg-[#F5F5F2] hover:text-[#111111] transition-colors"
                   >
                     <span>Little Citizens</span>
-                    <span className="text-[10px] text-muted-foreground tracking-widest font-normal">Explore</span>
+                    <span className="text-[10px] text-muted-foreground tracking-widest font-normal">
+                      Explore
+                    </span>
                   </Link>
                   <div className="my-1 border-t border-[#E5E5E0]" />
                   <Link
@@ -201,10 +194,7 @@ export function SiteNav() {
               )}
             </div>
 
-            <Link
-              to="/new-arrivals"
-              className="relative py-2 hover:text-black transition-colors"
-            >
+            <Link to="/new-arrivals" className="relative py-2 hover:text-black transition-colors">
               {({ isActive }) => (
                 <>
                   <span>New Arrivals</span>
@@ -215,10 +205,7 @@ export function SiteNav() {
               )}
             </Link>
 
-            <Link
-              to="/contact"
-              className="relative py-2 hover:text-black transition-colors"
-            >
+            <Link to="/contact" className="relative py-2 hover:text-black transition-colors">
               {({ isActive }) => (
                 <>
                   <span>Contact</span>
@@ -294,7 +281,12 @@ export function SiteNav() {
               >
                 <div className="flex flex-col h-full">
                   <div className="p-6 border-b border-[#E5E5E0]">
-                    <BrandLogo variant="light" size="default" />
+                    <BrandLogo
+                      variant="light"
+                      size="default"
+                      logoUrl={settings?.logoUrl}
+                      storeName={settings?.storeName || "Brand Zone"}
+                    />
                     <p className="text-[11px] text-[#777777] mt-1.5 font-bold uppercase tracking-widest">
                       Editorial Streetwear
                     </p>
@@ -446,6 +438,8 @@ export function SiteNav() {
 export function SiteFooter() {
   const { data: storefront } = useStorefrontData();
   const settings = storefront?.settings;
+  const facebookUrl = getExternalUrl(settings?.facebookUrl, FACEBOOK_URL);
+  const instagramUrl = getExternalUrl(settings?.instagramUrl, INSTAGRAM_URL);
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -465,7 +459,12 @@ export function SiteFooter() {
           {/* Column 1: Brand & Tagline */}
           <div className="lg:col-span-4 space-y-4">
             <Link to="/" className="inline-block">
-              <BrandLogo variant="dark" size="xl" />
+              <BrandLogo
+                variant="dark"
+                size="xl"
+                logoUrl={settings?.logoUrl}
+                storeName={settings?.storeName || "Brand Zone"}
+              />
             </Link>
             <p className="text-sm font-semibold tracking-wider text-white/80">
               Fashion. Style. Attitude.
@@ -516,7 +515,7 @@ export function SiteFooter() {
             </h4>
             <div className="flex items-center gap-3">
               <a
-                href={FACEBOOK_URL}
+                href={facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -525,7 +524,7 @@ export function SiteFooter() {
                 <Facebook className="w-4 h-4" />
               </a>
               <a
-                href={INSTAGRAM_URL}
+                href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
@@ -550,13 +549,9 @@ export function SiteFooter() {
             <h4 className="text-xs font-extrabold uppercase tracking-[0.2em] text-white">
               Stay in the Zone
             </h4>
-            <p className="text-xs text-white/60">
-              Get the latest updates and offers.
-            </p>
+            <p className="text-xs text-white/60">Get the latest updates and offers.</p>
             {subscribed ? (
-              <p className="text-xs font-bold text-[#FFD000]">
-                ✓ Welcome to the Zone!
-              </p>
+              <p className="text-xs font-bold text-[#FFD000]">✓ Welcome to the Zone!</p>
             ) : (
               <form onSubmit={handleSubscribe} className="relative flex items-center">
                 <input
@@ -584,13 +579,16 @@ export function SiteFooter() {
 
         {/* Bottom Bar */}
         <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] font-medium text-white/50">
-          <p>© 2026 Brand Zone. All rights reserved.</p>
+          <p>© 2026 {settings?.storeName || "Brand Zone"}. All rights reserved.</p>
 
           <div className="flex items-center gap-6">
             <a href="/policies#privacyPolicy" className="hover:text-[#FFD000] transition-colors">
               Privacy Policy
             </a>
-            <a href="/policies#termsAndConditions" className="hover:text-[#FFD000] transition-colors">
+            <a
+              href="/policies#termsAndConditions"
+              className="hover:text-[#FFD000] transition-colors"
+            >
               Terms & Conditions
             </a>
             <Link to="/contact" className="hover:text-[#FFD000] transition-colors">
@@ -618,4 +616,8 @@ export function SiteFooter() {
       </div>
     </footer>
   );
+}
+
+function getExternalUrl(value: string | undefined, fallback: string) {
+  return value && /^https?:\/\//i.test(value) ? value : fallback;
 }
