@@ -26,6 +26,7 @@ import {
   Filter,
   MapPin,
   Eye,
+  Pencil,
   FolderTree,
   ImagePlus,
 } from "lucide-react";
@@ -51,15 +52,22 @@ type TabType =
 interface Product {
   id: string;
   name: string;
+  slug?: string;
+  meta?: string;
+  description?: string;
   categoryId?: string;
   category: string;
   categorySlug?: string;
   gender: "men" | "women" | "kids";
   price: number;
+  compareAtPrice?: number | null;
   stock: number;
   sku: string;
   lowStockThreshold: number;
   active: boolean;
+  isNew?: boolean;
+  rating?: number;
+  reviewCount?: number;
   sizes: string[];
   colors: string[];
   variants: ProductVariant[];
@@ -102,16 +110,23 @@ interface AdminProductImage {
 
 interface AdminProductData {
   id: string;
+  slug?: string;
   name?: string;
+  meta?: string;
+  description?: string;
   categorySlug?: string;
   categoryId?: string | null;
   category?: { slug?: string; name?: string } | null;
   gender?: string;
   price?: number | string;
+  compareAtPrice?: number | string | null;
   stock?: number | string;
   sku?: string;
   lowStockThreshold?: number | string;
   active?: boolean;
+  isNew?: boolean;
+  rating?: number | string;
+  reviewCount?: number | string;
   sizes?: string[];
   colors?: string[];
   variants?: AdminProductVariant[];
@@ -188,6 +203,8 @@ export default function App() {
   const [analytics, setAnalytics] = useState<any>(null);
 
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [savingProduct, setSavingProduct] = useState(false);
   const [newProductGender, setNewProductGender] = useState<Gender>("men");
   const [newProductCategoryId, setNewProductCategoryId] = useState("");
   const [isAddCouponOpen, setIsAddCouponOpen] = useState(false);
@@ -293,17 +310,24 @@ export default function App() {
   const mapProduct = (p: AdminProductData): Product => ({
     id: String(p.id),
     name: String(p.name ?? ""),
+    slug: String(p.slug ?? ""),
+    meta: String(p.meta ?? ""),
+    description: String(p.description ?? ""),
     category: formatCategory(p.categorySlug ?? p.category?.slug ?? p.category?.name),
     categoryId: p.categoryId ? String(p.categoryId) : undefined,
     gender: ["men", "women", "kids"].includes(String(p.gender).toLowerCase())
       ? (String(p.gender).toLowerCase() as Gender)
       : "men",
     price: Number(p.price ?? 0),
+    compareAtPrice: p.compareAtPrice == null ? null : Number(p.compareAtPrice),
     stock: Number(p.stock ?? 0),
     // This backend uses Product.id as the store identifier/SKU.
     sku: String(p.sku ?? p.id ?? ""),
     lowStockThreshold: Number(p.lowStockThreshold ?? 5),
     active: Boolean(p.active ?? true),
+    isNew: Boolean(p.isNew),
+    rating: Number(p.rating ?? 0),
+    reviewCount: Number(p.reviewCount ?? 0),
     sizes: Array.isArray(p.sizes) ? p.sizes.map(String) : [],
     colors: Array.isArray(p.colors) ? p.colors.map(String) : [],
     variants: Array.isArray(p.variants)
@@ -715,6 +739,90 @@ export default function App() {
       metrics.lowStockProducts ?? products.filter((p) => p.stock <= p.lowStockThreshold).length,
     ),
     activeCouponsCount: Number(metrics.activeCoupons ?? coupons.filter((c) => c.active).length),
+  };
+
+  const openProductEditor = async (product: Product) => {
+    try {
+      const response = await api.get<{ product: AdminProductData }>(
+        `/api/admin/products/${encodeURIComponent(product.id)}`,
+      );
+      const current = mapProduct(response.product);
+      setEditingProduct(current);
+      setNewProductGender(current.gender);
+      setNewProductCategoryId(current.categoryId ?? "");
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Unable to load product details");
+    }
+  };
+
+  const handleUpdateProduct = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!editingProduct) return;
+
+    const formData = new FormData(event.currentTarget);
+    const name = String(formData.get("name") ?? "").trim();
+    const slug = String(formData.get("slug") ?? "").trim();
+    const gender = String(formData.get("gender") ?? "").toLowerCase() as Gender;
+    const categoryId = String(formData.get("categoryId") ?? "");
+    const selectedCategory = productCategories.find((category) => category.id === categoryId);
+    const price = Number(formData.get("price"));
+    const compareAtPriceValue = String(formData.get("compareAtPrice") ?? "").trim();
+    const compareAtPrice = compareAtPriceValue ? Number(compareAtPriceValue) : null;
+    const lowStockThreshold = Number(formData.get("lowStockThreshold"));
+    const stock = Number(formData.get("stock"));
+    const hasActiveVariants = editingProduct.variants.some((variant) => variant.active);
+
+    if (
+      !name ||
+      !slug ||
+      gender !== newProductGender ||
+      !selectedCategory ||
+      !Number.isFinite(price) ||
+      price < 0 ||
+      (compareAtPrice !== null && (!Number.isFinite(compareAtPrice) || compareAtPrice < 0)) ||
+      !Number.isInteger(lowStockThreshold) ||
+      lowStockThreshold < 0 ||
+      (!hasActiveVariants && (!Number.isInteger(stock) || stock < 0))
+    ) {
+      showToast("Enter valid product details, price, stock, and an active category.");
+      return;
+    }
+
+    setSavingProduct(true);
+    try {
+      const response = await api.put<{ product: AdminProductData }>(
+        `/api/admin/products/${encodeURIComponent(editingProduct.id)}`,
+        {
+          id: editingProduct.id,
+          name,
+          slug,
+          meta: String(formData.get("meta") ?? "").trim(),
+          description: String(formData.get("description") ?? "").trim(),
+          categoryId,
+          categorySlug: selectedCategory.slug,
+          gender,
+          price,
+          compareAtPrice,
+          stock: hasActiveVariants ? editingProduct.stock : stock,
+          lowStockThreshold,
+          active: formData.get("active") === "on",
+          isNew: formData.get("isNew") === "on",
+          sizes: editingProduct.sizes,
+          colors: editingProduct.colors,
+          img: editingProduct.img ?? "",
+          rating: editingProduct.rating ?? 0,
+          reviewCount: editingProduct.reviewCount ?? 0,
+        },
+      );
+      const updated = mapProduct(response.product);
+      setProducts((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+      setEditingProduct(null);
+      showToast(`Product "${updated.name}" updated successfully`);
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Unable to update product");
+    } finally {
+      setSavingProduct(false);
+    }
   };
 
   const handleAddProduct = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -1384,7 +1492,7 @@ export default function App() {
                       </p>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-[#E5E5E0] flex items-center justify-between text-xs">
+                    <div className="mt-4 pt-3 border-t border-[#E5E5E0] flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span
                         className={`font-extrabold ${p.stock <= p.lowStockThreshold ? "text-red-800" : "text-[#777777]"}`}
                       >
@@ -1401,6 +1509,12 @@ export default function App() {
                         className="flex items-center gap-1 font-extrabold uppercase text-[9px] text-[#111111] hover:underline"
                       >
                         <ImagePlus className="w-3.5 h-3.5" /> Images
+                      </button>
+                      <button
+                        onClick={() => void openProductEditor(p)}
+                        className="flex items-center gap-1 font-extrabold uppercase text-[9px] text-[#111111] hover:underline"
+                      >
+                        <Pencil className="w-3.5 h-3.5" /> Edit
                       </button>
                       <button
                         onClick={() => deleteProduct(p.id)}
@@ -2073,6 +2187,184 @@ export default function App() {
                   className="px-5 py-2 bg-[#111111] text-[#F5F5F2] font-extrabold text-xs uppercase rounded disabled:opacity-50"
                 >
                   Save Product
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {editingProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-[#111111]/40 backdrop-blur-xs"
+            onClick={() => !savingProduct && setEditingProduct(null)}
+          />
+          <div className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-auto rounded-xl border-2 border-[#111111] bg-[#FFFFFF] p-6 shadow-2xl">
+            <div className="mb-5 flex items-center justify-between gap-4">
+              <div>
+                <h3 className="heading-font text-xl uppercase text-[#111111]">Edit Product</h3>
+                <p className="mt-1 text-xs text-[#777777]">
+                  Update product details. Use Images and Variants to manage photos, sizes, colours,
+                  and variant stock.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingProduct(null)}
+                disabled={savingProduct}
+                aria-label="Close product editor"
+              >
+                <X className="h-5 w-5 text-[#777777]" />
+              </button>
+            </div>
+            <form onSubmit={handleUpdateProduct} className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-[10px] font-extrabold uppercase text-[#777777]">
+                  Product name
+                  <input
+                    name="name"
+                    required
+                    defaultValue={editingProduct.name}
+                    className="mt-1 w-full rounded border border-[#E5E5E0] bg-[#F5F5F2] px-3 py-2 text-xs font-normal text-[#111111]"
+                  />
+                </label>
+                <label className="text-[10px] font-extrabold uppercase text-[#777777]">
+                  Product URL slug
+                  <input
+                    name="slug"
+                    required
+                    defaultValue={editingProduct.slug}
+                    className="mt-1 w-full rounded border border-[#E5E5E0] bg-[#F5F5F2] px-3 py-2 text-xs font-normal text-[#111111]"
+                  />
+                </label>
+                <label className="text-[10px] font-extrabold uppercase text-[#777777]">
+                  Department
+                  <select
+                    name="gender"
+                    required
+                    value={newProductGender}
+                    onChange={(event) => {
+                      setNewProductGender(event.target.value as Gender);
+                      setNewProductCategoryId("");
+                    }}
+                    className="mt-1 w-full rounded border border-[#E5E5E0] bg-[#F5F5F2] px-3 py-2 text-xs font-normal text-[#111111]"
+                  >
+                    <option value="men">Men</option>
+                    <option value="women">Women</option>
+                    <option value="kids">Kids</option>
+                  </select>
+                </label>
+                <label className="text-[10px] font-extrabold uppercase text-[#777777]">
+                  Category
+                  <select
+                    name="categoryId"
+                    required
+                    value={newProductCategoryId}
+                    onChange={(event) => setNewProductCategoryId(event.target.value)}
+                    className="mt-1 w-full rounded border border-[#E5E5E0] bg-[#F5F5F2] px-3 py-2 text-xs font-normal text-[#111111]"
+                  >
+                    <option value="">Select category</option>
+                    {productCategories.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.parent?.name ? `${category.parent.name} / ` : ""}
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-[10px] font-extrabold uppercase text-[#777777]">
+                  Price (LKR)
+                  <input
+                    name="price"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    defaultValue={editingProduct.price}
+                    className="mt-1 w-full rounded border border-[#E5E5E0] bg-[#F5F5F2] px-3 py-2 text-xs font-normal text-[#111111]"
+                  />
+                </label>
+                <label className="text-[10px] font-extrabold uppercase text-[#777777]">
+                  Compare-at price (LKR)
+                  <input
+                    name="compareAtPrice"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    defaultValue={editingProduct.compareAtPrice ?? ""}
+                    className="mt-1 w-full rounded border border-[#E5E5E0] bg-[#F5F5F2] px-3 py-2 text-xs font-normal text-[#111111]"
+                  />
+                </label>
+                <label className="text-[10px] font-extrabold uppercase text-[#777777]">
+                  Short product label
+                  <input
+                    name="meta"
+                    defaultValue={editingProduct.meta}
+                    className="mt-1 w-full rounded border border-[#E5E5E0] bg-[#F5F5F2] px-3 py-2 text-xs font-normal text-[#111111]"
+                  />
+                </label>
+                <label className="text-[10px] font-extrabold uppercase text-[#777777]">
+                  Product low-stock alert
+                  <input
+                    name="lowStockThreshold"
+                    type="number"
+                    min="0"
+                    step="1"
+                    required
+                    defaultValue={editingProduct.lowStockThreshold}
+                    className="mt-1 w-full rounded border border-[#E5E5E0] bg-[#F5F5F2] px-3 py-2 text-xs font-normal text-[#111111]"
+                  />
+                </label>
+                {!editingProduct.variants.some((variant) => variant.active) && (
+                  <label className="text-[10px] font-extrabold uppercase text-[#777777]">
+                    Stock quantity
+                    <input
+                      name="stock"
+                      type="number"
+                      min="0"
+                      step="1"
+                      required
+                      defaultValue={editingProduct.stock}
+                      className="mt-1 w-full rounded border border-[#E5E5E0] bg-[#F5F5F2] px-3 py-2 text-xs font-normal text-[#111111]"
+                    />
+                  </label>
+                )}
+              </div>
+              <label className="block text-[10px] font-extrabold uppercase text-[#777777]">
+                Description
+                <textarea
+                  name="description"
+                  rows={4}
+                  defaultValue={editingProduct.description}
+                  className="mt-1 w-full rounded border border-[#E5E5E0] bg-[#F5F5F2] px-3 py-2 text-xs font-normal text-[#111111]"
+                />
+              </label>
+              <div className="flex flex-wrap gap-5 border-t border-[#E5E5E0] pt-4">
+                <label className="flex items-center gap-2 text-xs font-bold text-[#111111]">
+                  <input name="active" type="checkbox" defaultChecked={editingProduct.active} />
+                  Product is active
+                </label>
+                <label className="flex items-center gap-2 text-xs font-bold text-[#111111]">
+                  <input name="isNew" type="checkbox" defaultChecked={editingProduct.isNew} />
+                  Mark as new
+                </label>
+              </div>
+              <div className="flex justify-end gap-3 border-t border-[#E5E5E0] pt-4">
+                <button
+                  type="button"
+                  disabled={savingProduct}
+                  onClick={() => setEditingProduct(null)}
+                  className="rounded border border-[#E5E5E0] px-4 py-2 text-xs font-bold uppercase text-[#777777] disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingProduct}
+                  className="rounded bg-[#111111] px-5 py-2 text-xs font-extrabold uppercase text-[#F5F5F2] disabled:opacity-50"
+                >
+                  {savingProduct ? "Saving..." : "Save Changes"}
                 </button>
               </div>
             </form>
