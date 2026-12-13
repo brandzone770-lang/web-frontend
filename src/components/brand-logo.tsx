@@ -4,12 +4,16 @@ export function BrandLogo({
   size = "default",
   showIcon = true,
   showText = true,
+  logoUrl,
+  storeName = "Brand Zone",
 }: {
   variant?: "light" | "dark";
   className?: string;
   size?: "sm" | "default" | "lg" | "xl";
   showIcon?: boolean;
   showText?: boolean;
+  logoUrl?: string;
+  storeName?: string;
 }) {
   const iconSizes = {
     sm: "h-8 w-auto max-w-10",
@@ -24,6 +28,13 @@ export function BrandLogo({
     lg: "text-2xl md:text-3xl tracking-tight",
     xl: "text-3xl md:text-4xl tracking-tight",
   };
+  const logoSize = logoUrl
+    ? size === "xl"
+      ? "h-14 w-auto max-w-[14rem]"
+      : size === "lg"
+        ? "h-12 w-auto max-w-[12rem]"
+        : "h-10 w-auto max-w-[10rem]"
+    : iconSizes[size];
 
   return (
     <span
@@ -31,17 +42,26 @@ export function BrandLogo({
     >
       {showIcon && (
         <img
-          src="/brand-logo.png"
-          alt="Brand Zone"
-          className={`${iconSizes[size]} object-contain shrink-0`}
+          src={logoUrl || "/brand-logo.png"}
+          alt={storeName}
+          className={`${logoSize} object-contain shrink-0`}
         />
       )}
-      {showText && (
+      {showText && !logoUrl && (
         <span className={`font-black uppercase leading-none ${textSizes[size]}`}>
-          <span className={variant === "dark" ? "text-white" : "text-[#111111]"}>BRAND</span>
-          <span className="text-[#FFD000] ml-1.5">ZONE</span>
+          {storeName.trim().toLowerCase() === "brand zone" ? (
+            <>
+              <span className={variant === "dark" ? "text-white" : "text-[#111111]"}>BRAND</span>
+              <span className="text-[#FFD000] ml-1.5">ZONE</span>
+            </>
+          ) : (
+            <span className={variant === "dark" ? "text-white" : "text-[#111111]"}>
+              {storeName}
+            </span>
+          )}
         </span>
       )}
+      {showText && logoUrl && <span className="sr-only">{storeName}</span>}
     </span>
   );
 }
