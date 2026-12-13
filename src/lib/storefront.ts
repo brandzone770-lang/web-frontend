@@ -63,8 +63,6 @@ export type AnnouncementBar = {
   ctaUrl: string;
   background: string;
   textColor: string;
-  startAt?: string | null;
-  endAt?: string | null;
 };
 
 export type PromotionalBanner = {
