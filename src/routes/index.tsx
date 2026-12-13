@@ -191,11 +191,12 @@ function Home() {
           className={`relative z-10 mx-auto flex w-full max-w-7xl px-6 py-24 md:px-10 lg:px-12 lg:py-32 ${heroPositionClass}`}
         >
           <div
-            className={`flex w-full max-w-2xl flex-col ${heroContentAlignClass} ${
+            className={`min-w-0 flex w-full flex-col ${heroContentAlignClass} ${
               activeCampaign
-                ? "rounded-3xl border border-white/15 bg-black/35 p-5 shadow-[0_24px_80px_rgba(0,0,0,.35)] backdrop-blur-md sm:p-8 lg:p-10"
-                : ""
+                ? "max-w-4xl rounded-3xl border border-white/15 bg-black/35 p-6 shadow-[0_24px_80px_rgba(0,0,0,.35)] backdrop-blur-md sm:p-10 lg:p-12"
+                : "max-w-2xl"
             }`}
+            style={{ containerType: "inline-size" }}
           >
             <div className="mb-5 inline-flex items-center gap-2.5">
               <span className="h-px w-9 bg-[#FFD000]" />
@@ -226,7 +227,7 @@ function Home() {
               </>
             )}
 
-            <h1 className="max-w-3xl text-balance text-5xl font-black uppercase leading-[0.88] tracking-[-0.055em] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)] sm:text-7xl md:text-8xl lg:text-[6.5rem]">
+            <h1 className="w-full max-w-full break-words text-balance text-[clamp(2.25rem,12cqi,6.5rem)] font-black uppercase leading-[0.88] tracking-[-0.055em] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
               {heroHeading ? (
                 heroHeading
               ) : (
