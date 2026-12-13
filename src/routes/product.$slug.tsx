@@ -4,7 +4,7 @@ import { PageShell } from "@/components/page-shell";
 import { ProductGrid } from "@/components/product-card";
 import { formatPrice, type Product } from "@/lib/catalog";
 import { getProducts } from "@/lib/products";
-import { savePendingCartItem } from "@/lib/pending-cart-item";
+import { savePendingCartItem, takeCartFlowMessage } from "@/lib/pending-cart-item";
 import { useAuth, useCart, useWishlist } from "@/lib/store";
 import { api } from "@/lib/api";
 import { Heart, Share2, Truck, Undo2, Ruler, ImageOff, X, ChevronRight, Check } from "lucide-react";
@@ -99,6 +99,11 @@ function ProductPage() {
     };
   }, [product.id]);
 
+  useEffect(() => {
+    const message = takeCartFlowMessage();
+    if (message) setCartActionError(message);
+  }, []);
+
   const selectedVariant = product.variants?.find(
     (variant: any) => variant.size === size && variant.color === color,
   );
@@ -124,7 +129,7 @@ function ProductPage() {
 
     if (!user) {
       try {
-        savePendingCartItem(item);
+        savePendingCartItem(item, `/product/${product.slug}`);
         await navigate({
           to: "/login",
           search: { redirect },

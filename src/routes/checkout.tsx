@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { PageShell } from "@/components/page-shell";
+import { takeCartFlowMessage } from "@/lib/pending-cart-item";
 import { useAuth, useCart } from "@/lib/store";
 import { formatPrice } from "@/lib/catalog";
 import { api } from "@/lib/api";
@@ -51,6 +52,7 @@ function CheckoutPage() {
   const [error, setError] = useState("");
   const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [cartNotice, setCartNotice] = useState("");
 
   const [form, setForm] = useState({
     fullName: user?.name ?? "",
@@ -70,6 +72,11 @@ function CheckoutPage() {
       fullName: current.fullName || user.name,
     }));
   }, [user]);
+
+  useEffect(() => {
+    const message = takeCartFlowMessage();
+    if (message) setCartNotice(message);
+  }, []);
 
   useEffect(() => {
     if (cart.isLoading) return;
@@ -213,6 +220,12 @@ function CheckoutPage() {
         <h1 className="text-3xl md:text-5xl font-display font-black uppercase tracking-tight text-[#111111] mb-10">
           Checkout
         </h1>
+
+        {cartNotice && (
+          <p role="status" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            {cartNotice}
+          </p>
+        )}
 
         {!user && (
           <div className="mb-8 p-4 bg-[#FFD000]/15 border border-[#FFD000] rounded-2xl flex items-center justify-between text-sm">
