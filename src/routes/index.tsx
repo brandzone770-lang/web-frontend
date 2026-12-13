@@ -16,6 +16,7 @@ import {
   Heart,
   ShoppingBag,
   ImageOff,
+  Sparkles,
 } from "lucide-react";
 import { useWishlist, useCart } from "@/lib/store";
 
@@ -68,12 +69,18 @@ function Home() {
   const activeSlideIndex = heroSlideIndex % slideCount;
   const activeCampaign = activeSlideIndex > 0 ? campaigns[activeSlideIndex - 1] : undefined;
   const heroAlignment = showCustomHero ? customHero?.textAlignment || "left" : "left";
-  const heroAlignmentClass =
+  const heroPositionClass =
     heroAlignment === "center"
-      ? "items-center text-center"
+      ? "justify-center text-center"
       : heroAlignment === "right"
-        ? "items-end text-right"
-        : "items-start text-left";
+        ? "justify-end text-right"
+        : "justify-start text-left";
+  const heroContentAlignClass =
+    heroAlignment === "center"
+      ? "items-center"
+      : heroAlignment === "right"
+        ? "items-end"
+        : "items-start";
   const heroImage = activeCampaign
     ? activeCampaign.desktopImageUrl ||
       activeCampaign.mobileImageUrl ||
@@ -150,9 +157,9 @@ function Home() {
     <PageShell>
       <section
         key={activeSlideIndex}
-        className="relative bg-[#0d0d0d] text-white overflow-hidden min-h-[580px] lg:min-h-[660px] flex items-center animate-in fade-in duration-500"
+        className="relative isolate flex min-h-[570px] items-center overflow-hidden bg-[#080808] text-white animate-in fade-in duration-500 sm:min-h-[620px] lg:min-h-[700px]"
       >
-        <div className="absolute inset-0 z-0">
+        <div className="absolute inset-0">
           <picture>
             {mobileHeroImage && <source media="(max-width: 767px)" srcSet={mobileHeroImage} />}
             <img
@@ -171,24 +178,60 @@ function Home() {
             />
           </picture>
           <div className="absolute inset-0 bg-black" style={{ opacity: heroOpacity }} />
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage:
+                heroAlignment === "center"
+                  ? "linear-gradient(90deg, rgba(8,8,8,.42), rgba(8,8,8,.72) 50%, rgba(8,8,8,.42))"
+                  : heroAlignment === "right"
+                    ? "linear-gradient(270deg, rgba(8,8,8,.92), rgba(8,8,8,.55) 42%, rgba(8,8,8,.08))"
+                    : "linear-gradient(90deg, rgba(8,8,8,.92), rgba(8,8,8,.55) 42%, rgba(8,8,8,.08))",
+            }}
+          />
+          <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/35 to-transparent" />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-20 lg:py-28 w-full">
-          <div className={`max-w-xl flex flex-col ${heroAlignmentClass}`}>
-            <div className="inline-flex items-center gap-2 mb-4">
-              <span className="w-8 h-[3px] bg-[var(--brand-accent)]" />
-              <span className="text-xs md:text-sm font-bold tracking-widest text-white/90 uppercase">
+        <div
+          className={`relative z-10 mx-auto flex w-full max-w-7xl px-6 py-24 md:px-10 lg:px-12 lg:py-32 ${heroPositionClass}`}
+        >
+          <div
+            className={`flex w-full max-w-2xl flex-col ${heroContentAlignClass} ${
+              activeCampaign
+                ? "rounded-3xl border border-white/15 bg-black/35 p-5 shadow-[0_24px_80px_rgba(0,0,0,.35)] backdrop-blur-md sm:p-8 lg:p-10"
+                : ""
+            }`}
+          >
+            <div className="mb-5 inline-flex items-center gap-2.5">
+              <span className="h-px w-9 bg-[var(--brand-accent)]" />
+              <span className="text-[11px] font-black uppercase tracking-[0.24em] text-white/85 sm:text-xs">
                 {storefront?.settings?.storeName || "Brand Zone"}
               </span>
             </div>
 
-            {activeCampaign?.discountLabel && (
-              <span className="mb-4 inline-flex rounded-sm bg-[var(--brand-accent)] px-3 py-1 text-xs font-black uppercase tracking-wider text-[#111111]">
-                {activeCampaign.discountLabel}
-              </span>
+            {activeCampaign && (
+              <>
+                <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-white/80 sm:text-[10px]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)] shadow-[0_0_12px_var(--brand-accent)]" />
+                  {activeCampaign.campaignName || "Featured campaign"}
+                </span>
+                <div className="mb-6 flex w-full max-w-sm items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-3 backdrop-blur-md sm:mb-7 sm:gap-4 sm:p-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-accent)] text-[#111111] shadow-lg shadow-black/20 sm:h-14 sm:w-14">
+                    <Sparkles className="h-5 w-5 sm:h-6 sm:w-6" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[9px] font-black uppercase tracking-[0.2em] text-white/65 sm:text-[10px]">
+                      Limited-time offer
+                    </span>
+                    <span className="mt-0.5 block text-base font-black uppercase tracking-wide text-[var(--brand-accent)] sm:text-lg">
+                      {activeCampaign.discountLabel || "Shop the campaign"}
+                    </span>
+                  </span>
+                </div>
+              </>
             )}
 
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black uppercase tracking-tight leading-[0.95]">
+            <h1 className="max-w-3xl text-balance text-5xl font-black uppercase leading-[0.88] tracking-[-0.055em] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)] sm:text-7xl md:text-8xl lg:text-[6.5rem]">
               {heroHeading ? (
                 heroHeading
               ) : (
@@ -199,40 +242,44 @@ function Home() {
             </h1>
 
             {heroSubtitle && (
-              <p className="mt-6 text-base md:text-lg text-white/80 font-normal leading-relaxed max-w-md">
+              <p className="mt-6 max-w-lg text-sm font-medium leading-relaxed text-white/80 drop-shadow sm:mt-7 sm:text-lg">
                 {heroSubtitle}
               </p>
             )}
 
             {heroCtaText && (
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="mt-8 flex flex-wrap items-center gap-4 sm:mt-10">
                 <a
                   href={heroCtaUrl}
                   target={/^https?:\/\//i.test(heroCtaUrl) ? "_blank" : undefined}
                   rel={/^https?:\/\//i.test(heroCtaUrl) ? "noopener noreferrer" : undefined}
-                  className="inline-flex items-center gap-2 bg-[#FFD000] text-[#111111] px-7 py-3.5 text-xs font-black uppercase tracking-widest rounded-full hover:bg-white hover:text-black transition-all duration-200 shadow-lg shadow-black/30"
+                  className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#FFD000] py-1.5 pl-4 pr-1.5 text-[10px] font-black uppercase tracking-[0.08em] text-[#111111] shadow-[0_12px_35px_rgba(0,0,0,.3)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(0,0,0,.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:min-h-14 sm:gap-4 sm:pl-8 sm:pr-2 sm:text-xs sm:tracking-[0.14em]"
                   style={{
                     backgroundColor: "var(--button-background)",
                     color: "var(--button-text)",
                   }}
                 >
-                  <span>{heroCtaText}</span>
-                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                  <span className="whitespace-nowrap">{heroCtaText}</span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/10 transition group-hover:bg-black/15 sm:h-11 sm:w-11">
+                    <ArrowRight className="h-4 w-4 stroke-[2.5] transition-transform group-hover:translate-x-0.5" />
+                  </span>
                 </a>
               </div>
             )}
           </div>
         </div>
 
-        <div className="absolute bottom-8 right-8 z-20 flex items-center gap-3">
-          <span className="mr-1 text-xs font-bold tracking-wider text-white/80">
-            {activeSlideIndex + 1} / {slideCount}
+        <div className="absolute bottom-5 right-5 z-20 flex items-center gap-2 rounded-full border border-white/15 bg-black/35 p-1.5 pl-4 shadow-lg backdrop-blur-md sm:bottom-8 sm:right-8 sm:gap-3 sm:p-2 sm:pl-5">
+          <span className="mr-1 text-[10px] font-black tracking-[0.16em] text-white/80 sm:text-xs">
+            <span className="text-white">{String(activeSlideIndex + 1).padStart(2, "0")}</span>
+            <span className="mx-1.5 text-white/40">/</span>
+            {String(slideCount).padStart(2, "0")}
           </span>
           <button
             type="button"
             aria-label="Previous hero slide"
             onClick={() => setHeroSlideIndex((index) => (index - 1 + slideCount) % slideCount)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white backdrop-blur transition-colors hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[#111111]"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-11 sm:w-11"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -240,7 +287,7 @@ function Home() {
             type="button"
             aria-label="Next hero slide"
             onClick={() => setHeroSlideIndex((index) => (index + 1) % slideCount)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white backdrop-blur transition-colors hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[#111111]"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-11 sm:w-11"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
