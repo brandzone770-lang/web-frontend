@@ -5,7 +5,8 @@ import { formatPrice } from "@/lib/catalog";
 import { Trash2, Share2, Check } from "lucide-react";
 import { useStorefrontData } from "@/lib/storefront-state";
 import { calculateDeliveryFee } from "@/lib/delivery";
-import { useState } from "react";
+import { takeCartFlowMessage } from "@/lib/pending-cart-item";
+import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Cart — Brand Zone" }] }),
@@ -18,6 +19,12 @@ function CartPage() {
   const { data: storefront, error: settingsError } = useStorefrontData();
   const storeSettings = storefront?.settings ?? null;
   const [copied, setCopied] = useState(false);
+  const [cartNotice, setCartNotice] = useState("");
+
+  useEffect(() => {
+    const message = takeCartFlowMessage();
+    if (message) setCartNotice(message);
+  }, []);
 
   const itemCount = cart.items.reduce((total, item) => total + item.quantity, 0);
   const delivery = calculateDeliveryFee(cart.subtotal, itemCount, storeSettings);
@@ -72,6 +79,12 @@ function CartPage() {
             {copied ? "Link Copied" : "Share Bag"}
           </button>
         </div>
+
+        {cartNotice && (
+          <p role="status" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            {cartNotice}
+          </p>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
           <div className="lg:col-span-2 space-y-4">
