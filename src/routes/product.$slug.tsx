@@ -44,13 +44,25 @@ export const Route = createFileRoute("/product/$slug")({
       related,
     };
   },
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, params }) => ({
     links: loaderData
-      ? [{ rel: "canonical", href: `https://www.brand-zone.lk/product/${loaderData.product.slug}` }]
+      ? [{ rel: "canonical", href: `https://www.brand-zone.lk/product/${loaderData.product.slug || params.slug}` }]
       : [],
     meta: [
-      { title: `${loaderData?.product.name ?? "Product"} — Brand Zone` },
-      { name: "description", content: loaderData?.product.description ?? "" },
+      { title: `${loaderData?.product.name ?? "Product"} — Brand Zone Sri Lanka` },
+      {
+        name: "description",
+        content:
+          loaderData?.product.description ||
+          `Buy ${loaderData?.product.name ?? "clothing"} online at Brand Zone Sri Lanka with islandwide delivery.`,
+      },
+      { property: "og:title", content: `${loaderData?.product.name ?? "Product"} — Brand Zone` },
+      { property: "og:description", content: loaderData?.product.description ?? "" },
+      { property: "og:type", content: "product" },
+      {
+        property: "og:url",
+        content: `https://www.brand-zone.lk/product/${loaderData?.product.slug || params.slug}`,
+      },
       { property: "og:image", content: loaderData?.product.img ?? "" },
     ],
   }),
@@ -175,6 +187,37 @@ function ProductPage() {
 
   return (
     <PageShell>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: product.name,
+            image: product.gallery?.length ? product.gallery : [product.img],
+            description: product.description,
+            sku: product.id,
+            brand: { "@type": "Brand", name: "Brand Zone" },
+            offers: {
+              "@type": "Offer",
+              url: `https://www.brand-zone.lk/product/${product.slug}`,
+              priceCurrency: "LKR",
+              price: product.price,
+              availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+              itemCondition: "https://schema.org/NewCondition",
+            },
+            ...(product.reviewCount > 0
+              ? {
+                  aggregateRating: {
+                    "@type": "AggregateRating",
+                    ratingValue: product.rating,
+                    reviewCount: product.reviewCount,
+                  },
+                }
+              : {}),
+          }),
+        }}
+      />
       <div className="max-w-7xl mx-auto px-6 md:px-8 py-8 md:py-14">
         {/* Breadcrumb Navigation */}
         <nav className="text-xs font-display font-bold uppercase tracking-widest text-neutral-400 flex items-center gap-2 mb-8 flex-wrap">

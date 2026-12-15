@@ -55,13 +55,65 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+const STORE_JSON_LD = [
+  {
+    "@context": "https://schema.org",
+    "@type": "ClothingStore",
+    name: "Brand Zone",
+    url: "https://www.brand-zone.lk",
+    logo: "https://www.brand-zone.lk/brand-logo.png",
+    image: "https://www.brand-zone.lk/images/brandzone-hero.webp",
+    telephone: "+94760121943",
+    email: "hello@brandzone.lk",
+    priceRange: "LKR",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "74/3/3, Makola South",
+      addressLocality: "Makola",
+      addressRegion: "Western Province",
+      addressCountry: "LK",
+    },
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        opens: "10:00",
+        closes: "21:00",
+      },
+    ],
+    sameAs: [
+      "https://web.facebook.com/profile.php?id=100063809161220",
+      "https://www.instagram.com/brand.zone87/",
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Brand Zone",
+    url: "https://www.brand-zone.lk",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: "https://www.brand-zone.lk/new-arrivals?q={search_term_string}",
+      "query-input": "required name=search_term_string",
+    },
+  },
+];
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Brand Zone — Streetwear & Clothing in Makola, Sri Lanka" },
-      { name: "description", content: "Discover curated streetwear, clothing, shoes, and everyday essentials at Brand Zone in Makola, Sri Lanka." },
+      {
+        name: "description",
+        content:
+          "Shop Brand Zone at 74/3/3, Makola South, Makola, Sri Lanka. Streetwear, oversized tees, polos, hoodies, denim & essentials for men, women & kids with islandwide delivery.",
+      },
+      { property: "og:site_name", content: "Brand Zone" },
+      { property: "og:type", content: "website" },
+      { property: "og:locale", content: "en_LK" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "icon", type: "image/png", sizes: "512x512", href: "/favicon.png" },
@@ -79,7 +131,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <head><HeadContent /></head>
+      <head>
+        <HeadContent />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(STORE_JSON_LD) }}
+        />
+      </head>
       <body>{children}<Scripts /></body>
     </html>
   );

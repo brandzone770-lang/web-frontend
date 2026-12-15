@@ -29,14 +29,16 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Brand Zone is a clothing and streetwear store in Makola, Sri Lanka. Explore modern streetwear, denim, tees, shoes, and everyday essentials. Open daily until 9 PM.",
+          "Shop Brand Zone at 74/3/3, Makola South, Makola, Sri Lanka. Modern streetwear, oversized tees, polos, hoodies, denim, shoes & essentials with islandwide delivery.",
       },
-      { property: "og:title", content: "Brand Zone — Wear Your Attitude" },
+      { property: "og:title", content: "Brand Zone — Streetwear & Modern Fashion in Makola, Sri Lanka" },
       {
         property: "og:description",
-        content: "Curated streetwear and essentials in Makola, Sri Lanka.",
+        content:
+          "Curated streetwear & everyday essentials for Men, Women, and Kids in Makola, Sri Lanka with islandwide delivery.",
       },
-      { property: "og:image", content: "/images/brandzone-hero.webp" },
+      { property: "og:url", content: "https://www.brand-zone.lk/" },
+      { property: "og:image", content: "https://www.brand-zone.lk/images/brandzone-hero.webp" },
     ],
   }),
   component: Home,

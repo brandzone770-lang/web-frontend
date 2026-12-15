@@ -3,6 +3,7 @@ import { SiteNav, SiteFooter } from "@/components/site-chrome";
 import { useStorefrontData } from "@/lib/storefront-state";
 import { isAnnouncementVisible } from "@/lib/storefront";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { DecemberSnow } from "@/components/december-snow";
 
 export function PageShell({ children }: { children: ReactNode }) {
   const { data: storefront } = useStorefrontData();
@@ -20,6 +21,7 @@ export function PageShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-white text-[#111111] flex flex-col font-sans selection:bg-[#FFD000] selection:text-[#111111]">
+      <DecemberSnow />
       {announcement && isAnnouncementVisible(announcement) && (
         <div
           className="relative overflow-hidden px-4 py-2.5 text-center font-display tracking-wide"

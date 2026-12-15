@@ -1,5 +1,20 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /adminProducts
+Disallow: /adminOrder
+Disallow: /adminCustomer
+Disallow: /adminInventry
+Disallow: /adminAnalytics
+Disallow: /adminPromo
+Disallow: /adminSettings
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+Disallow: /wishlist
+Disallow: /order-confirmation
+Disallow: /login
+Disallow: /register
 
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 
