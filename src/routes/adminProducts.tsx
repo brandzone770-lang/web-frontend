@@ -32,6 +32,12 @@ import {
 } from "lucide-react";
 import { CloudinaryImageUpload, type UploadedImage } from "@/components/admin-image-upload";
 import { deleteCloudinaryImages, uploadCloudinaryImage } from "@/lib/cloudinary";
+import {
+  STANDARD_COLORS,
+  STANDARD_SIZES,
+  normalizeStandardColor,
+  normalizeStandardSize,
+} from "@/lib/variant-standards";
 
 export const Route = createFileRoute("/adminProducts")({
   head: () => ({ meta: [{ title: "Admin Products — Brand Zone" }] }),
@@ -2406,6 +2412,23 @@ export default function App() {
                 value={sizeGuideImage}
                 onChange={setSizeGuideImage}
               />
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-white/80">
+                  Size Guide Table
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSizeGuideRows((previous) => [
+                      ...previous,
+                      { size: "", chest: "", waist: "", hip: "" },
+                    ])
+                  }
+                  className="rounded border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase text-white hover:bg-white/20"
+                >
+                  + Add Size Row
+                </button>
+              </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[520px] text-left text-xs">
                   <thead className="uppercase text-[10px] text-[#777777]">
@@ -2456,6 +2479,54 @@ export default function App() {
                 </table>
               </div>
             </div>
+            <div className="mb-3 rounded border border-[#E5E5E0] bg-[#F5F5F2] p-3">
+              <div className="mb-2">
+                <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#555550] mb-1.5">
+                  Standard Sizes (tap to pick)
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {STANDARD_SIZES.map((sz) => (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => setVariantSizeDraft(sz)}
+                      className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${
+                        variantSizeDraft.trim().toLowerCase() === sz.toLowerCase()
+                          ? "border-[#111111] bg-[#111111] text-[#FFD000]"
+                          : "border-[#D4D4CD] bg-white text-[#111111] hover:border-[#111111]"
+                      }`}
+                    >
+                      {sz}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#555550] mb-1.5">
+                  Standard Colours (tap to pick)
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {STANDARD_COLORS.map((clr) => (
+                    <button
+                      key={clr.name}
+                      type="button"
+                      onClick={() => setVariantColorDraft(clr.name)}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${
+                        variantColorDraft.trim().toLowerCase() === clr.name.toLowerCase()
+                          ? "border-[#111111] bg-[#111111] text-[#FFD000]"
+                          : "border-[#D4D4CD] bg-white text-[#111111] hover:border-[#111111]"
+                      }`}
+                    >
+                      <span
+                        className="h-2.5 w-2.5 rounded-full border border-black/25"
+                        style={{ backgroundColor: clr.hex }}
+                      />
+                      {clr.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
             <div className="mb-4 grid grid-cols-1 gap-2 rounded border border-[#E5E5E0] bg-[#111111] p-3 sm:grid-cols-[1fr_1fr_auto]">
               <input
                 value={variantSizeDraft}
@@ -2472,8 +2543,8 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  const size = variantSizeDraft.trim();
-                  const color = variantColorDraft.trim();
+                  const size = normalizeStandardSize(variantSizeDraft, "");
+                  const color = normalizeStandardColor(variantColorDraft, "");
                   if (!size || !color) {
                     showToast("Enter both a size and a colour.");
                     return;
