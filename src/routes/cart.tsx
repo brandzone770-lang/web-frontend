@@ -24,7 +24,8 @@ function CartPage() {
   useEffect(() => {
     const message = takeCartFlowMessage();
     if (message) setCartNotice(message);
-  }, []);
+    void cart.refreshCatalog();
+  }, [cart.refreshCatalog]);
 
   const itemCount = cart.items.reduce((total, item) => total + item.quantity, 0);
   const delivery = calculateDeliveryFee(cart.subtotal, itemCount, storeSettings);
@@ -90,7 +91,30 @@ function CartPage() {
           <div className="lg:col-span-2 space-y-4">
             {cart.items.map((item) => {
               const p = products[item.productId];
-              if (!p) return null;
+              if (!p) {
+                return (
+                  <div
+                    key={`${item.productId}-${item.size}-${item.color}`}
+                    className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-amber-50 border border-amber-200"
+                  >
+                    <div>
+                      <p className="text-sm font-display font-bold uppercase text-amber-950">
+                        Product no longer available
+                      </p>
+                      <p className="text-xs text-amber-800 mt-1">
+                        {item.size} · {item.color} · Qty {item.quantity} (removed or inactive on store)
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void cart.remove(item.productId, item.size, item.color)}
+                      className="text-xs font-display font-bold uppercase tracking-wider px-4 py-2 rounded-full bg-white border border-amber-300 text-amber-950 hover:bg-amber-100 cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                );
+              }
               return (
                 <div
                   key={`${item.productId}-${item.size}-${item.color}`}

@@ -96,29 +96,29 @@ export function GoogleAuthButton({
   const rememberRef = useRef(remember);
   rememberRef.current = remember;
 
+  const loginWithGoogleRef = useRef(loginWithGoogle);
+  loginWithGoogleRef.current = loginWithGoogle;
+
   const onSuccessRef = useRef(onSuccess);
   onSuccessRef.current = onSuccess;
 
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
 
-  const handleCredential = useCallback(
-    async (credential: string) => {
-      try {
-        setLoading(true);
-        onErrorRef.current?.("");
-        await loginWithGoogle(credential, rememberRef.current);
-        onSuccessRef.current?.();
-      } catch (err) {
-        const message =
-          err instanceof Error ? err.message : "Google authentication failed";
-        onErrorRef.current?.(message);
-      } finally {
-        setLoading(false);
-      }
-    },
-    [loginWithGoogle],
-  );
+  const handleCredential = useCallback(async (credential: string) => {
+    try {
+      setLoading(true);
+      onErrorRef.current?.("");
+      await loginWithGoogleRef.current(credential, rememberRef.current);
+      onSuccessRef.current?.();
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Google authentication failed";
+      onErrorRef.current?.(message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (!googleClientId) {
@@ -170,14 +170,14 @@ export function GoogleAuthButton({
         if (isMounted) {
           const message =
             error instanceof Error ? error.message : "Google sign-in script error";
-          onError?.(message);
+          onErrorRef.current?.(message);
         }
       });
 
     return () => {
       isMounted = false;
     };
-  }, [handleCredential, mode, onError]);
+  }, [handleCredential, mode]);
 
   // If Google Client ID is configured and we render the official button
   if (configured) {

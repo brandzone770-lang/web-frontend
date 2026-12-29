@@ -76,7 +76,8 @@ function CheckoutPage() {
   useEffect(() => {
     const message = takeCartFlowMessage();
     if (message) setCartNotice(message);
-  }, []);
+    void cart.refreshCatalog();
+  }, [cart.refreshCatalog]);
 
   useEffect(() => {
     if (cart.isLoading) return;
@@ -101,6 +102,8 @@ function CheckoutPage() {
 
   const minimumOrderValue = storeSettings?.minimumOrderValue ?? Number.POSITIVE_INFINITY;
   const itemCount = cart.items.reduce((total, item) => total + item.quantity, 0);
+  const unavailableItems = cart.items.filter((item) => !cart.products[item.productId]);
+  const hasUnavailableItems = cart.catalogLoaded && unavailableItems.length > 0;
   const delivery = calculateDeliveryFee(subtotal, itemCount, storeSettings);
   const belowMinimumOrder = subtotal < minimumOrderValue;
 
@@ -245,6 +248,24 @@ function CheckoutPage() {
         {error && (
           <div className="mb-8 p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
             {error}
+          </div>
+        )}
+
+        {hasUnavailableItems && (
+          <div className="mb-8 p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950 flex flex-wrap items-center justify-between gap-3">
+            <span>One or more items in your bag are no longer active on the store. Remove unavailable items before placing an order.</span>
+            <button
+              type="button"
+              onClick={async () => {
+                for (const item of unavailableItems) {
+                  await cart.remove(item.productId, item.size, item.color);
+                }
+                setError("");
+              }}
+              className="px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-display font-bold uppercase tracking-wider cursor-pointer"
+            >
+              Remove Unavailable Items
+            </button>
           </div>
         )}
 
@@ -449,7 +470,7 @@ function CheckoutPage() {
 
             <button
               type="submit"
-              disabled={submitting || cart.items.length === 0 || !storeSettings || Boolean(storefrontError) || belowMinimumOrder}
+              disabled={submitting || cart.items.length === 0 || hasUnavailableItems || !storeSettings || Boolean(storefrontError) || belowMinimumOrder}
               className="w-full mt-6 bg-[#FFD000] text-[#111111] py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all duration-200 shadow-sm disabled:opacity-50 cursor-pointer"
             >
               {submitting ? "Placing Order..." : "Confirm & Place Order"}

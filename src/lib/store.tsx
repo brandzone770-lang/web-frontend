@@ -514,6 +514,8 @@ type CartState = {
   items: CartItem[];
   products: Record<string, Product>;
   isLoading: boolean;
+  catalogLoaded: boolean;
+  refreshCatalog: () => Promise<void>;
   add: (item: CartItem) => Promise<void>;
   remove: (productId: string, size: string, color: string) => Promise<void>;
   setQty: (
@@ -544,33 +546,36 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const [items, setItems] = useState<CartItem[]>([]);
   const [products, setProducts] = useState<Record<string, Product>>({});
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
   const isLoading = authLoading || (user !== null && loadedUserId !== user.id);
 
-  useEffect(() => {
+  const refreshCatalog = useCallback(async () => {
     if (!user) {
       setProducts({});
+      setCatalogLoaded(false);
       return;
     }
 
-    const loadProducts = async () => {
-      try {
-        const productList = await getProducts();
+    try {
+      const productList = await getProducts();
 
-        const productMap: Record<string, Product> = {};
+      const productMap: Record<string, Product> = {};
 
-        for (const product of productList) {
-          productMap[product.id] = product;
-        }
-
-        setProducts(productMap);
-      } catch (error) {
-        console.error("Failed to load products for cart:", error);
+      for (const product of productList) {
+        productMap[product.id] = product;
       }
-    };
 
-    void loadProducts();
+      setProducts(productMap);
+      setCatalogLoaded(true);
+    } catch (error) {
+      console.error("Failed to load products for cart:", error);
+    }
   }, [user]);
+
+  useEffect(() => {
+    void refreshCatalog();
+  }, [refreshCatalog]);
 
   const loadCart = useCallback(async () => {
     if (authLoading) return;
@@ -733,6 +738,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         items,
         products,
         isLoading,
+        catalogLoaded,
+        refreshCatalog,
         add,
         remove,
         setQty,
