@@ -19,10 +19,10 @@ import {
 import { useCart, useAuth, useWishlist } from "@/lib/store";
 import { api } from "@/lib/api";
 import { getCategories, type Category } from "@/lib/categories";
-import { COLLECTIONS, formatPrice, type Product } from "@/lib/catalog";
+import { formatPrice, type Product } from "@/lib/catalog";
 import { getProducts } from "@/lib/products";
 import { useStorefrontData } from "@/lib/storefront-state";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 
 const FACEBOOK_URL = "https://web.facebook.com/profile.php?id=100063809161220";
@@ -39,11 +39,36 @@ export function SiteNav() {
 
   const [departments, setDepartments] = useState<Category[]>([]);
   const [departmentsOpen, setDepartmentsOpen] = useState(false);
+  const [mobileDepartmentsOpen, setMobileDepartmentsOpen] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchCatalog, setSearchCatalog] = useState<Product[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
-  const departmentsRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const hoverCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearHoverCloseTimer = useCallback(() => {
+    if (hoverCloseTimerRef.current) {
+      clearTimeout(hoverCloseTimerRef.current);
+      hoverCloseTimerRef.current = null;
+    }
+  }, []);
+
+  const openDepartmentsMenu = useCallback(() => {
+    clearHoverCloseTimer();
+    setDepartmentsOpen(true);
+  }, [clearHoverCloseTimer]);
+
+  const scheduleCloseDepartmentsMenu = useCallback(() => {
+    clearHoverCloseTimer();
+    hoverCloseTimerRef.current = setTimeout(() => {
+      setDepartmentsOpen(false);
+    }, 130);
+  }, [clearHoverCloseTimer]);
+
+  useEffect(() => {
+    return () => clearHoverCloseTimer();
+  }, [clearHoverCloseTimer]);
 
   useEffect(() => {
     getCategories()
@@ -54,7 +79,7 @@ export function SiteNav() {
   useEffect(() => {
     if (!departmentsOpen) return;
     const handlePointerDown = (event: MouseEvent) => {
-      if (departmentsRef.current && !departmentsRef.current.contains(event.target as Node)) {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
         setDepartmentsOpen(false);
       }
     };
@@ -102,20 +127,53 @@ export function SiteNav() {
       .slice(0, 5);
   }, [searchCatalog, searchQuery]);
 
-  const departmentColumns = useMemo(() => {
+  const departmentCards = useMemo(() => {
     const defs = [
-      { slug: "men" as const, title: "Men's Floor", route: "/men" as const, categoryRoute: "/men/$category" as const },
-      { slug: "women" as const, title: "Women's Atelier", route: "/women" as const, categoryRoute: "/women/$category" as const },
-      { slug: "kids" as const, title: "Little Citizens", route: "/kids" as const, categoryRoute: "/kids/$category" as const },
+      {
+        slug: "men" as const,
+        title: "MEN",
+        subtitle: "Men's Floor",
+        description: "Explore Men's Wear",
+        cta: "SHOP MEN",
+        route: "/men" as const,
+        fallbackImg: "/images/mens-floor.webp",
+        alt: "Men's Floor fashion and streetwear collection",
+      },
+      {
+        slug: "women" as const,
+        title: "WOMEN",
+        subtitle: "Women's Atelier",
+        description: "Explore Women's Wear",
+        cta: "SHOP WOMEN",
+        route: "/women" as const,
+        fallbackImg: "/images/womens-atelier.webp",
+        alt: "Women's Atelier fashion collection",
+      },
+      {
+        slug: "kids" as const,
+        title: "KIDS",
+        subtitle: "Little Citizens",
+        description: "Explore Kids' Wear",
+        cta: "SHOP KIDS",
+        route: "/kids" as const,
+        fallbackImg: "/images/little-citizens.webp",
+        alt: "Little Citizens children's fashion collection",
+      },
     ];
     return defs.map((def) => {
-      const found = departments.find((d) => d.slug === def.slug);
+      const matched = departments.find((d) => d.slug === def.slug);
       return {
         ...def,
-        subcategories: (found?.children ?? []).filter((c) => c.active !== false).slice(0, 5),
+        image: matched?.image || def.fallbackImg,
       };
     });
   }, [departments]);
+
+  const trendingLinks = [
+    { label: "DENIM", slug: "premium-denim" },
+    { label: "CARGO", slug: "cargo-essentials" },
+    { label: "OVERSIZED TEES", slug: "heavyweight-tees" },
+  ] as const;
 
   const facebookUrl = getExternalUrl(settings?.facebookUrl, FACEBOOK_URL);
   const instagramUrl = getExternalUrl(settings?.instagramUrl, INSTAGRAM_URL);
@@ -167,10 +225,13 @@ export function SiteNav() {
       </div>
 
       {/* Main Sticky Navbar */}
-      <nav className="site-header sticky top-0 z-50 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E5E5E0]">
-        <div className="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between">
+      <nav
+        ref={navRef}
+        className="site-header sticky top-0 z-50 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E5E5E5]"
+      >
+        <div className="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between gap-4">
           {/* Brand Logo */}
-          <Link to="/" className="inline-flex items-center group">
+          <Link to="/" className="inline-flex items-center group shrink-0">
             <BrandLogo
               variant="light"
               size="default"
@@ -180,106 +241,46 @@ export function SiteNav() {
           </Link>
 
           {/* Center Navigation Links */}
-          <div className="hidden lg:flex items-center gap-8 text-[13px] font-bold uppercase tracking-wider text-[#111111]">
+          <div className="hidden lg:flex items-center gap-6 xl:gap-8 text-[12px] xl:text-[13px] font-bold uppercase tracking-wider text-[#111111] whitespace-nowrap">
             <Link to="/" className="relative py-2 hover:text-black transition-colors">
               {({ isActive }) => (
                 <>
                   <span>Home</span>
                   {isActive && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#FFD000] rounded-full" />
+                    <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#FDC600] rounded-full" />
                   )}
                 </>
               )}
             </Link>
 
-            {/* Departments Mega-Menu Dropdown */}
+            {/* Shop By Department Trigger */}
             <div
-              ref={departmentsRef}
-              className="relative py-2 group"
-              onMouseEnter={() => setDepartmentsOpen(true)}
-              onMouseLeave={() => setDepartmentsOpen(false)}
+              className="relative py-2"
+              onMouseEnter={openDepartmentsMenu}
+              onMouseLeave={scheduleCloseDepartmentsMenu}
             >
               <button
                 type="button"
                 aria-expanded={departmentsOpen}
                 aria-haspopup="true"
-                onClick={() => setDepartmentsOpen((open) => !open)}
-                className="inline-flex items-center gap-1 hover:text-black transition-colors uppercase cursor-pointer"
+                onClick={() => {
+                  clearHoverCloseTimer();
+                  setDepartmentsOpen((open) => !open);
+                }}
+                className={`inline-flex items-center gap-1.5 hover:text-black transition-colors uppercase cursor-pointer py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-xs ${
+                  departmentsOpen ? "text-[#111111]" : ""
+                }`}
               >
-                <span>Departments</span>
+                <span>Shop By Department</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 opacity-60 transition-transform duration-200 ${
+                  className={`w-3.5 h-3.5 opacity-70 transition-transform duration-200 ${
                     departmentsOpen ? "rotate-180" : ""
                   }`}
+                  aria-hidden="true"
                 />
               </button>
-
               {departmentsOpen && (
-                <div className="absolute top-full left-0 mt-1 w-[min(640px,90vw)] bg-white border border-[#E5E5E5] shadow-2xl rounded-xl p-6 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                  <div className="grid grid-cols-3 gap-6">
-                    {departmentColumns.map((col) => (
-                      <div key={col.slug} className="space-y-2.5">
-                        <Link
-                          to={col.route}
-                          onClick={() => setDepartmentsOpen(false)}
-                          className="block text-xs font-black uppercase tracking-wider text-[#101010] pb-2 border-b border-[#E5E5E5] hover:text-[#595959] transition-colors"
-                        >
-                          {col.title}
-                        </Link>
-                        <ul className="space-y-1.5">
-                          {col.subcategories.length > 0 ? (
-                            col.subcategories.map((sub) => (
-                              <li key={sub.id}>
-                                <Link
-                                  to={col.categoryRoute}
-                                  params={{ category: sub.slug }}
-                                  onClick={() => setDepartmentsOpen(false)}
-                                  className="block py-1 text-xs font-semibold normal-case text-[#595959] hover:text-[#101010] transition-colors"
-                                >
-                                  {sub.name}
-                                </Link>
-                              </li>
-                            ))
-                          ) : (
-                            <li>
-                              <Link
-                                to={col.route}
-                                onClick={() => setDepartmentsOpen(false)}
-                                className="block py-1 text-xs font-semibold normal-case text-[#595959] hover:text-[#101010] transition-colors"
-                              >
-                                Explore {col.title}
-                              </Link>
-                            </li>
-                          )}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-5 pt-4 border-t border-[#E5E5E5] flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-4">
-                      {COLLECTIONS.slice(0, 3).map((c) => (
-                        <Link
-                          key={c.slug}
-                          to="/collections/$slug"
-                          params={{ slug: c.slug }}
-                          onClick={() => setDepartmentsOpen(false)}
-                          className="text-[11px] font-bold uppercase tracking-wider text-[#595959] hover:text-[#101010] transition-colors"
-                        >
-                          {c.name}
-                        </Link>
-                      ))}
-                    </div>
-                    <Link
-                      to="/new-arrivals"
-                      onClick={() => setDepartmentsOpen(false)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-[11px] font-black uppercase tracking-wider text-[#101010] bg-[#FDC600] rounded-full hover:bg-[#101010] hover:text-white transition-colors"
-                    >
-                      <span>All New Arrivals</span>
-                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
+                <span className="absolute bottom-1 left-0 right-0 h-[3px] bg-[#FDC600] rounded-full" />
               )}
             </div>
 
@@ -378,58 +379,111 @@ export function SiteNav() {
               </SheetTrigger>
               <SheetContent
                 side="right"
-                className="w-[min(320px,calc(100vw-1rem))] bg-[#FFFFFF] border-l border-[#E5E5E0] p-0 flex flex-col justify-between"
+                className="w-[min(420px,calc(100vw-1rem))] sm:max-w-[420px] bg-[#FFFFFF] border-l border-[#E5E5E5] p-0 flex flex-col justify-between"
               >
                 <div className="flex flex-col h-full">
-                  <div className="p-6 border-b border-[#E5E5E0]">
+                  <div className="p-6 border-b border-[#E5E5E5]">
                     <BrandLogo
                       variant="light"
                       size="default"
                       logoUrl={settings?.logoUrl}
                       storeName={settings?.storeName || "Brand Zone"}
                     />
-                    <p className="text-[11px] text-[#777777] mt-1.5 font-bold uppercase tracking-widest">
-                      Editorial Streetwear
+                    <p className="text-[11px] text-[#595959] mt-1.5 font-bold uppercase tracking-widest">
+                      Wear Your Attitude
                     </p>
                   </div>
 
-                  <div className="flex-1 p-6 flex flex-col gap-1 overflow-auto">
+                  <div className="flex-1 p-5 sm:p-6 flex flex-col gap-1 overflow-y-auto overflow-x-hidden">
                     <SheetClose asChild>
                       <Link
                         to="/"
-                        className="text-base font-bold uppercase tracking-wider text-[#111111] py-3 border-b border-[#E5E5E0] hover:text-[#FFD000] transition-colors"
+                        className="min-h-11 flex items-center text-base font-bold uppercase tracking-wider text-[#111111] py-2.5 border-b border-[#E5E5E5] hover:text-[#595959] transition-colors"
                       >
                         Home
                       </Link>
                     </SheetClose>
-                    <SheetClose asChild>
-                      <Link
-                        to="/men"
-                        className="text-base font-bold uppercase tracking-wider text-[#111111] py-3 border-b border-[#E5E5E0] hover:text-[#FFD000] transition-colors"
+
+                    {/* Expandable Shop By Department Section */}
+                    <div className="border-b border-[#E5E5E5] py-2">
+                      <button
+                        type="button"
+                        aria-expanded={mobileDepartmentsOpen}
+                        onClick={() => setMobileDepartmentsOpen((open) => !open)}
+                        className="w-full min-h-11 flex items-center justify-between text-base font-bold uppercase tracking-wider text-[#111111] cursor-pointer"
                       >
-                        Men's Floor
-                      </Link>
-                    </SheetClose>
-                    <SheetClose asChild>
-                      <Link
-                        to="/women"
-                        className="text-base font-bold uppercase tracking-wider text-[#111111] py-3 border-b border-[#E5E5E0] hover:text-[#FFD000] transition-colors"
-                      >
-                        Women's Atelier
-                      </Link>
-                    </SheetClose>
-                    <SheetClose asChild>
-                      <Link
-                        to="/kids"
-                        className="text-base font-bold uppercase tracking-wider text-[#111111] py-3 border-b border-[#E5E5E0] hover:text-[#FFD000] transition-colors"
-                      >
-                        Little Citizens
-                      </Link>
-                    </SheetClose>
+                        <span>Shop By Department</span>
+                        <ChevronDown
+                          className={`w-4 h-4 text-[#595959] transition-transform duration-200 ${
+                            mobileDepartmentsOpen ? "rotate-180" : ""
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      {mobileDepartmentsOpen && (
+                        <div className="pt-2 pb-3 space-y-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            {departmentCards.map((card) => (
+                              <SheetClose key={card.slug} asChild>
+                                <Link
+                                  to={card.route}
+                                  className="group flex items-center gap-3 rounded-xl bg-[#F5F4F0] border border-[#E5E5E5] p-2.5 hover:border-[#111111] transition-colors min-h-16"
+                                >
+                                  <img
+                                    src={card.image}
+                                    alt={card.alt}
+                                    className="w-12 h-14 rounded-lg object-cover shrink-0 bg-[#111111]"
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <p className="text-xs font-display font-black uppercase tracking-wider text-[#111111] leading-tight">
+                                      {card.title}
+                                    </p>
+                                    <p className="text-[11px] font-medium text-[#595959] truncate mt-0.5">
+                                      {card.subtitle}
+                                    </p>
+                                  </div>
+                                  <ArrowRight
+                                    className="w-4 h-4 text-[#111111] shrink-0 transition-transform group-hover:translate-x-0.5"
+                                    aria-hidden="true"
+                                  />
+                                </Link>
+                              </SheetClose>
+                            ))}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <span className="text-[10px] font-display font-black uppercase tracking-widest text-[#777777] mr-1">
+                              Trending:
+                            </span>
+                            {trendingLinks.map((t) => (
+                              <SheetClose key={t.slug} asChild>
+                                <Link
+                                  to="/collections/$slug"
+                                  params={{ slug: t.slug }}
+                                  className="inline-flex items-center min-h-9 px-3 py-1 rounded-full bg-white border border-[#E5E5E5] text-[11px] font-bold uppercase tracking-wider text-[#111111] hover:border-[#111111] transition-colors"
+                                >
+                                  {t.label}
+                                </Link>
+                              </SheetClose>
+                            ))}
+                            <SheetClose asChild>
+                              <Link
+                                to="/new-arrivals"
+                                className="inline-flex items-center min-h-9 px-3 py-1 rounded-full bg-[#FDC600] text-[11px] font-black uppercase tracking-wider text-[#111111]"
+                              >
+                                NEW
+                              </Link>
+                            </SheetClose>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
                     <SheetClose asChild>
                       <Link
                         to="/new-arrivals"
-                        className="text-base font-bold uppercase tracking-wider text-[#101010] py-3 border-b border-[#E5E5E5] hover:text-[#595959] transition-colors"
+                        className="min-h-11 flex items-center text-base font-bold uppercase tracking-wider text-[#111111] py-2.5 border-b border-[#E5E5E5] hover:text-[#595959] transition-colors"
                       >
                         New Arrivals
                       </Link>
@@ -437,7 +491,7 @@ export function SiteNav() {
                     <SheetClose asChild>
                       <Link
                         to="/collections"
-                        className="text-base font-bold uppercase tracking-wider text-[#101010] py-3 border-b border-[#E5E5E5] hover:text-[#595959] transition-colors"
+                        className="min-h-11 flex items-center text-base font-bold uppercase tracking-wider text-[#111111] py-2.5 border-b border-[#E5E5E5] hover:text-[#595959] transition-colors"
                       >
                         Collections
                       </Link>
@@ -445,7 +499,7 @@ export function SiteNav() {
                     <SheetClose asChild>
                       <Link
                         to="/policies"
-                        className="text-base font-bold uppercase tracking-wider text-[#101010] py-3 border-b border-[#E5E5E5] hover:text-[#595959] transition-colors"
+                        className="min-h-11 flex items-center text-base font-bold uppercase tracking-wider text-[#111111] py-2.5 border-b border-[#E5E5E5] hover:text-[#595959] transition-colors"
                       >
                         Delivery & Policies
                       </Link>
@@ -453,7 +507,7 @@ export function SiteNav() {
                     <SheetClose asChild>
                       <Link
                         to="/contact"
-                        className="text-base font-bold uppercase tracking-wider text-[#101010] py-3 border-b border-[#E5E5E5] hover:text-[#595959] transition-colors"
+                        className="min-h-11 flex items-center text-base font-bold uppercase tracking-wider text-[#111111] py-2.5 border-b border-[#E5E5E5] hover:text-[#595959] transition-colors"
                       >
                         Contact & Store
                       </Link>
@@ -508,6 +562,107 @@ export function SiteNav() {
             </Sheet>
           </div>
         </div>
+
+        {/* Desktop Visual 3-Card Department Mega Menu */}
+        {departmentsOpen && (
+          <div
+            onMouseEnter={openDepartmentsMenu}
+            onMouseLeave={scheduleCloseDepartmentsMenu}
+            role="region"
+            aria-label="Shop By Department Mega Menu"
+            className="hidden lg:block absolute top-full left-0 right-0 z-50 bg-white border-b border-[#E5E5E5] shadow-[0_24px_60px_rgba(0,0,0,0.14)] animate-in fade-in slide-in-from-top-1 duration-150"
+          >
+            <div className="max-w-5xl mx-auto px-6 md:px-8 py-6">
+              {/* Mega Menu Header */}
+              <div className="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-[#E5E5E5]">
+                <p className="text-xs font-display font-black uppercase tracking-[0.2em] text-[#111111]">
+                  SHOP BY DEPARTMENT
+                </p>
+                <Link
+                  to="/collections"
+                  onClick={() => setDepartmentsOpen(false)}
+                  className="inline-flex items-center gap-1.5 text-xs font-display font-bold uppercase tracking-[0.18em] text-[#595959] hover:text-[#111111] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-xs"
+                >
+                  <span>EXPLORE OUR COLLECTIONS</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              {/* Three Equal-Width 3:4 Visual Department Cards */}
+              <div className="grid grid-cols-3 gap-5">
+                {departmentCards.map((card) => (
+                  <Link
+                    key={card.slug}
+                    to={card.route}
+                    onClick={() => setDepartmentsOpen(false)}
+                    className="group relative aspect-[3/4] max-h-[370px] w-full rounded-xl overflow-hidden bg-[#111111] block shadow-sm hover:shadow-xl transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+                  >
+                    <img
+                      src={card.image}
+                      alt={card.alt}
+                      className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent transition-opacity duration-300 group-hover:from-black/90" />
+
+                    <div className="absolute inset-x-0 bottom-0 p-5 flex flex-col justify-end">
+                      <span className="text-[10px] font-display font-bold uppercase tracking-[0.2em] text-[#FDC600] mb-1">
+                        {card.subtitle}
+                      </span>
+                      <h3 className="text-2xl font-display font-black uppercase tracking-tight text-white leading-none">
+                        {card.title}
+                      </h3>
+                      <p className="text-xs text-white/80 font-medium mt-1.5">
+                        {card.description}
+                      </p>
+                      <span className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-display font-black uppercase tracking-widest text-white group-hover:text-[#FDC600] transition-colors">
+                        <span>{card.cta}</span>
+                        <ArrowRight
+                          className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+
+              {/* Trending Categories Bar */}
+              <div className="mt-5 pt-4 border-t border-[#E5E5E5] flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  <span className="text-[11px] font-display font-black uppercase tracking-[0.18em] text-[#777777] mr-1">
+                    TRENDING:
+                  </span>
+                  {trendingLinks.map((t, index) => (
+                    <span key={t.slug} className="inline-flex items-center gap-3">
+                      <Link
+                        to="/collections/$slug"
+                        params={{ slug: t.slug }}
+                        onClick={() => setDepartmentsOpen(false)}
+                        className="text-xs font-display font-extrabold uppercase tracking-wider text-[#111111] hover:text-[#595959] underline-offset-4 hover:underline transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-xs"
+                      >
+                        {t.label}
+                      </Link>
+                      {index < trendingLinks.length - 1 && (
+                        <span className="text-[#E5E5E5]" aria-hidden="true">·</span>
+                      )}
+                    </span>
+                  ))}
+                </div>
+
+                <Link
+                  to="/new-arrivals"
+                  onClick={() => setDepartmentsOpen(false)}
+                  className="inline-flex items-center gap-2 text-xs font-display font-bold uppercase tracking-wider text-[#111111] hover:text-[#595959] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-xs"
+                >
+                  <span>LATEST DROPS</span>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FDC600] text-[#111111] text-[10px] font-display font-black uppercase tracking-wider">
+                    NEW
+                  </span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Expandable Search Bar with Backend Suggestions */}
         {searchOpen && (
