@@ -73,8 +73,9 @@ function CartPage() {
             </h1>
           </div>
           <button
+            type="button"
             onClick={share}
-            className="text-xs font-display font-bold uppercase tracking-wider flex items-center gap-2 text-neutral-500 hover:text-[#111111] transition-colors cursor-pointer"
+            className="min-h-11 px-2 text-xs font-display font-bold uppercase tracking-wider flex items-center gap-2 text-neutral-600 hover:text-[#111111] transition-colors cursor-pointer"
           >
             {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Share2 className="w-4 h-4" />}
             {copied ? "Link Copied" : "Share Bag"}
@@ -95,9 +96,9 @@ function CartPage() {
                 return (
                   <div
                     key={`${item.productId}-${item.size}-${item.color}`}
-                    className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-amber-50 border border-amber-200"
+                    className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-amber-50 border border-amber-200"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-sm font-display font-bold uppercase text-amber-950">
                         Product no longer available
                       </p>
@@ -108,7 +109,7 @@ function CartPage() {
                     <button
                       type="button"
                       onClick={() => void cart.remove(item.productId, item.size, item.color)}
-                      className="text-xs font-display font-bold uppercase tracking-wider px-4 py-2 rounded-full bg-white border border-amber-300 text-amber-950 hover:bg-amber-100 cursor-pointer"
+                      className="min-h-11 text-xs font-display font-bold uppercase tracking-wider px-4 py-2 rounded-full bg-white border border-amber-300 text-amber-950 hover:bg-amber-100 cursor-pointer"
                     >
                       Remove
                     </button>
@@ -123,22 +124,22 @@ function CartPage() {
                   <Link
                     to="/product/$slug"
                     params={{ slug: p.slug }}
-                    className="w-24 h-28 sm:w-28 sm:h-32 bg-[#F5F5F2] rounded-xl overflow-hidden shrink-0"
+                    className="w-20 h-24 sm:w-28 sm:h-32 bg-[#F5F5F2] rounded-xl overflow-hidden shrink-0"
                   >
                     <img src={p.img} alt={p.name} className="w-full h-full object-cover" />
                   </Link>
 
-                  <div className="min-w-0 flex-1 flex flex-col justify-between">
-                    <div className="flex min-w-0 justify-between items-start gap-3">
+                  <div className="min-w-0 flex-1 flex flex-col justify-between gap-2">
+                    <div className="flex flex-col sm:flex-row min-w-0 justify-between items-start gap-1 sm:gap-3">
                       <div className="min-w-0">
                         <Link
                           to="/product/$slug"
                           params={{ slug: p.slug }}
-                          className="break-words font-display font-black uppercase text-sm sm:text-base text-[#111111] hover:text-neutral-600 transition-colors line-clamp-1"
+                          className="break-words font-display font-black uppercase text-sm sm:text-base text-[#111111] hover:text-neutral-600 transition-colors line-clamp-2"
                         >
                           {p.name}
                         </Link>
-                        <p className="text-xs text-neutral-500 font-display font-bold uppercase tracking-wider mt-1">
+                        <p className="text-xs text-neutral-600 font-display font-bold uppercase tracking-wider mt-1">
                           Size {item.size} · {item.color}
                         </p>
                       </div>
@@ -147,20 +148,22 @@ function CartPage() {
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-neutral-100">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-neutral-100">
                       <div className="inline-flex items-center rounded-lg border border-neutral-200 bg-[#F5F5F2] text-xs">
                         <button
                           type="button"
+                          aria-label={`Decrease quantity for ${p.name}`}
                           onClick={() => cart.setQty(item.productId, item.size, item.color, item.quantity - 1)}
-                          className="px-3 py-1.5 font-bold hover:bg-neutral-200 rounded-l-lg transition-colors cursor-pointer"
+                          className="min-w-10 min-h-10 px-3 py-1.5 font-bold hover:bg-neutral-200 rounded-l-lg transition-colors cursor-pointer"
                         >
                           −
                         </button>
                         <span className="px-3 py-1.5 font-display font-bold">{item.quantity}</span>
                         <button
                           type="button"
+                          aria-label={`Increase quantity for ${p.name}`}
                           onClick={() => cart.setQty(item.productId, item.size, item.color, item.quantity + 1)}
-                          className="px-3 py-1.5 font-bold hover:bg-neutral-200 rounded-r-lg transition-colors cursor-pointer"
+                          className="min-w-10 min-h-10 px-3 py-1.5 font-bold hover:bg-neutral-200 rounded-r-lg transition-colors cursor-pointer"
                         >
                           +
                         </button>
@@ -168,9 +171,9 @@ function CartPage() {
                       <button
                         type="button"
                         onClick={() => cart.remove(item.productId, item.size, item.color)}
-                        className="text-xs font-display font-bold uppercase tracking-wider text-neutral-400 hover:text-red-600 flex items-center gap-1 transition-colors cursor-pointer"
+                        className="min-h-11 px-2 text-xs font-display font-bold uppercase tracking-wider text-neutral-600 hover:text-red-600 flex items-center gap-1 transition-colors cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" /> Remove
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Remove
                       </button>
                     </div>
                   </div>
@@ -179,14 +182,14 @@ function CartPage() {
             })}
           </div>
 
-          <aside className="rounded-2xl bg-[#F5F5F2] p-6 sm:p-8 border border-neutral-200/80 h-fit sticky top-24">
+          <aside className="rounded-2xl bg-[#F5F5F2] p-6 sm:p-8 border border-neutral-200/80 h-fit lg:sticky lg:top-24">
             <h2 className="text-xl font-display font-black uppercase tracking-tight mb-6 text-[#111111]">
               Order Summary
             </h2>
             <dl className="space-y-3.5 text-sm">
               {settingsError && <p className="text-xs text-red-600 font-bold" role="alert">{settingsError}</p>}
               {!storeSettings && !settingsError && (
-                <p className="text-xs text-neutral-500 font-bold" role="status">Loading delivery charges...</p>
+                <p className="text-xs text-neutral-600 font-bold" role="status">Loading delivery charges...</p>
               )}
               <div className="flex justify-between text-neutral-600">
                 <dt>Subtotal</dt>
@@ -203,7 +206,7 @@ function CartPage() {
                   Minimum order: {formatPrice(storeSettings.minimumOrderValue)}
                 </p>
               )}
-              <div className="flex justify-between text-neutral-400">
+              <div className="flex justify-between text-neutral-600">
                 <dt>Discount</dt>
                 <dd>—</dd>
               </div>
@@ -216,6 +219,7 @@ function CartPage() {
             <Link
               to="/checkout"
               aria-disabled={!storeSettings || Boolean(settingsError) || belowMinimumOrder}
+              tabIndex={!storeSettings || Boolean(settingsError) || belowMinimumOrder ? -1 : undefined}
               onClick={(event) => {
                 if (!storeSettings || settingsError || belowMinimumOrder) event.preventDefault();
               }}
@@ -227,7 +231,7 @@ function CartPage() {
             </Link>
             <Link
               to="/new-arrivals"
-              className="block text-center mt-4 text-xs font-display font-bold uppercase tracking-wider text-neutral-500 hover:text-[#111111] transition-colors"
+              className="flex min-h-11 items-center justify-center w-full text-center mt-3 text-xs font-display font-bold uppercase tracking-wider text-neutral-600 hover:text-[#111111] transition-colors"
             >
               Continue Shopping
             </Link>

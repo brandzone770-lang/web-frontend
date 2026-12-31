@@ -48,7 +48,7 @@ function ContactPage() {
 
       <section className="max-w-7xl mx-auto px-6 md:px-8 py-14 md:py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
         {/* Map Container */}
-        <div className="relative aspect-[4/3] lg:aspect-square w-full overflow-hidden rounded-2xl border border-neutral-200/80 bg-[#F5F5F2] shadow-xs">
+        <div className="relative aspect-[4/3] max-h-[420px] lg:max-h-none lg:aspect-square w-full overflow-hidden rounded-2xl border border-neutral-200/80 bg-[#F5F5F2] shadow-xs">
           <iframe
             title="Brand Zone Location on Google Maps"
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.334!2d79.9400832!3d6.9763233!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae257003d8b5b8f%3A0x6e00c4da1b0b9438!2sBRAND%20ZONE!5e0!3m2!1sen!2slk!4v1700000000000!5m2!1sen!2slk"
@@ -84,10 +84,10 @@ function ContactPage() {
               <div className="w-10 h-10 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center mb-3">
                 <Phone className="w-5 h-5" />
               </div>
-              <p className="text-[10px] font-display font-bold uppercase tracking-[0.25em] text-neutral-500">Phone Hotline</p>
+              <p className="text-xs font-display font-bold uppercase tracking-[0.2em] text-neutral-600">Phone Hotline</p>
               <a
                 href={`tel:${(storefront?.settings?.phone || "0760121943").replace(/\s+/g, "")}`}
-                className="font-display font-black text-lg text-[#111111] hover:text-neutral-600 mt-1 block"
+                className="font-display font-black text-lg text-[#111111] hover:text-neutral-600 py-1.5 inline-block"
               >
                 {storefront?.settings?.phone || "076 0121943"}
               </a>
@@ -97,8 +97,8 @@ function ContactPage() {
               <div className="w-10 h-10 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center mb-3">
                 <Mail className="w-5 h-5" />
               </div>
-              <p className="text-[10px] font-display font-bold uppercase tracking-[0.25em] text-neutral-500">Electronic Mail</p>
-              <a href="mailto:hello@brandzone.lk" className="font-display font-black text-base text-[#111111] hover:text-neutral-600 mt-1 block truncate">
+              <p className="text-xs font-display font-bold uppercase tracking-[0.2em] text-neutral-600">Electronic Mail</p>
+              <a href="mailto:hello@brandzone.lk" className="font-display font-black text-base text-[#111111] hover:text-neutral-600 py-1.5 inline-block break-all">
                 hello@brandzone.lk
               </a>
             </div>
@@ -114,7 +114,7 @@ function ContactPage() {
             </p>
 
             {success ? (
-              <div className="p-6 rounded-xl bg-white border border-neutral-200 text-center space-y-3">
+              <div role="status" className="p-6 rounded-xl bg-white border border-neutral-200 text-center space-y-3">
                 <div className="w-12 h-12 rounded-full bg-[#FFD000] text-[#111111] flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
@@ -127,7 +127,7 @@ function ContactPage() {
                 <button
                   type="button"
                   onClick={() => setSuccess(false)}
-                  className="mt-2 bg-[#111111] text-white px-6 py-2.5 rounded-full text-xs font-display font-bold uppercase tracking-wider hover:bg-neutral-800 transition-colors"
+                  className="mt-2 min-h-11 bg-[#111111] text-white px-6 py-2.5 rounded-full text-xs font-display font-bold uppercase tracking-wider hover:bg-neutral-800 transition-colors cursor-pointer"
                 >
                   Send Another
                 </button>
@@ -135,13 +135,15 @@ function ContactPage() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 {error && (
-                  <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+                  <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
                     {error}
                   </div>
                 )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <input
                     required
+                    aria-label="Full Name"
+                    autoComplete="name"
                     placeholder="Full Name *"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -150,6 +152,8 @@ function ContactPage() {
                   <input
                     required
                     type="email"
+                    aria-label="Email Address"
+                    autoComplete="email"
                     placeholder="Email Address *"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -157,6 +161,9 @@ function ContactPage() {
                   />
                 </div>
                 <input
+                  type="tel"
+                  aria-label="Phone Number"
+                  autoComplete="tel"
                   placeholder="Phone Number (Optional)"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -164,6 +171,7 @@ function ContactPage() {
                 />
                 <textarea
                   required
+                  aria-label="Your message or inquiry"
                   rows={4}
                   placeholder="Your message or inquiry *"
                   value={form.message}

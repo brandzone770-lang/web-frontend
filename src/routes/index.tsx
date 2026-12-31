@@ -12,10 +12,10 @@ import {
   ChevronRight,
   Shirt,
   Star,
-  Users,
   Store,
+  Truck,
+  ShieldCheck,
   Heart,
-  ShoppingBag,
   ImageOff,
   Sparkles,
 } from "lucide-react";
@@ -165,31 +165,45 @@ function Home() {
   const heroCtaText = currentSlide.ctaText;
   const [backendProducts, setBackendProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
+  const [productsError, setProductsError] = useState("");
   const [customerReviews, setCustomerReviews] = useState<CustomerReview[]>([]);
   const [loadingReviews, setLoadingReviews] = useState(true);
   const [reviewsError, setReviewsError] = useState("");
   const [reviewIndex, setReviewIndex] = useState(0);
 
   const wl = useWishlist();
-  const cart = useCart();
 
   useEffect(() => {
     setHeroSlideIndex((index) => index % slideCount);
   }, [slideCount]);
 
-  useEffect(() => {
+  const loadHomepageProducts = () => {
+    setLoadingProducts(true);
+    setProductsError("");
     getProducts()
       .then((items) => setBackendProducts(items.slice(0, 6)))
-      .catch(() => setBackendProducts([]))
+      .catch((error) => {
+        setBackendProducts([]);
+        setProductsError(error instanceof Error ? error.message : "Unable to load products");
+      })
       .finally(() => setLoadingProducts(false));
+  };
+
+  useEffect(() => {
+    loadHomepageProducts();
   }, []);
 
   // Display only real products from the backend database
   const displayProducts = backendProducts.slice(0, 6);
 
   const currentReview = customerReviews[reviewIndex];
+  const averageReviewRating = customerReviews.length
+    ? (customerReviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / customerReviews.length).toFixed(1)
+    : "";
 
-  useEffect(() => {
+  const loadHomepageReviews = () => {
+    setLoadingReviews(true);
+    setReviewsError("");
     api
       .get<{ reviews: CustomerReview[] }>("/api/products/reviews", { auth: false })
       .then((response) => setCustomerReviews(response.reviews))
@@ -197,6 +211,10 @@ function Home() {
         setReviewsError(error instanceof Error ? error.message : "Unable to load customer reviews"),
       )
       .finally(() => setLoadingReviews(false));
+  };
+
+  useEffect(() => {
+    loadHomepageReviews();
   }, []);
 
   return (
@@ -231,7 +249,7 @@ function Home() {
         </div>
 
         <div
-          className={`relative z-10 mx-auto flex w-full max-w-7xl px-6 py-24 md:px-10 lg:px-12 lg:py-32 ${heroPositionClass}`}
+          className={`relative z-10 mx-auto flex w-full max-w-7xl px-6 pt-20 pb-28 sm:py-24 md:px-10 lg:px-12 lg:py-32 ${heroPositionClass}`}
         >
           <div
             className={`min-w-0 flex w-full flex-col ${heroContentAlignClass} ${
@@ -270,7 +288,7 @@ function Home() {
               </>
             )}
 
-            <h1 className="w-full max-w-full break-words text-balance text-[clamp(2.25rem,12cqi,6.5rem)] font-black uppercase leading-[0.88] tracking-[-0.055em] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
+            <h1 className="w-full max-w-full break-words text-balance text-[clamp(2.25rem,11cqi,6.5rem)] font-black uppercase leading-[0.95] sm:leading-[0.9] tracking-[-0.05em] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
               {heroHeading ? (
                 heroHeading
               ) : (
@@ -281,7 +299,7 @@ function Home() {
             </h1>
 
             {heroSubtitle && (
-              <p className="mt-6 max-w-lg text-sm font-medium leading-relaxed text-white/80 drop-shadow sm:mt-7 sm:text-lg">
+              <p className="mt-6 max-w-lg text-sm font-medium leading-relaxed text-white/85 drop-shadow sm:mt-7 sm:text-lg">
                 {heroSubtitle}
               </p>
             )}
@@ -292,14 +310,14 @@ function Home() {
                   href={heroCtaUrl}
                   target={/^https?:\/\//i.test(heroCtaUrl) ? "_blank" : undefined}
                   rel={/^https?:\/\//i.test(heroCtaUrl) ? "noopener noreferrer" : undefined}
-                  className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#FFD000] py-1.5 pl-4 pr-1.5 text-[10px] font-black uppercase tracking-[0.08em] text-[#111111] shadow-[0_12px_35px_rgba(0,0,0,.3)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(0,0,0,.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:min-h-14 sm:gap-4 sm:pl-8 sm:pr-2 sm:text-xs sm:tracking-[0.14em]"
+                  className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#FFD000] py-1.5 pl-5 pr-1.5 text-xs font-black uppercase tracking-[0.08em] text-[#111111] shadow-[0_12px_35px_rgba(0,0,0,.3)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(0,0,0,.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:min-h-14 sm:gap-4 sm:pl-8 sm:pr-2 sm:tracking-[0.14em]"
                   style={{
                     backgroundColor: "#FFD000",
                     color: "#111111",
                   }}
                 >
-                  <span className="whitespace-nowrap">{heroCtaText}</span>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/10 transition group-hover:bg-black/15 sm:h-11 sm:w-11">
+                  <span>{heroCtaText}</span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black/10 transition group-hover:bg-black/15 sm:h-11 sm:w-11">
                     <ArrowRight className="h-4 w-4 stroke-[2.5] transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </a>
@@ -309,7 +327,7 @@ function Home() {
         </div>
 
         <div className="absolute bottom-5 right-5 z-20 flex items-center gap-2 rounded-full border border-white/15 bg-black/35 p-1.5 pl-4 shadow-lg backdrop-blur-md sm:bottom-8 sm:right-8 sm:gap-3 sm:p-2 sm:pl-5">
-          <span className="mr-1 text-[10px] font-black tracking-[0.16em] text-white/80 sm:text-xs">
+          <span className="mr-1 text-xs font-black tracking-[0.16em] text-white/85">
             <span className="text-white">{String(activeSlideIndex + 1).padStart(2, "0")}</span>
             <span className="mx-1.5 text-white/40">/</span>
             {String(slideCount).padStart(2, "0")}
@@ -318,7 +336,7 @@ function Home() {
             type="button"
             aria-label="Previous hero slide"
             onClick={() => setHeroSlideIndex((index) => (index - 1 + slideCount) % slideCount)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:border-[#FFD000] hover:bg-[#FFD000] hover:text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-11 sm:w-11"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:border-[#FFD000] hover:bg-[#FFD000] hover:text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -326,7 +344,7 @@ function Home() {
             type="button"
             aria-label="Next hero slide"
             onClick={() => setHeroSlideIndex((index) => (index + 1) % slideCount)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:border-[#FFD000] hover:bg-[#FFD000] hover:text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-11 sm:w-11"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:border-[#FFD000] hover:bg-[#FFD000] hover:text-[#111111] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -336,58 +354,62 @@ function Home() {
       {/* 2. STATS COUNTER STRIP */}
       <section className="bg-white border-b border-[#E5E5E0] py-8">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-0 divide-y md:divide-y-0 md:divide-x divide-[#E5E5E0]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-0 lg:divide-x divide-[#E5E5E0]">
             {/* Stat 1 */}
-            <div className="flex items-center gap-4 px-4 py-2">
+            <div className="flex items-center gap-4 px-2 sm:px-4 py-2 min-w-0">
               <div className="w-12 h-12 rounded-full bg-[#F5F5F2] flex items-center justify-center text-[#111111] shrink-0">
                 <Shirt className="w-6 h-6 stroke-[1.8]" />
               </div>
-              <div>
-                <p className="text-2xl md:text-3xl font-black text-[#111111] tracking-tight">3+</p>
-                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">
+              <div className="min-w-0">
+                <p className="text-xl lg:text-2xl font-black text-[#111111] tracking-tight">3</p>
+                <p className="text-xs text-[#595959] font-bold uppercase tracking-wider">
                   Departments
                 </p>
               </div>
             </div>
 
             {/* Stat 2 */}
-            <div className="flex items-center gap-4 px-4 py-2">
-              <div className="w-12 h-12 rounded-full bg-[#F5F5F2] flex items-center justify-center text-[#FFD000] shrink-0">
-                <Star className="w-6 h-6 fill-[#FFD000] stroke-none" />
+            <div className="flex items-center gap-4 px-2 sm:px-4 py-2 min-w-0">
+              <div className="w-12 h-12 rounded-full bg-[#F5F5F2] flex items-center justify-center text-[#111111] shrink-0">
+                {averageReviewRating ? (
+                  <Star className="w-6 h-6 fill-[#FFD000] stroke-[#111111] stroke-[1.2]" />
+                ) : (
+                  <Truck className="w-6 h-6 stroke-[1.8]" />
+                )}
               </div>
-              <div>
-                <p className="text-2xl md:text-3xl font-black text-[#111111] tracking-tight">
-                  4.8+
+              <div className="min-w-0">
+                <p className="text-xl lg:text-2xl font-black text-[#111111] tracking-tight uppercase">
+                  {averageReviewRating || "Islandwide"}
                 </p>
-                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">
-                  Customer Rating
+                <p className="text-xs text-[#595959] font-bold uppercase tracking-wider">
+                  {averageReviewRating ? `${customerReviews.length} Verified Rating` : "Delivery Across SL"}
                 </p>
               </div>
             </div>
 
             {/* Stat 3 */}
-            <div className="flex items-center gap-4 px-4 py-2">
+            <div className="flex items-center gap-4 px-2 sm:px-4 py-2 min-w-0">
               <div className="w-12 h-12 rounded-full bg-[#F5F5F2] flex items-center justify-center text-[#111111] shrink-0">
-                <Users className="w-6 h-6 stroke-[1.8]" />
+                <ShieldCheck className="w-6 h-6 stroke-[1.8]" />
               </div>
-              <div>
-                <p className="text-2xl md:text-3xl font-black text-[#111111] tracking-tight">
-                  10K+
+              <div className="min-w-0">
+                <p className="text-xl lg:text-2xl font-black text-[#111111] tracking-tight uppercase">
+                  14-Day
                 </p>
-                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">
-                  Happy Customers
+                <p className="text-xs text-[#595959] font-bold uppercase tracking-wider">
+                  Easy Exchange
                 </p>
               </div>
             </div>
 
             {/* Stat 4 */}
-            <div className="flex items-center gap-4 px-4 py-2">
+            <div className="flex items-center gap-4 px-2 sm:px-4 py-2 min-w-0">
               <div className="w-12 h-12 rounded-full bg-[#F5F5F2] flex items-center justify-center text-[#111111] shrink-0">
                 <Store className="w-6 h-6 stroke-[1.8]" />
               </div>
-              <div>
-                <p className="text-2xl md:text-3xl font-black text-[#111111] tracking-tight">1</p>
-                <p className="text-xs text-[#777777] font-bold uppercase tracking-wider">
+              <div className="min-w-0">
+                <p className="text-xl lg:text-2xl font-black text-[#111111] tracking-tight">1</p>
+                <p className="text-xs text-[#595959] font-bold uppercase tracking-wider">
                   Store in Makola
                 </p>
               </div>
@@ -399,7 +421,7 @@ function Home() {
       {/* 3. THE DEPARTMENTS SHOWCASE */}
       <section className="max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-24">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <div>
             <div className="w-10 h-[3px] bg-[#FFD000] mb-2" />
             <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-[#111111]">
@@ -408,15 +430,15 @@ function Home() {
           </div>
           <Link
             to="/collections"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#111111] hover:text-[#FFD000] transition-colors group"
+            className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#111111] hover:underline decoration-[#FFD000] decoration-2 underline-offset-4 transition-colors group"
           >
             <span>Explore All</span>
-            <ArrowRight className="w-4 h-4 text-[#FFD000] group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="w-4 h-4 text-[#111111] group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
 
         {/* 3 Department Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
           {/* Men's Floor */}
           <Link
             to="/men"
@@ -494,7 +516,7 @@ function Home() {
       <section id="essentials" className="bg-[#FFFFFF] py-16 md:py-24 border-t border-[#E5E5E0]">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           {/* Header */}
-          <div className="flex items-center justify-between mb-10">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
             <div>
               <div className="w-10 h-[3px] bg-[#FFD000] mb-2" />
               <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-[#111111]">
@@ -503,16 +525,16 @@ function Home() {
             </div>
             <Link
               to="/new-arrivals"
-              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#111111] hover:text-[#FFD000] transition-colors group"
+              className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#111111] hover:underline decoration-[#FFD000] decoration-2 underline-offset-4 transition-colors group"
             >
               <span>Shop New Arrivals</span>
-              <ArrowRight className="w-4 h-4 text-[#FFD000] group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4 text-[#111111] group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
 
           {/* Loading Skeleton */}
           {loadingProducts && (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-5">
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 md:gap-5">
               {[...Array(6)].map((_, i) => (
                 <div
                   key={i}
@@ -528,9 +550,26 @@ function Home() {
             </div>
           )}
 
+          {/* Error State */}
+          {!loadingProducts && productsError && (
+            <div className="py-10 px-6 text-center bg-red-50 rounded-xl border border-red-200 space-y-3" role="alert">
+              <p className="font-bold text-red-700 text-sm uppercase tracking-wide">
+                Unable to load products
+              </p>
+              <p className="text-xs text-red-700">{productsError}</p>
+              <button
+                type="button"
+                onClick={loadHomepageProducts}
+                className="min-h-11 px-6 py-2 rounded-full bg-[#111111] text-[#FFD000] text-xs font-bold uppercase tracking-wider cursor-pointer"
+              >
+                Try Again
+              </button>
+            </div>
+          )}
+
           {/* Empty State when DB has no products */}
-          {!loadingProducts && displayProducts.length === 0 && (
-            <div className="py-12 px-6 text-center text-[#777777] bg-[#F5F5F2] rounded-xl border border-[#E5E5E0]">
+          {!loadingProducts && !productsError && displayProducts.length === 0 && (
+            <div className="py-12 px-6 text-center text-[#595959] bg-[#F5F5F2] rounded-xl border border-[#E5E5E0]">
               <p className="font-bold text-[#111111] text-sm uppercase tracking-wide">
                 No products published yet
               </p>
@@ -541,8 +580,8 @@ function Home() {
           )}
 
           {/* Real Products Grid from DB */}
-          {!loadingProducts && displayProducts.length > 0 && (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-5">
+          {!loadingProducts && !productsError && displayProducts.length > 0 && (
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 md:gap-5">
               {displayProducts.map((item) => {
                 const liked = wl.has(item.id);
                 return (
@@ -558,9 +597,9 @@ function Home() {
                         wl.toggle(item.id);
                       }}
                       aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
-                      className="absolute top-3 right-3 z-10 w-7 h-7 rounded-full bg-white/80 backdrop-blur flex items-center justify-center text-[#111111] hover:bg-[#FFD000] transition-colors"
+                      className="absolute top-2.5 right-2.5 z-10 w-11 h-11 rounded-full bg-white/85 backdrop-blur flex items-center justify-center text-[#111111] hover:bg-[#FFD000] transition-colors cursor-pointer"
                     >
-                      <Heart className={`w-3.5 h-3.5 ${liked ? "fill-[#111111]" : ""}`} />
+                      <Heart className={`w-4 h-4 ${liked ? "fill-[#111111]" : ""}`} />
                     </button>
 
                     {/* Clean Product Cutout Image */}
@@ -577,18 +616,18 @@ function Home() {
                           className="w-full h-full object-contain group-hover:scale-108 transition-transform duration-500"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-neutral-400">
+                        <div className="w-full h-full flex items-center justify-center text-neutral-500">
                           <ImageOff className="w-8 h-8" />
                         </div>
                       )}
                     </Link>
 
                     {/* Name & Price */}
-                    <div>
+                    <div className="min-w-0">
                       <Link
                         to="/product/$slug"
                         params={{ slug: item.slug }}
-                        className="block text-xs font-bold uppercase text-[#111111] hover:text-[#FFD000] line-clamp-1 transition-colors"
+                        className="block text-xs font-bold uppercase text-[#111111] hover:underline decoration-[#FFD000] decoration-2 underline-offset-4 line-clamp-2 transition-colors"
                       >
                         {item.name}
                       </Link>
@@ -607,20 +646,20 @@ function Home() {
       {/* 6. VISIT THE ZONE (PROMOTIONAL STORE SHOWCASE) */}
       <section className="bg-[#111111] text-white overflow-hidden">
         <div className="max-w-7xl mx-auto px-6 md:px-8 py-14 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left Content */}
-            <div className="lg:col-span-5 space-y-4">
+            <div className="md:col-span-5 space-y-4">
               <div className="w-10 h-[3px] bg-[#FFD000]" />
               <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tight text-white leading-none">
                 Visit the Zone
               </h2>
-              <p className="text-sm md:text-base text-white/80 leading-relaxed font-normal max-w-md">
+              <p className="text-sm md:text-base text-white/85 leading-relaxed font-normal max-w-md">
                 Experience the latest trends at our store in Makola.
               </p>
               <div className="pt-2">
                 <Link
                   to="/contact"
-                  className="inline-flex items-center gap-2 bg-[#FFD000] text-[#111111] px-7 py-3 text-xs font-black uppercase tracking-widest rounded-md hover:bg-white hover:text-black transition-colors"
+                  className="inline-flex min-h-11 items-center gap-2 bg-[#FFD000] text-[#111111] px-7 py-3 text-xs font-black uppercase tracking-widest rounded-md hover:bg-white hover:text-black transition-colors"
                 >
                   <span>Find Us</span>
                   <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -629,11 +668,12 @@ function Home() {
             </div>
 
             {/* Right Store Interior Image */}
-            <div className="lg:col-span-7">
+            <div className="md:col-span-7">
               <div className="relative rounded-xl overflow-hidden aspect-[16/9] shadow-2xl border border-white/10">
                 <img
                   src="/images/store-interior.webp"
                   alt="Brand Zone Store Interior in Makola"
+                  loading="lazy"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -650,19 +690,32 @@ function Home() {
             Customer Reviews
           </h2>
           {loadingReviews && (
-            <p className="py-8 text-sm text-[#777777]">Loading customer reviews...</p>
+            <div className="py-8 max-w-md mx-auto space-y-3 animate-pulse" aria-busy="true">
+              <div className="h-4 bg-[#F5F5F2] rounded w-3/4 mx-auto" />
+              <div className="h-4 bg-[#F5F5F2] rounded w-1/2 mx-auto" />
+              <div className="w-12 h-12 rounded-full bg-[#F5F5F2] mx-auto mt-4" />
+            </div>
           )}
           {!loadingReviews && reviewsError && (
-            <p className="py-8 text-sm text-red-700">{reviewsError}</p>
+            <div className="py-8 space-y-3" role="alert">
+              <p className="text-sm text-red-700">{reviewsError}</p>
+              <button
+                type="button"
+                onClick={loadHomepageReviews}
+                className="min-h-11 px-5 py-2 rounded-full bg-[#111111] text-[#FFD000] text-xs font-bold uppercase tracking-wider cursor-pointer"
+              >
+                Try Again
+              </button>
+            </div>
           )}
           {!loadingReviews && !reviewsError && customerReviews.length === 0 && (
-            <p className="py-8 text-sm text-[#777777]">
+            <p className="py-8 text-sm text-[#595959]">
               No customer reviews yet. Reviews from verified buyers will appear here.
             </p>
           )}
           {!loadingReviews && !reviewsError && currentReview && (
             <>
-              <div className="relative flex items-center justify-between gap-4">
+              <div className="relative flex items-center justify-between gap-3 sm:gap-4">
                 {customerReviews.length > 1 ? (
                   <button
                     type="button"
@@ -672,18 +725,18 @@ function Home() {
                       )
                     }
                     aria-label="Previous customer review"
-                    className="w-10 h-10 rounded-full border border-[#E5E5E0] bg-[#F5F5F2] flex items-center justify-center text-[#111111] hover:bg-[#FFD000] hover:border-[#FFD000] transition-colors shrink-0"
+                    className="hidden sm:flex w-11 h-11 rounded-full border border-[#E5E5E0] bg-[#F5F5F2] items-center justify-center text-[#111111] hover:bg-[#FFD000] hover:border-[#FFD000] transition-colors shrink-0 cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
                 ) : (
-                  <span className="w-10" />
+                  <span className="hidden sm:inline-block w-11" />
                 )}
-                <div className="flex-1 px-4 py-2">
-                  <p className="text-lg md:text-xl font-medium italic text-[#111111] leading-relaxed font-serif">
+                <div className="flex-1 min-w-0 px-1 sm:px-4 py-2">
+                  <p className="text-lg md:text-xl font-medium italic text-[#111111] leading-relaxed font-serif break-words">
                     “{currentReview.comment}”
                   </p>
-                  <p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#777777]">
+                  <p className="mt-2 text-xs font-bold uppercase tracking-wider text-[#595959]">
                     Review for {currentReview.productName}
                   </p>
                   <div className="mt-6 flex flex-col items-center">
@@ -698,14 +751,19 @@ function Home() {
                     <h3 className="text-sm font-extrabold uppercase text-[#111111] tracking-wide">
                       {currentReview.name}
                     </h3>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#777777] mt-0.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#595959] mt-0.5">
                       {currentReview.verifiedBuyer ? "Verified Customer" : "Customer"}
                     </span>
-                    <div className="flex items-center gap-1 mt-1.5 text-[#FFD000]">
+                    <div
+                      role="img"
+                      aria-label={`${currentReview.rating} out of 5 stars`}
+                      className="flex items-center gap-1 mt-1.5"
+                    >
                       {Array.from({ length: 5 }, (_, index) => (
                         <Star
                           key={index}
-                          className={`w-3.5 h-3.5 ${index < currentReview.rating ? "fill-[#FFD000] stroke-none" : "fill-none stroke-[#D6D6D0]"}`}
+                          aria-hidden="true"
+                          className={`w-3.5 h-3.5 ${index < currentReview.rating ? "fill-[#FFD000] stroke-[#111111] stroke-[0.75]" : "fill-none stroke-[#A3A39C]"}`}
                         />
                       ))}
                     </div>
@@ -716,27 +774,51 @@ function Home() {
                     type="button"
                     onClick={() => setReviewIndex((index) => (index + 1) % customerReviews.length)}
                     aria-label="Next customer review"
-                    className="w-10 h-10 rounded-full border border-[#E5E5E0] bg-[#F5F5F2] flex items-center justify-center text-[#111111] hover:bg-[#FFD000] hover:border-[#FFD000] transition-colors shrink-0"
+                    className="hidden sm:flex w-11 h-11 rounded-full border border-[#E5E5E0] bg-[#F5F5F2] items-center justify-center text-[#111111] hover:bg-[#FFD000] hover:border-[#FFD000] transition-colors shrink-0 cursor-pointer"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
                 ) : (
-                  <span className="w-10" />
+                  <span className="hidden sm:inline-block w-11" />
                 )}
               </div>
               {customerReviews.length > 1 && (
-                <div className="flex items-center justify-center gap-2 mt-8">
+                <div className="flex items-center justify-center gap-1 mt-6">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setReviewIndex((index) =>
+                        index === 0 ? customerReviews.length - 1 : index - 1,
+                      )
+                    }
+                    aria-label="Previous customer review"
+                    className="sm:hidden flex w-11 h-11 rounded-full border border-[#E5E5E0] bg-[#F5F5F2] items-center justify-center text-[#111111] hover:bg-[#FFD000] transition-colors shrink-0"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
                   {customerReviews.map((review, index) => (
                     <button
                       key={review.id}
                       type="button"
                       onClick={() => setReviewIndex(index)}
                       aria-label={`Go to customer review ${index + 1}`}
-                      className={`h-2 rounded-full transition-all duration-300 ${
-                        index === reviewIndex ? "w-6 bg-[#FFD000]" : "w-2 bg-[#E5E5E0]"
-                      }`}
-                    />
+                      className="min-w-11 min-h-11 flex items-center justify-center cursor-pointer"
+                    >
+                      <span
+                        className={`h-2 rounded-full transition-all duration-300 ${
+                          index === reviewIndex ? "w-6 bg-[#FFD000]" : "w-2 bg-[#D4D4CC]"
+                        }`}
+                      />
+                    </button>
                   ))}
+                  <button
+                    type="button"
+                    onClick={() => setReviewIndex((index) => (index + 1) % customerReviews.length)}
+                    aria-label="Next customer review"
+                    className="sm:hidden flex w-11 h-11 rounded-full border border-[#E5E5E0] bg-[#F5F5F2] items-center justify-center text-[#111111] hover:bg-[#FFD000] transition-colors shrink-0"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
                 </div>
               )}
             </>

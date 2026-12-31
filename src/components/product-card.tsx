@@ -46,20 +46,22 @@ export function ProductCard({ product }: { product: Product }) {
             wl.toggle(product.id);
           }}
           aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
-          className="absolute top-3 right-3 bg-white/90 backdrop-blur-xs p-2.5 rounded-full shadow-sm hover:bg-[#FFD000] hover:text-[#111111] transition-all duration-200 z-10 cursor-pointer"
+          className="absolute top-2.5 right-2.5 bg-white/90 backdrop-blur-xs w-11 h-11 flex items-center justify-center rounded-full shadow-sm hover:bg-[#FFD000] hover:text-[#111111] transition-all duration-200 z-10 cursor-pointer"
         >
           <Heart className={`w-4 h-4 transition-colors ${liked ? "fill-[#111111] text-[#111111]" : "text-[#111111]"}`} />
         </button>
       </div>
 
-      <div className="flex min-w-0 justify-between items-start gap-2 px-1">
+      <div className="flex flex-col sm:flex-row min-w-0 justify-between items-start gap-1 sm:gap-2 px-1">
         <div className="min-w-0 flex-1">
           <Link to="/product/$slug" params={{ slug: product.slug }}>
-            <h3 className="break-words font-display font-bold uppercase text-sm tracking-tight text-[#111111] group-hover:text-neutral-600 transition-colors line-clamp-1">
+            <h3 className="break-words font-display font-bold uppercase text-sm tracking-tight text-[#111111] group-hover:text-neutral-600 transition-colors line-clamp-2">
               {product.name}
             </h3>
           </Link>
-          <p className="text-xs text-neutral-500 uppercase tracking-wider mt-0.5">{product.meta}</p>
+          {product.meta && (
+            <p className="text-xs text-neutral-600 uppercase tracking-wider mt-0.5 line-clamp-1">{product.meta}</p>
+          )}
         </div>
         <span className="shrink-0 font-display font-black whitespace-nowrap text-sm text-[#111111]">
           {formatPrice(product.price)}
@@ -80,7 +82,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
     );
   }
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-8">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-8">
       {products.map((p) => (
         <ProductCard key={p.id} product={p} />
       ))}

@@ -246,7 +246,7 @@ function CheckoutPage() {
         )}
 
         {error && (
-          <div className="mb-8 p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+          <div role="alert" className="mb-8 p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
             {error}
           </div>
         )}
@@ -279,9 +279,10 @@ function CheckoutPage() {
 
               {user && user.addresses.length > 0 && (
                 <select
+                  aria-label="Saved shipping address"
                   value={savedAddress}
                   onChange={(e) => setSavedAddress(e.target.value)}
-                  className="w-full mb-5 bg-white rounded-xl border border-neutral-200 px-4 py-3 text-sm font-display font-bold focus:outline-none focus:border-[#111111]"
+                  className="w-full mb-5 min-h-11 bg-white rounded-xl border border-neutral-200 px-4 py-3 text-sm font-display font-bold focus:outline-none focus:border-[#111111]"
                 >
                   <option value="">Use new address</option>
                   {user.addresses.map((address) => (
@@ -296,37 +297,30 @@ function CheckoutPage() {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {(
                     [
-                      "fullName",
-                      "line1",
-                      "line2",
-                      "city",
-                      "postalCode",
-                      "phone",
+                      { key: "fullName", label: "Full Name *", type: "text", autoComplete: "name", span: false },
+                      { key: "line1", label: "Address Line 1 *", type: "text", autoComplete: "address-line1", span: true },
+                      { key: "line2", label: "Address Line 2 (Optional)", type: "text", autoComplete: "address-line2", span: true },
+                      { key: "city", label: "City *", type: "text", autoComplete: "address-level2", span: false },
+                      { key: "postalCode", label: "Postal Code *", type: "text", autoComplete: "postal-code", span: false },
+                      { key: "phone", label: "Phone Number *", type: "tel", autoComplete: "tel", span: false },
                     ] as const
                   ).map((field) => (
                     <input
-                      key={field}
-                      required={field !== "line2"}
-                      placeholder={
-                        field === "line1"
-                          ? "Address Line 1 *"
-                          : field === "line2"
-                            ? "Address Line 2 (Optional)"
-                            : field === "fullName"
-                              ? "Full Name *"
-                              : field === "postalCode"
-                                ? "Postal Code *"
-                                : field.replace(/([A-Z])/g, " $1") + " *"
-                      }
-                      value={form[field]}
+                      key={field.key}
+                      type={field.type}
+                      autoComplete={field.autoComplete}
+                      aria-label={field.label.replace(" *", "")}
+                      required={field.key !== "line2"}
+                      placeholder={field.label}
+                      value={form[field.key]}
                       onChange={(e) =>
                         setForm({
                           ...form,
-                          [field]: e.target.value,
+                          [field.key]: e.target.value,
                         })
                       }
                       className={`bg-white rounded-xl border border-neutral-200 px-4 py-3 text-sm focus:outline-none focus:border-[#111111] ${
-                        field === "line1" || field === "line2" ? "sm:col-span-2" : ""
+                        field.span ? "sm:col-span-2" : ""
                       }`}
                     />
                   ))}
@@ -374,14 +368,15 @@ function CheckoutPage() {
                 Promotions & Coupons
               </h2>
 
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <div className="relative flex-1">
-                  <Tag className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+                  <Tag aria-hidden="true" className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500" />
                   <input
+                    aria-label="Coupon code"
                     value={coupon}
                     onChange={(e) => setCoupon(e.target.value)}
                     placeholder="Enter coupon (e.g. WELCOME500)"
-                    className="w-full bg-white rounded-xl border border-neutral-200 pl-10 pr-4 py-3 text-sm uppercase tracking-wider font-display font-bold focus:outline-none focus:border-[#111111]"
+                    className="w-full min-h-11 bg-white rounded-xl border border-neutral-200 pl-10 pr-4 py-3 text-sm uppercase tracking-wider font-display font-bold focus:outline-none focus:border-[#111111]"
                   />
                 </div>
 
@@ -389,7 +384,7 @@ function CheckoutPage() {
                   type="button"
                   onClick={applyCoupon}
                   disabled={applyingCoupon}
-                  className="bg-[#111111] text-white px-6 rounded-xl text-xs font-display font-bold uppercase tracking-wider hover:bg-neutral-800 disabled:opacity-50 transition-colors cursor-pointer"
+                  className="min-h-11 bg-[#111111] text-white px-6 py-3 rounded-xl text-xs font-display font-bold uppercase tracking-wider hover:bg-neutral-800 disabled:opacity-50 transition-colors cursor-pointer"
                 >
                   {applyingCoupon ? "Checking..." : "Apply"}
                 </button>

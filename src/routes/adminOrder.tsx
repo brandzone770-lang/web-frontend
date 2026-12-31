@@ -83,7 +83,7 @@ interface Coupon {
 }
 
 export default function App() {
-    const { logout } = useAuth();
+    const { user, loading: authLoading, isMounted, logout } = useAuth();
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState<TabType>('dashboard');
     const [globalSearch, setGlobalSearch] = useState('');
@@ -114,6 +114,14 @@ export default function App() {
     };
 
     useEffect(() => {
+        if (!isMounted || authLoading) return;
+        if (!user || user.role !== 'ADMIN') {
+            void navigate({ to: '/login', search: { redirect: window.location.pathname } });
+        }
+    }, [authLoading, isMounted, navigate, user]);
+
+    useEffect(() => {
+        if (!isMounted || authLoading || !user || user.role !== 'ADMIN') return;
         let cancelled = false;
         void loadAdminApiData().then((data) => {
             if (cancelled) return;

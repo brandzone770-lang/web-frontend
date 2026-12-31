@@ -99,7 +99,7 @@ interface AnalyticsData {
 }
 
 export default function App() {
-    const { logout } = useAuth();
+    const { user, loading: authLoading, isMounted, logout } = useAuth();
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState<TabType>('dashboard');
     const [globalSearch, setGlobalSearch] = useState('');
@@ -135,6 +135,14 @@ export default function App() {
     };
 
     useEffect(() => {
+        if (!isMounted || authLoading) return;
+        if (!user || user.role !== 'ADMIN') {
+            void navigate({ to: '/login', search: { redirect: window.location.pathname } });
+        }
+    }, [authLoading, isMounted, navigate, user]);
+
+    useEffect(() => {
+        if (!isMounted || authLoading || !user || user.role !== 'ADMIN') return;
         let cancelled = false;
         void loadAdminApiData().then((data) => {
             if (cancelled) return;
@@ -162,22 +170,28 @@ export default function App() {
             });
         }).catch((error) => { if (!cancelled) showToast(adminApiError(error)); });
         return () => { cancelled = true; };
-    }, []);
+    }, [authLoading, isMounted, user]);
 
     const kpis = useMemo(() => {
-        const revenueToday = orders
-            .filter(o => o.date === '2026-10-12' && o.status !== 'Pending')
+        const now = new Date();
+        const todayStr = now.toISOString().slice(0, 10);
+        const monthPrefix = todayStr.slice(0, 7);
+        const activeRevenueOrders = orders.filter(o => o.status !== 'Pending' && !o.status.toLowerCase().includes('cancel'));
+        const revenueToday = activeRevenueOrders
+            .filter(o => o.date === todayStr)
             .reduce((sum, o) => sum + o.total, 0);
 
-        const revenueThisMonth = 5000 + orders.reduce((sum, o) => sum + (o.status !== 'Pending' ? o.total : 0), 0) - 5000;
-        const ordersToday = orders.filter(o => o.date === '2026-10-12').length;
+        const revenueThisMonth = activeRevenueOrders
+            .filter(o => o.date.startsWith(monthPrefix))
+            .reduce((sum, o) => sum + o.total, 0);
+        const ordersToday = orders.filter(o => o.date === todayStr).length;
         const pendingOrders = orders.filter(o => o.status === 'Pending').length;
         const lowStockCount = products.filter(p => p.stock <= 5).length;
         const activeCouponsCount = coupons.filter(c => c.active).length;
 
         return {
             revenueToday,
-            revenueThisMonth: 5000, // Exact match to user screenshot LKR 5,000
+            revenueThisMonth,
             ordersToday,
             pendingOrders,
             customersCount: customers.length,

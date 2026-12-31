@@ -120,12 +120,12 @@ function ConfirmationPage() {
         )}
 
         {!loading && error && (
-          <div className="mt-10 rounded-2xl bg-red-50 border border-red-200 p-6 text-left">
+          <div role="alert" className="mt-10 rounded-2xl bg-red-50 border border-red-200 p-6 text-left">
             <p className="text-sm text-red-700">{error}</p>
             <button
               type="button"
               onClick={() => navigate({ to: "/account" })}
-              className="mt-4 text-xs font-display font-bold uppercase tracking-wider underline text-[#111111]"
+              className="mt-4 min-h-11 inline-flex items-center px-2 text-xs font-display font-bold uppercase tracking-wider underline text-[#111111] cursor-pointer"
             >
               Go to Account
             </button>
@@ -166,15 +166,20 @@ function ConfirmationPage() {
                 Ordered Items
               </p>
 
-              <ul className="space-y-2 text-sm font-display">
+              <ul className="space-y-3 text-sm font-display">
                 {order.items.map((item) => (
                   <li
                     key={`${item.productId}-${item.size}-${item.color}`}
-                    className="flex justify-between items-center gap-4"
+                    className="flex justify-between items-start gap-4"
                   >
-                    <span className="font-bold text-[#111111] uppercase line-clamp-1">
-                      {item.productName} <span className="text-neutral-500 font-normal">× {item.quantity} ({item.size}/{item.color})</span>
-                    </span>
+                    <div className="min-w-0">
+                      <p className="font-bold text-[#111111] uppercase break-words">
+                        {item.productName}
+                      </p>
+                      <p className="text-xs text-neutral-600 font-normal mt-0.5">
+                        Qty {item.quantity} · {item.size} / {item.color}
+                      </p>
+                    </div>
 
                     <span className="shrink-0 font-black whitespace-nowrap text-[#111111]">
                       {formatPrice(item.price * item.quantity)}
@@ -184,33 +189,33 @@ function ConfirmationPage() {
               </ul>
             </div>
 
-            <div className="pt-4 flex flex-wrap justify-between items-center text-xs font-display">
-              <span className="text-neutral-500 uppercase tracking-wider">
+            <div className="pt-4 flex flex-wrap justify-between items-center gap-x-4 gap-y-2 text-xs font-display">
+              <span className="text-neutral-600 uppercase tracking-wider">
                 Payment: <strong className="text-[#111111]">{order.paymentMethod}</strong>
               </span>
-              <span className="inline-block bg-[#FFD000] text-[#111111] font-black uppercase tracking-wider px-3 py-1 rounded-full text-[10px]">
+              <span className="inline-block bg-[#FFD000] text-[#111111] font-black uppercase tracking-wider px-3 py-1 rounded-full text-xs">
                 Status: {order.status}
               </span>
             </div>
           </div>
         )}
 
-        <div className="mt-8 inline-flex items-center gap-2 bg-[#FFD000]/15 border border-[#FFD000] rounded-full px-5 py-2.5 text-xs font-display font-bold text-[#111111]">
-          <Mail className="w-4 h-4" />
+        <div className="mt-8 inline-flex items-center gap-2 bg-[#FFD000]/15 border border-[#FFD000] rounded-2xl sm:rounded-full px-5 py-2.5 text-xs font-display font-bold text-[#111111] text-left sm:text-center">
+          <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Confirmation details sent to your registered contact.</span>
         </div>
 
         <div className="mt-10 flex flex-wrap gap-4 justify-center">
           <Link
             to="/account"
-            className="bg-[#FFD000] text-[#111111] px-8 py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm"
+            className="w-full sm:w-auto text-center bg-[#FFD000] text-[#111111] px-8 py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm"
           >
             View in Account
           </Link>
 
           <Link
             to="/"
-            className="bg-[#111111] text-white px-8 py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-sm"
+            className="w-full sm:w-auto text-center bg-[#111111] text-white px-8 py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-neutral-800 transition-all shadow-sm"
           >
             Continue Shopping
           </Link>

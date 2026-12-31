@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import {
   Menu,
@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { useCart, useAuth, useWishlist } from "@/lib/store";
+import { api } from "@/lib/api";
 import { getCategories, type Category } from "@/lib/categories";
 import { useStorefrontData } from "@/lib/storefront-state";
 import { useEffect, useState } from "react";
@@ -23,15 +24,6 @@ import { BrandLogo } from "@/components/brand-logo";
 
 const FACEBOOK_URL = "https://web.facebook.com/profile.php?id=100063809161220";
 const INSTAGRAM_URL = "https://www.instagram.com/brand.zone87/";
-const TIKTOK_URL = "https://www.tiktok.com/@brand.zone87?_r=1&_t=ZS-9BzwYZKMo32";
-
-function TikTokIcon({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.31V2h-3.53v13.67a2.89 2.89 0 0 1-2.9 2.74 2.9 2.9 0 0 1 0-5.8c.3 0 .6.05.88.14V9.14a6.4 6.4 0 0 0-.88-.06 6.43 6.43 0 1 0 6.43 6.43V8.56a8.36 8.36 0 0 0 4.89 1.57V6.6a4.85 4.85 0 0 1-1.12.09Z" />
-    </svg>
-  );
-}
 
 export function SiteNav() {
   const { count } = useCart();
@@ -40,6 +32,7 @@ export function SiteNav() {
   const { data: storefront } = useStorefrontData();
   const settings = storefront?.settings;
   const routerState = useRouterState();
+  const navigate = useNavigate();
 
   const [departments, setDepartments] = useState<Category[]>([]);
   const [departmentsOpen, setDepartmentsOpen] = useState(false);
@@ -85,15 +78,6 @@ export function SiteNav() {
                 className="hover:text-[#FFD000] transition-colors"
               >
                 <Instagram className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href={TIKTOK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="TikTok"
-                className="hover:text-[#FFD000] transition-colors"
-              >
-                <TikTokIcon className="w-3.5 h-3.5" />
               </a>
             </div>
 
@@ -218,13 +202,14 @@ export function SiteNav() {
           </div>
 
           {/* Right Action Icons */}
-          <div className="flex items-center gap-3 md:gap-4 text-[#111111]">
+          <div className="flex items-center gap-1 sm:gap-2 md:gap-3 text-[#111111]">
             {/* Search Button */}
             <button
               type="button"
               onClick={() => setSearchOpen(!searchOpen)}
               aria-label="Search products"
-              className="p-2 text-[#111111] hover:text-[#FFD000] transition-colors"
+              aria-expanded={searchOpen}
+              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[#111111] hover:bg-[#F5F5F2] transition-colors cursor-pointer"
             >
               <Search className="w-5 h-5 stroke-[2.2]" />
             </button>
@@ -236,11 +221,11 @@ export function SiteNav() {
             <Link
               to="/wishlist"
               aria-label="Wishlist"
-              className="hidden sm:inline-flex p-2 text-[#111111] hover:text-[#FFD000] transition-colors relative"
+              className="hidden sm:inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-[#111111] hover:bg-[#F5F5F2] transition-colors relative"
             >
               <Heart className="w-5 h-5 stroke-[2.2]" />
               {wl.ids.length > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-[#FFD000] text-[#111111] text-[10px] font-black rounded-full w-4 h-4 flex items-center justify-center">
+                <span className="absolute top-1 right-1 bg-[#FFD000] text-[#111111] text-[10px] font-black rounded-full w-4 h-4 flex items-center justify-center">
                   {wl.ids.length}
                 </span>
               )}
@@ -250,10 +235,10 @@ export function SiteNav() {
             <Link
               to="/cart"
               aria-label="Shopping Cart"
-              className="relative p-2 text-[#111111] hover:text-[#FFD000] transition-colors inline-flex items-center"
+              className="relative min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[#111111] hover:bg-[#F5F5F2] transition-colors"
             >
               <ShoppingBag className="w-5 h-5 stroke-[2.2]" />
-              <span className="absolute -top-0.5 -right-0.5 bg-[#FFD000] text-[#111111] text-[10px] font-black rounded-full w-4 h-4 flex items-center justify-center border border-white">
+              <span className="absolute top-1 right-1 bg-[#FFD000] text-[#111111] text-[10px] font-black rounded-full w-4 h-4 flex items-center justify-center border border-white">
                 {count}
               </span>
             </Link>
@@ -262,7 +247,7 @@ export function SiteNav() {
             <Link
               to={user ? "/account" : "/login"}
               aria-label={user ? "Account" : "Sign in"}
-              className="hidden sm:inline-flex p-2 text-[#111111] hover:text-[#FFD000] transition-colors"
+              className="hidden sm:inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-[#111111] hover:bg-[#F5F5F2] transition-colors"
             >
               <User className="w-5 h-5 stroke-[2.2]" />
             </Link>
@@ -270,7 +255,7 @@ export function SiteNav() {
             {/* Mobile Menu Hamburger */}
             <Sheet>
               <SheetTrigger
-                className="lg:hidden p-2 text-[#111111] hover:text-[#FFD000] transition-colors"
+                className="lg:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[#111111] hover:bg-[#F5F5F2] transition-colors"
                 aria-label="Open menu"
               >
                 <Menu className="w-6 h-6 stroke-[2.2]" />
@@ -400,30 +385,33 @@ export function SiteNav() {
               <input
                 type="text"
                 autoFocus
+                aria-label="Search store products"
                 placeholder="Search streetwear, tees, hoodies, departments..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && searchQuery.trim()) {
-                    window.location.href = `/new-arrivals?q=${encodeURIComponent(searchQuery.trim())}`;
+                  if (e.key === "Enter") {
+                    setSearchOpen(false);
+                    void navigate({ to: "/new-arrivals", search: { q: searchQuery.trim() } });
                   }
                 }}
-                className="flex-1 bg-transparent border-0 text-sm font-medium focus:ring-0 text-[#111111] placeholder:text-[#777777] outline-none"
+                className="flex-1 bg-transparent border-0 text-sm font-medium focus:ring-0 text-[#111111] placeholder:text-[#595959] outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
+                  aria-label="Clear search"
                   onClick={() => setSearchQuery("")}
-                  className="p-1 text-[#777777] hover:text-black"
+                  className="min-h-11 min-w-11 inline-flex items-center justify-center text-[#595959] hover:text-black"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
               <Link
                 to="/new-arrivals"
-                search={{ q: searchQuery }}
+                search={{ q: searchQuery.trim() }}
                 onClick={() => setSearchOpen(false)}
-                className="bg-[#111111] text-[#FFD000] px-4 py-2 text-xs font-bold uppercase tracking-wider rounded hover:bg-black transition-colors"
+                className="inline-flex min-h-11 items-center bg-[#111111] text-[#FFD000] px-5 py-2 text-xs font-bold uppercase tracking-wider rounded hover:bg-black transition-colors"
               >
                 Search
               </Link>
@@ -442,12 +430,33 @@ export function SiteFooter() {
   const instagramUrl = getExternalUrl(settings?.instagramUrl, INSTAGRAM_URL);
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [subscribing, setSubscribing] = useState(false);
+  const [subscribeError, setSubscribeError] = useState("");
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email.trim()) {
+    const trimmed = email.trim();
+    if (!trimmed) return;
+    setSubscribing(true);
+    setSubscribeError("");
+    try {
+      await api.post(
+        "/api/users/contact",
+        {
+          name: "Newsletter Subscriber",
+          email: trimmed,
+          message: "Newsletter signup from Brand Zone website footer.",
+        },
+        { auth: false },
+      );
       setSubscribed(true);
       setEmail("");
+    } catch (error) {
+      setSubscribeError(
+        error instanceof Error ? error.message : "Unable to subscribe right now. Please try again.",
+      );
+    } finally {
+      setSubscribing(false);
     }
   };
 
@@ -469,7 +478,7 @@ export function SiteFooter() {
             <p className="text-sm font-semibold tracking-wider text-white/80">
               Fashion. Style. Attitude.
             </p>
-            <p className="text-xs text-white/50 leading-relaxed max-w-sm">
+            <p className="text-xs text-white/70 leading-relaxed max-w-sm">
               {settings?.description ||
                 "A curated streetwear and editorial apparel destination in Makola, Sri Lanka. Built for individuality, comfort, and enduring style."}
             </p>
@@ -519,7 +528,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
-                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-[#FFD000] hover:border-[#FFD000] hover:text-[#111111] transition-all"
+                className="w-11 h-11 rounded-full border border-white/20 flex items-center justify-center text-white/85 hover:bg-[#FFD000] hover:border-[#FFD000] hover:text-[#111111] transition-all"
               >
                 <Facebook className="w-4 h-4" />
               </a>
@@ -528,18 +537,9 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-[#FFD000] hover:border-[#FFD000] hover:text-[#111111] transition-all"
+                className="w-11 h-11 rounded-full border border-white/20 flex items-center justify-center text-white/85 hover:bg-[#FFD000] hover:border-[#FFD000] hover:text-[#111111] transition-all"
               >
                 <Instagram className="w-4 h-4" />
-              </a>
-              <a
-                href={TIKTOK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="TikTok"
-                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:bg-[#FFD000] hover:border-[#FFD000] hover:text-[#111111] transition-all"
-              >
-                <TikTokIcon className="w-4 h-4" />
               </a>
             </div>
           </div>
@@ -549,26 +549,36 @@ export function SiteFooter() {
             <h4 className="text-xs font-extrabold uppercase tracking-[0.2em] text-white">
               Stay in the Zone
             </h4>
-            <p className="text-xs text-white/60">Get the latest updates and offers.</p>
+            <p className="text-xs text-white/75">Get the latest updates and offers.</p>
             {subscribed ? (
-              <p className="text-xs font-bold text-[#FFD000]">✓ Welcome to the Zone!</p>
+              <p role="status" className="text-xs font-bold text-[#FFD000]">✓ Subscribed! Welcome to the Zone.</p>
             ) : (
-              <form onSubmit={handleSubscribe} className="relative flex items-center">
-                <input
-                  type="email"
-                  required
-                  placeholder="Your email address"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-[#FFFFFF] text-[#111111] placeholder:text-[#777777] rounded-md px-4 py-2.5 text-xs font-medium pr-12 outline-none focus:ring-2 focus:ring-[#FFD000]"
-                />
-                <button
-                  type="submit"
-                  aria-label="Subscribe"
-                  className="absolute right-1 top-1 bottom-1 bg-[#FFD000] text-[#111111] px-3 rounded-md hover:bg-white transition-colors flex items-center justify-center"
-                >
-                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-                </button>
+              <form onSubmit={handleSubscribe} className="space-y-2">
+                <div className="relative flex items-center">
+                  <input
+                    type="email"
+                    required
+                    aria-label="Email address for updates"
+                    autoComplete="email"
+                    placeholder="Your email address"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full min-h-11 bg-[#FFFFFF] text-[#111111] placeholder:text-[#595959] rounded-md px-4 py-2.5 text-xs font-medium pr-14 outline-none focus:ring-2 focus:ring-[#FFD000]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={subscribing}
+                    aria-label="Subscribe"
+                    className="absolute right-1 top-1 bottom-1 min-w-11 bg-[#FFD000] text-[#111111] px-3 rounded-md hover:bg-white transition-colors flex items-center justify-center disabled:opacity-50 cursor-pointer"
+                  >
+                    <ArrowRight className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
+                  </button>
+                </div>
+                {subscribeError && (
+                  <p role="alert" className="text-xs text-red-400">
+                    {subscribeError}
+                  </p>
+                )}
               </form>
             )}
           </div>
@@ -578,7 +588,7 @@ export function SiteFooter() {
         <div className="w-full h-px bg-[#FFD000] opacity-80" />
 
         {/* Bottom Bar */}
-        <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] font-medium text-white/50">
+        <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] font-medium text-white/70">
           <p>© 2026 {settings?.storeName || "Brand Zone"}. All rights reserved.</p>
 
           <div className="flex items-center gap-6">

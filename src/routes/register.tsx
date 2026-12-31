@@ -19,6 +19,7 @@ function RegisterPage() {
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [err, setErr] = useState("");
 
   useEffect(() => {
@@ -32,11 +33,14 @@ function RegisterPage() {
     setErr("");
     if (password.length < 6) return setErr("Password must be at least 6 characters");
     if (password !== confirm) return setErr("Passwords do not match");
+    setSubmitting(true);
     try {
       await register(name, email, password);
       navigate({ to: "/account" });
     } catch (e) {
       setErr((e as Error).message);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -66,6 +70,8 @@ function RegisterPage() {
         <form onSubmit={submit} className="space-y-4">
           <input
             required
+            aria-label="Full Name"
+            autoComplete="name"
             placeholder="Full Name"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -74,6 +80,8 @@ function RegisterPage() {
           <input
             required
             type="email"
+            aria-label="Email Address"
+            autoComplete="email"
             placeholder="Email Address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -83,6 +91,8 @@ function RegisterPage() {
             <input
               required
               type={showPassword ? "text" : "password"}
+              aria-label="Password"
+              autoComplete="new-password"
               placeholder="Password (min 6 characters)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -91,8 +101,9 @@ function RegisterPage() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-[#111111] cursor-pointer"
+              className="absolute inset-y-0 right-0 flex items-center px-4 text-neutral-600 hover:text-[#111111] cursor-pointer"
               aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
@@ -102,6 +113,8 @@ function RegisterPage() {
             <input
               required
               type={showConfirm ? "text" : "password"}
+              aria-label="Confirm Password"
+              autoComplete="new-password"
               placeholder="Confirm Password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
@@ -110,30 +123,32 @@ function RegisterPage() {
             <button
               type="button"
               onClick={() => setShowConfirm(!showConfirm)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-[#111111] cursor-pointer"
-              aria-label={showConfirm ? "Hide password" : "Show password"}
+              className="absolute inset-y-0 right-0 flex items-center px-4 text-neutral-600 hover:text-[#111111] cursor-pointer"
+              aria-label={showConfirm ? "Hide confirm password" : "Show confirm password"}
+              aria-pressed={showConfirm}
             >
               {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
 
           {err && (
-            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-bold">
+            <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-bold">
               {err}
             </div>
           )}
 
           <button
             type="submit"
-            className="w-full bg-[#FFD000] text-[#111111] py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm cursor-pointer mt-2"
+            disabled={submitting}
+            className="w-full bg-[#FFD000] text-[#111111] py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm cursor-pointer disabled:opacity-50 mt-2"
           >
-            Create Account
+            {submitting ? "Creating Account..." : "Create Account"}
           </button>
         </form>
 
-        <p className="mt-8 text-center text-xs font-display text-neutral-500">
+        <p className="mt-6 text-center text-xs font-display text-neutral-600">
           Already have an account?{" "}
-          <Link to="/login" className="font-bold text-[#111111] hover:underline uppercase tracking-wider">
+          <Link to="/login" className="inline-flex min-h-11 items-center py-2 font-bold text-[#111111] hover:underline uppercase tracking-wider">
             Sign In
           </Link>
         </p>

@@ -27,6 +27,7 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [err, setErr] = useState("");
 
   useEffect(() => {
@@ -96,10 +97,13 @@ function LoginPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr("");
+    setSubmitting(true);
     try {
       await login(email, password, remember);
     } catch (e) {
       setErr((e as Error).message);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -130,6 +134,8 @@ function LoginPage() {
           <input
             required
             type="email"
+            aria-label="Email Address"
+            autoComplete="email"
             placeholder="Email Address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -139,6 +145,8 @@ function LoginPage() {
             <input
               required
               type={showPassword ? "text" : "password"}
+              aria-label="Password"
+              autoComplete="current-password"
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -147,42 +155,44 @@ function LoginPage() {
             <button
               type="button"
               aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
               onClick={() => setShowPassword((visible) => !visible)}
-              className="absolute inset-y-0 right-0 flex items-center px-4 text-neutral-400 hover:text-[#111111] cursor-pointer"
+              className="absolute inset-y-0 right-0 flex items-center px-4 text-neutral-600 hover:text-[#111111] cursor-pointer"
             >
               {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
           </div>
 
           <div className="flex items-center justify-between text-xs">
-            <label className="flex items-center gap-2 cursor-pointer text-neutral-600">
+            <label className="flex items-center gap-2.5 min-h-11 py-2 cursor-pointer text-neutral-700">
               <input
                 type="checkbox"
                 checked={remember}
                 onChange={(e) => setRemember(e.target.checked)}
                 className="accent-[#111111] w-4 h-4 rounded"
               />
-              <span className="font-display font-bold uppercase tracking-wider text-[11px]">Remember me</span>
+              <span className="font-display font-bold uppercase tracking-wider text-xs">Remember me</span>
             </label>
           </div>
 
           {err && (
-            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-bold">
+            <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-bold">
               {err}
             </div>
           )}
 
           <button
             type="submit"
-            className="w-full bg-[#FFD000] text-[#111111] py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm cursor-pointer mt-2"
+            disabled={submitting}
+            className="w-full bg-[#FFD000] text-[#111111] py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm cursor-pointer disabled:opacity-50 mt-2"
           >
-            Sign In
+            {submitting ? "Signing In..." : "Sign In"}
           </button>
         </form>
 
-        <p className="mt-8 text-center text-xs font-display text-neutral-500">
+        <p className="mt-6 text-center text-xs font-display text-neutral-600">
           New to Brand Zone?{" "}
-          <Link to="/register" className="font-bold text-[#111111] hover:underline uppercase tracking-wider">
+          <Link to="/register" className="inline-flex min-h-11 items-center py-2 font-bold text-[#111111] hover:underline uppercase tracking-wider">
             Create an Account
           </Link>
         </p>

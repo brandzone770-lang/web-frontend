@@ -16,18 +16,19 @@ import { StorefrontProvider } from "@/lib/storefront-context";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <main className="flex min-h-dvh items-center justify-center bg-white px-6 py-12">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-black uppercase tracking-tighter text-brand-dark">404</h1>
-        <h2 className="mt-4 text-xl font-bold uppercase tracking-widest text-brand-dark">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">The page you're looking for doesn't exist.</p>
+        <div className="w-10 h-1 bg-[#FFD000] mx-auto mb-4" />
+        <h1 className="text-7xl font-black uppercase tracking-tighter text-[#111111]">404</h1>
+        <h2 className="mt-4 text-xl font-bold uppercase tracking-widest text-[#111111]">Page not found</h2>
+        <p className="mt-2 text-sm text-neutral-600">The page you're looking for doesn't exist.</p>
         <div className="mt-6">
-          <Link to="/" className="inline-flex items-center justify-center bg-brand-dark text-background px-6 py-3 text-xs font-bold uppercase tracking-widest hover:bg-brand-accent hover:text-brand-dark transition-colors">
+          <Link to="/" className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#FFD000] text-[#111111] px-8 py-3 text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-colors">
             Go home
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -35,23 +36,25 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <main className="flex min-h-dvh items-center justify-center bg-white px-6 py-12">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-bold uppercase tracking-widest text-brand-dark">This page didn't load</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Something went wrong.</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <div className="w-10 h-1 bg-[#FFD000] mx-auto mb-4" />
+        <h1 className="text-xl font-bold uppercase tracking-widest text-[#111111]">This page didn't load</h1>
+        <p className="mt-2 text-sm text-neutral-600">Something went wrong.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button
+            type="button"
             onClick={() => { router.invalidate(); reset(); }}
-            className="bg-brand-dark text-background px-6 py-3 text-xs font-bold uppercase tracking-widest hover:bg-brand-accent hover:text-brand-dark"
+            className="min-h-11 w-full sm:w-auto rounded-full bg-[#FFD000] text-[#111111] px-7 py-3 text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-colors cursor-pointer"
           >
             Try again
           </button>
-          <a href="/" className="border border-brand-dark text-brand-dark px-6 py-3 text-xs font-bold uppercase tracking-widest hover:bg-brand-dark hover:text-background">
+          <a href="/" className="min-h-11 w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-[#111111] text-[#111111] px-7 py-3 text-xs font-display font-bold uppercase tracking-widest hover:bg-[#111111] hover:text-white transition-colors">
             Go home
           </a>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

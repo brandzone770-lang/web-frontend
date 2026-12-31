@@ -28,8 +28,8 @@ const defaultPolicies: Record<
 
 • Western Province (Colombo, Gonawala, Gampaha): Delivery within 1–2 business days.
 • Outstation Provinces: Delivery within 2–4 business days via our partner couriers (Pronto, Domex).
-• Standard Islandwide Delivery Fee: Flat rate of LKR 800.
-• Free Islandwide Shipping: Automatically applied at checkout on all orders of LKR 15,000 or above.
+• Standard Islandwide Delivery Fee: Flat rate of LKR 450.
+• Free Islandwide Shipping: Automatically applied at checkout on qualifying orders (see live delivery rule below).
 • Order Tracking: You will receive an SMS and email notification with a live tracking link as soon as your parcel is dispatched.
 • Free In-Store Pickup: Order online and pick up at our flagship store in Makola at no additional charge during regular store hours.`,
   },
@@ -97,6 +97,33 @@ const policyOrder = [
   "supportInformation",
 ] as const;
 
+function formatLiveShippingPolicy(policies: NonNullable<ReturnType<typeof useStorefrontData>["data"]>["settings"] | undefined) {
+  if (policies?.shippingInformation?.trim()) return policies.shippingInformation.trim();
+  const fee = policies?.deliveryFee ?? 450;
+  const spendFree = policies?.freeDeliveryThreshold ?? 0;
+  const itemFree = policies?.freeDeliveryItemThreshold ?? 0;
+  const minOrder = policies?.minimumOrderValue ?? 0;
+  const lines = [
+    "We offer fast, secure islandwide delivery across all provinces of Sri Lanka.",
+    "",
+    `• Standard Islandwide Delivery Fee: LKR ${fee}.`,
+  ];
+  if (spendFree > 0) {
+    lines.push(`• Free Islandwide Shipping (Spend): Orders of LKR ${spendFree.toLocaleString()} or above ship free at checkout.`);
+  }
+  if (itemFree > 0) {
+    lines.push(`• Free Islandwide Shipping (Items): Orders of more than ${itemFree} item(s) ship free automatically at checkout.`);
+  }
+  if (minOrder > 0) {
+    lines.push(`• Minimum Online Order: LKR ${minOrder.toLocaleString()}.`);
+  }
+  lines.push(
+    "• Western Province: Delivery typically within 1–2 business days; Outstation Provinces within 2–4 business days.",
+    "• In-Store Collection & Inquiries: Brand Zone, 74/3/3, Makola South, Makola.",
+  );
+  return lines.join("\n");
+}
+
 function PoliciesPage() {
   const { data } = useStorefrontData();
   const policies = data?.settings;
@@ -109,53 +136,58 @@ function PoliciesPage() {
         subtitle={policies?.storeName || "Brand Zone Makola"}
       />
 
-      <div className="mx-auto max-w-4xl px-6 py-10 md:py-16 md:px-8">
-        {/* Quick Jump Navigation */}
-        <div className="flex flex-wrap items-center gap-2 mb-10 pb-6 border-b border-[#E5E5E0]">
-          {policyOrder.map((key) => {
-            const def = defaultPolicies[key];
-            return (
-              <a
-                key={key}
-                href={`#${key}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-[#F5F5F2] text-[#111111] hover:bg-[#FFD000] hover:text-[#111111] transition-colors border border-[#E5E5E0]"
-              >
-                <span>{def.label}</span>
-              </a>
-            );
-          })}
-        </div>
+      <div className="mx-auto max-w-7xl px-6 py-10 md:py-16 md:px-8">
+        <div className="max-w-4xl">
+          {/* Quick Jump Navigation */}
+          <nav aria-label="Policy sections" className="flex flex-wrap items-center gap-2 mb-10 pb-6 border-b border-[#E5E5E0]">
+            {policyOrder.map((key) => {
+              const def = defaultPolicies[key];
+              return (
+                <a
+                  key={key}
+                  href={`#${key}`}
+                  className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-[#F5F5F2] text-[#111111] hover:bg-[#FFD000] hover:text-[#111111] transition-colors border border-[#E5E5E0]"
+                >
+                  <span>{def.label}</span>
+                </a>
+              );
+            })}
+          </nav>
 
-        {/* Policy Sections */}
-        <div className="space-y-8">
-          {policyOrder.map((key) => {
-            const def = defaultPolicies[key];
-            const Icon = def.icon;
-            const content = policies?.[key]?.trim() || def.content;
+          {/* Policy Sections */}
+          <div className="space-y-8">
+            {policyOrder.map((key) => {
+              const def = defaultPolicies[key];
+              const Icon = def.icon;
+              const content =
+                key === "shippingInformation"
+                  ? formatLiveShippingPolicy(policies)
+                  : policies?.[key]?.trim() || def.content;
 
-            return (
-              <section
-                key={key}
-                id={key}
-                className="scroll-mt-28 rounded-2xl bg-[#F5F5F2] border border-[#E5E5E0] p-6 sm:p-8 transition-shadow hover:shadow-sm"
-              >
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-9 h-9 rounded-lg bg-[#FFD000] text-[#111111] flex items-center justify-center shrink-0 shadow-xs">
-                    <Icon className="w-5 h-5 stroke-[2.2]" />
+              return (
+                <section
+                  key={key}
+                  id={key}
+                  className="scroll-mt-28 rounded-2xl bg-[#F5F5F2] border border-[#E5E5E0] p-6 sm:p-8 transition-shadow hover:shadow-sm"
+                >
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-9 h-9 rounded-lg bg-[#FFD000] text-[#111111] flex items-center justify-center shrink-0 shadow-xs">
+                      <Icon className="w-5 h-5 stroke-[2.2]" />
+                    </div>
+                    <div>
+                      <div className="w-6 h-[2px] bg-[#FFD000] mb-1" />
+                      <h2 className="text-xl font-black uppercase tracking-tight text-[#111111]">
+                        {def.label}
+                      </h2>
+                    </div>
                   </div>
-                  <div>
-                    <div className="w-6 h-[2px] bg-[#FFD000] mb-1" />
-                    <h2 className="text-xl font-black uppercase tracking-tight text-[#111111]">
-                      {def.label}
-                    </h2>
+                  <div className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#333333] font-sans">
+                    {content}
                   </div>
-                </div>
-                <div className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#333333] font-sans">
-                  {content}
-                </div>
-              </section>
-            );
-          })}
+                </section>
+              );
+            })}
+          </div>
         </div>
       </div>
     </PageShell>
