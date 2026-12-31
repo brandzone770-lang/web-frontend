@@ -139,7 +139,7 @@ export function GenderView({
         title={department}
         subtitle="Curated streetwear and luxury casuals crafted for effortless personal expression."
       />
-      <section className="py-14 md:py-20 px-6 md:px-8 max-w-7xl mx-auto">
+      <section className="py-12 md:py-20 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
           <div>
             <div className="w-8 h-1 bg-[#FFD000] mb-3" />
@@ -296,7 +296,7 @@ export function CategoryView({
 
   return (
     <PageShell>
-      <header className="bg-[#111111] text-white py-14 md:py-20 px-6 md:px-8 border-b border-white/10">
+      <header className="bg-[#111111] text-white py-12 md:py-20 px-4 sm:px-6 md:px-8 border-b border-white/10">
         <div className="max-w-7xl mx-auto">
           <nav aria-label="Breadcrumb" className="text-xs font-display font-bold uppercase tracking-widest text-white/75 flex items-center gap-1 mb-6 flex-wrap">
             <Link to="/" className="inline-flex min-h-11 items-center py-1 px-1 hover:text-[#FFD000] transition-colors">
@@ -324,7 +324,7 @@ export function CategoryView({
       </header>
 
       {loading && (
-        <section className="py-12 px-6 md:px-8 max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-8">
+        <section className="py-12 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 md:gap-6 lg:gap-8">
           {Array.from({ length: 8 }).map((_, idx) => (
             <div key={idx} className="animate-pulse rounded-2xl bg-[#F5F5F2] aspect-[4/5]" />
           ))}
@@ -347,7 +347,7 @@ export function CategoryView({
       )}
 
       {!loading && !error && subcategories.length > 0 && (
-        <section className="max-w-7xl mx-auto px-6 md:px-8 pt-8">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 pt-8">
           <h2 className="text-xs font-display font-bold uppercase tracking-widest text-[#595959] mb-3">
             Subcategories
           </h2>
@@ -421,7 +421,7 @@ export function FilterableGrid({
   const allColors = Array.from(new Set(initialProducts.flatMap((p) => p.colors)));
 
   return (
-    <section className="py-10 md:py-14 px-6 md:px-8 max-w-7xl mx-auto">
+    <section className="py-10 md:py-14 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8 pb-4 border-b border-neutral-200">
         <p className="text-xs font-display font-bold uppercase tracking-widest text-neutral-600">
           Showing <span className="text-[#111111]">{filtered.length}</span> pieces

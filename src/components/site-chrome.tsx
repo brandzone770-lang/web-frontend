@@ -182,7 +182,7 @@ export function SiteNav() {
     <>
       {/* Top Black Edition Bar */}
       <div className="bg-[#101010] text-[#FFFFFF] border-b border-white/10 text-[11px] font-medium tracking-wide">
-        <div className="max-w-7xl mx-auto px-6 md:px-8 py-2.5 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-2.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <span className="text-white/85 font-semibold tracking-wider uppercase truncate">
               {settings?.storeName || "Brand Zone"} • Makola Flagship
@@ -229,7 +229,7 @@ export function SiteNav() {
         ref={navRef}
         className="site-header sticky top-0 z-50 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E5E5E5]"
       >
-        <div className="max-w-7xl mx-auto px-6 md:px-8 h-20 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 h-20 flex items-center justify-between gap-4">
           {/* Brand Logo */}
           <Link to="/" className="inline-flex items-center group shrink-0">
             <BrandLogo
@@ -241,7 +241,7 @@ export function SiteNav() {
           </Link>
 
           {/* Center Navigation Links */}
-          <div className="hidden lg:flex items-center gap-6 xl:gap-8 text-[12px] xl:text-[13px] font-bold uppercase tracking-wider text-[#111111] whitespace-nowrap">
+          <div className="hidden lg:flex items-center gap-5 xl:gap-8 text-[12px] xl:text-[13px] font-bold uppercase tracking-wider text-[#111111] whitespace-nowrap">
             <Link to="/" className="relative py-2 hover:text-black transition-colors">
               {({ isActive }) => (
                 <>
@@ -265,6 +265,7 @@ export function SiteNav() {
                 aria-haspopup="true"
                 onClick={() => {
                   clearHoverCloseTimer();
+                  setSearchOpen(false);
                   setDepartmentsOpen((open) => !open);
                 }}
                 className={`inline-flex items-center gap-1.5 hover:text-black transition-colors uppercase cursor-pointer py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111] rounded-xs ${
@@ -323,7 +324,10 @@ export function SiteNav() {
             {/* Search Button */}
             <button
               type="button"
-              onClick={() => setSearchOpen(!searchOpen)}
+              onClick={() => {
+                setDepartmentsOpen(false);
+                setSearchOpen((open) => !open);
+              }}
               aria-label="Search products"
               aria-expanded={searchOpen}
               className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-[#111111] hover:bg-[#F5F5F2] transition-colors cursor-pointer"
@@ -570,7 +574,7 @@ export function SiteNav() {
             onMouseLeave={scheduleCloseDepartmentsMenu}
             role="region"
             aria-label="Shop By Department Mega Menu"
-            className="hidden lg:block absolute top-full left-0 right-0 z-50 bg-white border-b border-[#E5E5E5] shadow-[0_24px_60px_rgba(0,0,0,0.14)] animate-in fade-in slide-in-from-top-1 duration-150"
+            className="hidden lg:block absolute top-full left-0 right-0 z-50 bg-white border-b border-[#E5E5E5] shadow-[0_24px_60px_rgba(0,0,0,0.14)] max-h-[calc(100dvh-5.5rem)] overflow-y-auto animate-in fade-in slide-in-from-top-1 duration-150"
           >
             <div className="max-w-5xl mx-auto px-6 md:px-8 py-6">
               {/* Mega Menu Header */}
@@ -803,7 +807,7 @@ export function SiteFooter() {
 
   return (
     <footer className="site-footer bg-[#080808] text-white pt-16 pb-8 border-t border-white/5">
-      <div className="max-w-7xl mx-auto px-6 md:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
         {/* Main 4-column Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-16">
           {/* Column 1: Brand & Tagline */}

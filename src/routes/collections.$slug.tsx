@@ -89,7 +89,7 @@ function CollectionPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/65 to-black/45" />
 
-        <div className="relative max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-24">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-14 md:py-24">
           <nav aria-label="Breadcrumb" className="text-xs font-display font-bold uppercase tracking-widest text-white/75 flex items-center gap-1 mb-6 flex-wrap">
             <Link to="/" className="inline-flex min-h-11 items-center py-1 px-1 hover:text-[#FFD000] transition-colors">
               Home
@@ -118,7 +118,7 @@ function CollectionPage() {
       </header>
 
       {loading && (
-        <section className="py-12 px-6 md:px-8 max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 md:gap-8">
+        <section className="py-12 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 md:gap-6 lg:gap-8">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="animate-pulse rounded-2xl bg-[#F5F5F2] aspect-[4/5]" />
           ))}

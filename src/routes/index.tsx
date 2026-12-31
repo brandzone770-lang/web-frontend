@@ -217,7 +217,7 @@ function Home() {
     <PageShell>
       <section
         key={activeSlideIndex}
-        className="relative isolate flex min-h-[570px] items-center overflow-hidden bg-[#080808] text-white animate-in fade-in duration-500 sm:min-h-[620px] lg:min-h-[700px]"
+        className="relative isolate flex min-h-[540px] items-center overflow-hidden bg-[#080808] text-white animate-in fade-in duration-500 sm:min-h-[600px] lg:min-h-[680px] xl:min-h-[720px] max-h-[860px]"
       >
         <div className="absolute inset-0">
           <picture>
@@ -245,7 +245,7 @@ function Home() {
         </div>
 
         <div
-          className={`relative z-10 mx-auto flex w-full max-w-7xl px-6 pt-20 pb-28 sm:py-24 md:px-10 lg:px-12 lg:py-32 ${heroPositionClass}`}
+          className={`relative z-10 mx-auto flex w-full max-w-7xl px-4 sm:px-6 pt-20 pb-28 sm:py-24 md:px-10 lg:px-12 lg:py-32 ${heroPositionClass}`}
         >
           <div
             className={`min-w-0 flex w-full flex-col ${heroContentAlignClass} ${
@@ -357,7 +357,7 @@ function Home() {
 
       {/* 2. STATS COUNTER STRIP */}
       <section className="bg-white border-b border-[#E5E5E0] py-8">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-0 lg:divide-x divide-[#E5E5E0]">
             {/* Stat 1 */}
             <div className="flex items-center gap-4 px-2 sm:px-4 py-2 min-w-0">
@@ -423,7 +423,7 @@ function Home() {
       </section>
 
       {/* 3. THE DEPARTMENTS SHOWCASE */}
-      <section className="max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-24">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-14 sm:py-16 md:py-24">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <div>
@@ -442,7 +442,7 @@ function Home() {
         </div>
 
         {/* 3 Department Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
           {/* Men's Floor */}
           <Link
             to="/men"
@@ -456,8 +456,8 @@ function Home() {
             {/* Subtle Gradient Overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
             {/* Bottom Caption & Action Button */}
-            <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
-              <h3 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tight leading-none drop-shadow">
+            <div className="absolute bottom-5 left-5 right-5 lg:bottom-6 lg:left-6 lg:right-6 flex items-end justify-between gap-3">
+              <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-white uppercase tracking-tight leading-none drop-shadow">
                 Men's
                 <br />
                 Floor
@@ -479,8 +479,8 @@ function Home() {
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-            <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
-              <h3 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tight leading-none drop-shadow">
+            <div className="absolute bottom-5 left-5 right-5 lg:bottom-6 lg:left-6 lg:right-6 flex items-end justify-between gap-3">
+              <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-white uppercase tracking-tight leading-none drop-shadow">
                 Women's
                 <br />
                 Atelier
@@ -494,7 +494,7 @@ function Home() {
           {/* Little Citizens */}
           <Link
             to="/kids"
-            className="group relative rounded-xl overflow-hidden aspect-[4/5] bg-[#111111] block shadow-md hover:shadow-xl transition-shadow"
+            className="group relative rounded-xl overflow-hidden aspect-[4/5] sm:col-span-2 md:col-span-1 sm:aspect-[16/10] md:aspect-[4/5] bg-[#111111] block shadow-md hover:shadow-xl transition-shadow"
           >
             <img
               src="/images/little-citizens.webp"
@@ -502,8 +502,8 @@ function Home() {
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-            <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
-              <h3 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tight leading-none drop-shadow">
+            <div className="absolute bottom-5 left-5 right-5 lg:bottom-6 lg:left-6 lg:right-6 flex items-end justify-between gap-3">
+              <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-white uppercase tracking-tight leading-none drop-shadow">
                 Little
                 <br />
                 Citizens
@@ -517,8 +517,8 @@ function Home() {
       </section>
 
       {/* 5. NEW ARRIVALS */}
-      <section id="essentials" className="bg-[#FFFFFF] py-16 md:py-24 border-t border-[#E5E5E0]">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
+      <section id="essentials" className="bg-[#FFFFFF] py-14 sm:py-16 md:py-24 border-t border-[#E5E5E0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
             <div>
@@ -585,7 +585,7 @@ function Home() {
 
           {/* Real Products Grid from DB */}
           {!loadingProducts && !productsError && displayProducts.length > 0 && (
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 md:gap-5">
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5 sm:gap-4 md:gap-5">
               {displayProducts.map((item) => (
                 <ProductCard key={item.id} product={item} variant="compact" />
               ))}
@@ -596,7 +596,7 @@ function Home() {
 
       {/* 6. VISIT THE ZONE (PROMOTIONAL STORE SHOWCASE) */}
       <section className="bg-[#111111] text-white overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 md:px-8 py-14 lg:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-14 lg:py-20">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left Content */}
             <div className="md:col-span-5 space-y-4">

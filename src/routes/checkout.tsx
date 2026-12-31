@@ -218,7 +218,7 @@ function CheckoutPage() {
 
   return (
     <PageShell>
-      <div className="max-w-7xl mx-auto px-6 md:px-8 py-10 md:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-10 md:py-16">
         <div className="w-8 h-1 bg-[#FFD000] mb-3" />
         <h1 className="text-3xl md:text-5xl font-display font-black uppercase tracking-tight text-[#111111] mb-10">
           Checkout
@@ -231,14 +231,14 @@ function CheckoutPage() {
         )}
 
         {!user && (
-          <div className="mb-8 p-4 bg-[#FFD000]/15 border border-[#FFD000] rounded-2xl flex items-center justify-between text-sm">
+          <div className="mb-8 p-4 bg-[#FFD000]/15 border border-[#FFD000] rounded-2xl flex flex-wrap items-center justify-between gap-3 text-sm">
             <span className="font-display font-bold text-neutral-800">
               Already have an account? Sign in for saved addresses and fast checkout.
             </span>
             <Link
               to="/login"
               search={{ redirect: "/checkout" }}
-              className="bg-[#111111] text-white px-5 py-2 rounded-full text-xs font-display font-bold uppercase tracking-wider hover:bg-neutral-800 transition-colors"
+              className="min-h-11 inline-flex items-center justify-center bg-[#111111] text-white px-5 py-2 rounded-full text-xs font-display font-bold uppercase tracking-wider hover:bg-neutral-800 transition-colors"
             >
               Sign In
             </Link>
@@ -262,7 +262,7 @@ function CheckoutPage() {
                 }
                 setError("");
               }}
-              className="px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-display font-bold uppercase tracking-wider cursor-pointer"
+              className="min-h-11 px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-display font-bold uppercase tracking-wider cursor-pointer"
             >
               Remove Unavailable Items
             </button>
@@ -357,7 +357,7 @@ function CheckoutPage() {
                   </label>
                 ))}
               </div>
-              <p className="mt-4 text-xs text-neutral-500 font-sans">
+              <p className="mt-4 text-xs text-neutral-600 font-sans">
                 Card and digital payments will be available once the online payment gateway is connected.
               </p>
             </section>
@@ -416,7 +416,7 @@ function CheckoutPage() {
                   >
                     <div className="min-w-0 pr-3">
                       <p className="font-bold uppercase text-[#111111] line-clamp-1">{product.name}</p>
-                      <p className="text-neutral-500 font-sans">
+                      <p className="text-neutral-600 font-sans">
                         Qty: {item.quantity} · {item.size} / {item.color}
                       </p>
                     </div>
@@ -471,7 +471,7 @@ function CheckoutPage() {
               {submitting ? "Placing Order..." : "Confirm & Place Order"}
             </button>
 
-            <div className="mt-4 flex items-center justify-center gap-2 text-[11px] font-display font-bold uppercase tracking-wider text-neutral-500">
+            <div className="mt-4 flex items-center justify-center gap-2 text-[11px] font-display font-bold uppercase tracking-wider text-neutral-600">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
               <span>Secure Cash On Delivery Checkout</span>
             </div>

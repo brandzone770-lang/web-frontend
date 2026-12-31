@@ -136,8 +136,8 @@ function PoliciesPage() {
         subtitle={policies?.storeName || "Brand Zone Makola"}
       />
 
-      <div className="mx-auto max-w-7xl px-6 py-10 md:py-16 md:px-8">
-        <div className="max-w-4xl">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10 md:py-16 md:px-8">
+        <div className="max-w-5xl mx-auto">
           {/* Quick Jump Navigation */}
           <nav aria-label="Policy sections" className="flex flex-wrap items-center gap-2 mb-10 pb-6 border-b border-[#E5E5E0]">
             {policyOrder.map((key) => {

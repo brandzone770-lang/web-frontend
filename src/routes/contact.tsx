@@ -46,7 +46,7 @@ function ContactPage() {
         subtitle="Visit our flagship retail space in Makola, connect with our style advisors, or send us an inquiry."
       />
 
-      <section className="max-w-7xl mx-auto px-6 md:px-8 py-14 md:py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-12 md:py-20 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
         {/* Map Container */}
         <div className="relative aspect-[4/3] max-h-[420px] lg:max-h-none lg:aspect-square w-full overflow-hidden rounded-2xl border border-neutral-200/80 bg-[#F5F5F2] shadow-xs">
           <iframe

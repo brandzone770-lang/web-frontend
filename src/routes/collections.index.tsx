@@ -44,7 +44,7 @@ function CollectionsPage() {
         title="Curated Collections"
         subtitle="Themed wardrobe capsules and seasonal streetwear edits from the Brand Zone buying team."
       />
-      <section className="py-14 md:py-20 px-6 md:px-8 max-w-7xl mx-auto">
+      <section className="py-12 md:py-20 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto">
         {error && (
           <div className="mb-8 p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 flex flex-wrap items-center justify-between gap-3" role="alert">
             <span>Failed to load collection products.</span>

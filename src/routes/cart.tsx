@@ -48,12 +48,12 @@ function CartPage() {
           <h1 className="text-4xl md:text-5xl font-display font-black uppercase tracking-tight text-[#111111]">
             Your Bag is Empty
           </h1>
-          <p className="mt-4 text-neutral-500 font-sans">
+          <p className="mt-4 text-neutral-600 font-sans">
             Start curating your attitude with our latest streetwear collection.
           </p>
           <Link
             to="/new-arrivals"
-            className="inline-block mt-8 bg-[#FFD000] text-[#111111] px-8 py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm"
+            className="inline-flex min-h-11 items-center justify-center mt-8 bg-[#FFD000] text-[#111111] px-8 py-4 rounded-full text-xs font-display font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-sm"
           >
             Shop New Arrivals
           </Link>
@@ -64,7 +64,7 @@ function CartPage() {
 
   return (
     <PageShell>
-      <div className="max-w-7xl mx-auto px-6 md:px-8 py-10 md:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-10 md:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-10 pb-4 border-b border-neutral-200">
           <div>
             <div className="w-8 h-1 bg-[#FFD000] mb-3" />

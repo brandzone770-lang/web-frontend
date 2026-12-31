@@ -51,7 +51,7 @@ function AccountPage() {
 
   return (
     <PageShell>
-      <div className="max-w-7xl mx-auto px-6 md:px-8 py-10 md:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-10 md:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-10 pb-4 border-b border-neutral-200">
           <div className="min-w-0">
             <div className="w-8 h-1 bg-[#FFD000] mb-3" />
