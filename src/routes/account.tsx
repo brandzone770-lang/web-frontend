@@ -2,7 +2,7 @@ import { api } from "@/lib/api";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageShell } from "@/components/page-shell";
-import { useAuth } from "@/lib/store";
+import { useAuth, type Address, type Order, type PaymentMethod } from "@/lib/store";
 import { formatPrice } from "@/lib/catalog";
 import { LogOut, Trash2, Plus, CheckCircle2 } from "lucide-react";
 
@@ -170,10 +170,10 @@ function ProfileForm({
           text: "Profile updated successfully!",
         });
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setStatusMessage({
         type: "error",
-        text: err?.message || "Failed to update profile",
+        text: err instanceof Error ? err.message : "Failed to update profile",
       });
     } finally {
       setIsSubmitting(false);
@@ -260,9 +260,9 @@ function Addresses({
   onAdd,
   onRemove,
 }: {
-  addresses: any[];
-  onAdd: (a: any) => void;
-  onRemove: (id: string) => void;
+  addresses: Address[];
+  onAdd: (a: Omit<Address, "id">) => Promise<void> | void;
+  onRemove: (id: string) => Promise<void> | void;
 }) {
   const [show, setShow] = useState(false);
   const [form, setForm] = useState({ label: "Home", fullName: "", line1: "", line2: "", city: "", postalCode: "", country: "Sri Lanka", phone: "" });
@@ -333,7 +333,7 @@ function Addresses({
                 required={field.key !== "line2"}
                 autoComplete={field.autoComplete}
                 placeholder={field.placeholder}
-                value={(form as any)[field.key]}
+                value={form[field.key]}
                 onChange={(e) => setForm({ ...form, [field.key]: e.target.value })}
                 className="mt-1.5 w-full bg-white rounded-xl border border-neutral-200 px-4 py-3 text-sm font-normal normal-case text-[#111111] focus:outline-none focus:border-[#111111]"
               />
@@ -356,8 +356,8 @@ function Payment({
   onAdd,
   onRemove,
 }: {
-  methods: any[];
-  onAdd: (p: any) => void;
+  methods: PaymentMethod[];
+  onAdd: (p: Omit<PaymentMethod, "id">) => void;
   onRemove: (id: string) => void;
 }) {
   return (
@@ -399,8 +399,10 @@ function Payment({
   );
 }
 
-function Orders({ orders }: { orders: any[] }) {
-  const [localOrders, setLocalOrders] = useState(orders);
+type DisplayOrder = Omit<Order, "shipping" | "status"> & { status: string };
+
+function Orders({ orders }: { orders: Order[] }) {
+  const [localOrders, setLocalOrders] = useState<DisplayOrder[]>(orders);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -534,7 +536,7 @@ function Orders({ orders }: { orders: any[] }) {
                 </div>
 
                 <ul className="mt-3 text-xs space-y-1.5 font-sans">
-                  {o.items.map((item: any, index: number) => (
+                  {o.items.map((item, index: number) => (
                     <li key={index} className="text-neutral-700">
                       <span className="font-bold text-[#111111]">{item.name}</span> × {item.quantity} ({item.size}/{item.color})
                     </li>

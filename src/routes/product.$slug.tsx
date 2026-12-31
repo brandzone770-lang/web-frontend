@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-ro
 import { useEffect, useState } from "react";
 import { PageShell } from "@/components/page-shell";
 import { ProductGrid } from "@/components/product-card";
-import { formatPrice, type Product } from "@/lib/catalog";
+import { formatPrice, type Product, type ProductVariant } from "@/lib/catalog";
 import { getProducts } from "@/lib/products";
 import { savePendingCartItem, takeCartFlowMessage } from "@/lib/pending-cart-item";
 import { useAuth, useCart, useWishlist } from "@/lib/store";
@@ -76,7 +76,7 @@ function ProductPage() {
   const cart = useCart();
   const wl = useWishlist();
   const initialVariant =
-    product.variants?.find((variant: any) => variant.stock > 0) ?? product.variants?.[0];
+    product.variants?.find((variant: ProductVariant) => variant.stock > 0) ?? product.variants?.[0];
   const [activeImg, setActiveImg] = useState(product.gallery[0] || product.img);
   const [imageFailed, setImageFailed] = useState(false);
   const [size, setSize] = useState(initialVariant?.size ?? product.sizes[2] ?? product.sizes[0]);
@@ -131,22 +131,23 @@ function ProductPage() {
   }, [sizeGuideOpen]);
 
   const selectedVariant = product.variants?.find(
-    (variant: any) => variant.size === size && variant.color === color,
+    (variant: ProductVariant) => variant.size === size && variant.color === color,
   );
   const selectedStock = product.variants ? (selectedVariant?.stock ?? 0) : product.stock;
   const isSelectionInStock = selectedStock > 0;
+  type SizeGuideEntry = NonNullable<Product["sizeGuide"]>[number];
   const guideSizes = Array.from(
     new Set([
-      ...(product.sizeGuide?.map((row: any) => row.size).filter(Boolean) ?? []),
+      ...(product.sizeGuide?.map((row: SizeGuideEntry) => row.size).filter(Boolean) ?? []),
       ...(product.sizes ?? []),
     ]),
   );
   const selectedSizeGuide = product.sizeGuide?.find(
-    (row: any) => row.size.toLowerCase() === size.toLowerCase(),
+    (row: SizeGuideEntry) => row.size.toLowerCase() === size.toLowerCase(),
   );
   const hasVariant = (variantSize: string, variantColor: string) =>
     product.variants?.some(
-      (variant: any) =>
+      (variant: ProductVariant) =>
         variant.size === variantSize && variant.color === variantColor && variant.stock > 0,
     ) ?? true;
   const handleCartAction = async (redirect: string) => {
@@ -366,7 +367,7 @@ function ProductPage() {
                     disabled={
                       product.variants
                         ? !product.variants.some(
-                            (variant: any) => variant.size === s && variant.stock > 0,
+                            (variant: ProductVariant) => variant.size === s && variant.stock > 0,
                           )
                         : false
                     }
@@ -374,7 +375,7 @@ function ProductPage() {
                       setSize(s);
                       setQty(1);
                       const matchingVariant = product.variants?.find(
-                        (variant: any) => variant.size === s && variant.imageUrl,
+                        (variant: ProductVariant) => variant.size === s && variant.imageUrl,
                       );
                       if (matchingVariant?.imageUrl) {
                         setActiveImg(matchingVariant.imageUrl);

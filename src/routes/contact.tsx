@@ -31,8 +31,8 @@ function ContactPage() {
       await api.post<{ success: boolean; message: string }>("/api/storefront/contact", form, { auth: false });
       setSuccess(true);
       setForm({ name: "", email: "", phone: "", message: "" });
-    } catch (err: any) {
-      setError(err?.message || "Failed to send message. Please try again.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to send message. Please try again.");
     } finally {
       setLoading(false);
     }
