@@ -13,13 +13,16 @@ import {
   Search,
   ChevronDown,
   ArrowRight,
+  ImageOff,
   X,
 } from "lucide-react";
 import { useCart, useAuth, useWishlist } from "@/lib/store";
 import { api } from "@/lib/api";
 import { getCategories, type Category } from "@/lib/categories";
+import { COLLECTIONS, formatPrice, type Product } from "@/lib/catalog";
+import { getProducts } from "@/lib/products";
 import { useStorefrontData } from "@/lib/storefront-state";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 
 const FACEBOOK_URL = "https://web.facebook.com/profile.php?id=100063809161220";
@@ -38,6 +41,9 @@ export function SiteNav() {
   const [departmentsOpen, setDepartmentsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchCatalog, setSearchCatalog] = useState<Product[]>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const departmentsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     getCategories()
@@ -45,17 +51,83 @@ export function SiteNav() {
       .catch(() => setDepartments([]));
   }, []);
 
+  useEffect(() => {
+    if (!departmentsOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (departmentsRef.current && !departmentsRef.current.contains(event.target as Node)) {
+        setDepartmentsOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDepartmentsOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [departmentsOpen]);
+
+  useEffect(() => {
+    if (!searchOpen || searchCatalog.length > 0) return;
+    let cancelled = false;
+    setSearchLoading(true);
+    getProducts()
+      .then((items) => {
+        if (!cancelled) setSearchCatalog(items);
+      })
+      .catch(() => {
+        if (!cancelled) setSearchCatalog([]);
+      })
+      .finally(() => {
+        if (!cancelled) setSearchLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [searchOpen, searchCatalog.length]);
+
+  const searchSuggestions = useMemo(() => {
+    const trimmed = searchQuery.trim().toLowerCase();
+    if (trimmed.length < 2) return [];
+    return searchCatalog
+      .filter(
+        (item) =>
+          item.name.toLowerCase().includes(trimmed) ||
+          item.meta.toLowerCase().includes(trimmed) ||
+          item.categorySlug.toLowerCase().includes(trimmed) ||
+          item.gender.toLowerCase().includes(trimmed),
+      )
+      .slice(0, 5);
+  }, [searchCatalog, searchQuery]);
+
+  const departmentColumns = useMemo(() => {
+    const defs = [
+      { slug: "men" as const, title: "Men's Floor", route: "/men" as const, categoryRoute: "/men/$category" as const },
+      { slug: "women" as const, title: "Women's Atelier", route: "/women" as const, categoryRoute: "/women/$category" as const },
+      { slug: "kids" as const, title: "Little Citizens", route: "/kids" as const, categoryRoute: "/kids/$category" as const },
+    ];
+    return defs.map((def) => {
+      const found = departments.find((d) => d.slug === def.slug);
+      return {
+        ...def,
+        subcategories: (found?.children ?? []).filter((c) => c.active !== false).slice(0, 5),
+      };
+    });
+  }, [departments]);
+
   const facebookUrl = getExternalUrl(settings?.facebookUrl, FACEBOOK_URL);
   const instagramUrl = getExternalUrl(settings?.instagramUrl, INSTAGRAM_URL);
 
   return (
     <>
       {/* Top Black Edition Bar */}
-      <div className="bg-[#111111] text-[#FFFFFF] border-b border-white/10 text-[11px] font-medium tracking-wide">
-        <div className="max-w-7xl mx-auto px-6 md:px-8 py-2.5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="text-white/80 font-semibold tracking-wider uppercase">
-              Vol. 01 - Issue 06 • Makola Edition
+      <div className="bg-[#101010] text-[#FFFFFF] border-b border-white/10 text-[11px] font-medium tracking-wide">
+        <div className="max-w-7xl mx-auto px-6 md:px-8 py-2.5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="text-white/85 font-semibold tracking-wider uppercase truncate">
+              {settings?.storeName || "Brand Zone"} • Makola Flagship
             </span>
           </div>
 
@@ -120,70 +192,114 @@ export function SiteNav() {
               )}
             </Link>
 
-            {/* Departments Dropdown */}
+            {/* Departments Mega-Menu Dropdown */}
             <div
+              ref={departmentsRef}
               className="relative py-2 group"
               onMouseEnter={() => setDepartmentsOpen(true)}
               onMouseLeave={() => setDepartmentsOpen(false)}
             >
               <button
                 type="button"
-                className="inline-flex items-center gap-1 hover:text-black transition-colors uppercase"
+                aria-expanded={departmentsOpen}
+                aria-haspopup="true"
+                onClick={() => setDepartmentsOpen((open) => !open)}
+                className="inline-flex items-center gap-1 hover:text-black transition-colors uppercase cursor-pointer"
               >
                 <span>Departments</span>
-                <ChevronDown className="w-3.5 h-3.5 opacity-60 group-hover:rotate-180 transition-transform duration-200" />
+                <ChevronDown
+                  className={`w-3.5 h-3.5 opacity-60 transition-transform duration-200 ${
+                    departmentsOpen ? "rotate-180" : ""
+                  }`}
+                />
               </button>
 
               {departmentsOpen && (
-                <div className="absolute top-full left-0 mt-1 w-56 bg-white border border-[#E5E5E0] shadow-xl rounded-md py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                  <Link
-                    to="/men"
-                    onClick={() => setDepartmentsOpen(false)}
-                    className="flex items-center justify-between px-4 py-2.5 text-xs font-bold uppercase hover:bg-[#F5F5F2] hover:text-[#111111] transition-colors"
-                  >
-                    <span>Men's Floor</span>
-                    <span className="text-[10px] text-muted-foreground tracking-widest font-normal">
-                      Explore
-                    </span>
-                  </Link>
-                  <Link
-                    to="/women"
-                    onClick={() => setDepartmentsOpen(false)}
-                    className="flex items-center justify-between px-4 py-2.5 text-xs font-bold uppercase hover:bg-[#F5F5F2] hover:text-[#111111] transition-colors"
-                  >
-                    <span>Women's Atelier</span>
-                    <span className="text-[10px] text-muted-foreground tracking-widest font-normal">
-                      Explore
-                    </span>
-                  </Link>
-                  <Link
-                    to="/kids"
-                    onClick={() => setDepartmentsOpen(false)}
-                    className="flex items-center justify-between px-4 py-2.5 text-xs font-bold uppercase hover:bg-[#F5F5F2] hover:text-[#111111] transition-colors"
-                  >
-                    <span>Little Citizens</span>
-                    <span className="text-[10px] text-muted-foreground tracking-widest font-normal">
-                      Explore
-                    </span>
-                  </Link>
-                  <div className="my-1 border-t border-[#E5E5E0]" />
-                  <Link
-                    to="/new-arrivals"
-                    onClick={() => setDepartmentsOpen(false)}
-                    className="flex items-center px-4 py-2 text-xs font-bold uppercase text-[#FFD000] bg-[#111111] mx-2 rounded hover:bg-black transition-colors"
-                  >
-                    <span>All New Arrivals</span>
-                  </Link>
+                <div className="absolute top-full left-0 mt-1 w-[min(640px,90vw)] bg-white border border-[#E5E5E5] shadow-2xl rounded-xl p-6 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="grid grid-cols-3 gap-6">
+                    {departmentColumns.map((col) => (
+                      <div key={col.slug} className="space-y-2.5">
+                        <Link
+                          to={col.route}
+                          onClick={() => setDepartmentsOpen(false)}
+                          className="block text-xs font-black uppercase tracking-wider text-[#101010] pb-2 border-b border-[#E5E5E5] hover:text-[#595959] transition-colors"
+                        >
+                          {col.title}
+                        </Link>
+                        <ul className="space-y-1.5">
+                          {col.subcategories.length > 0 ? (
+                            col.subcategories.map((sub) => (
+                              <li key={sub.id}>
+                                <Link
+                                  to={col.categoryRoute}
+                                  params={{ category: sub.slug }}
+                                  onClick={() => setDepartmentsOpen(false)}
+                                  className="block py-1 text-xs font-semibold normal-case text-[#595959] hover:text-[#101010] transition-colors"
+                                >
+                                  {sub.name}
+                                </Link>
+                              </li>
+                            ))
+                          ) : (
+                            <li>
+                              <Link
+                                to={col.route}
+                                onClick={() => setDepartmentsOpen(false)}
+                                className="block py-1 text-xs font-semibold normal-case text-[#595959] hover:text-[#101010] transition-colors"
+                              >
+                                Explore {col.title}
+                              </Link>
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-5 pt-4 border-t border-[#E5E5E5] flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-4">
+                      {COLLECTIONS.slice(0, 3).map((c) => (
+                        <Link
+                          key={c.slug}
+                          to="/collections/$slug"
+                          params={{ slug: c.slug }}
+                          onClick={() => setDepartmentsOpen(false)}
+                          className="text-[11px] font-bold uppercase tracking-wider text-[#595959] hover:text-[#101010] transition-colors"
+                        >
+                          {c.name}
+                        </Link>
+                      ))}
+                    </div>
+                    <Link
+                      to="/new-arrivals"
+                      onClick={() => setDepartmentsOpen(false)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-[11px] font-black uppercase tracking-wider text-[#101010] bg-[#FDC600] rounded-full hover:bg-[#101010] hover:text-white transition-colors"
+                    >
+                      <span>All New Arrivals</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
               )}
             </div>
+
+            <Link to="/collections" className="relative py-2 hover:text-black transition-colors">
+              {({ isActive }) => (
+                <>
+                  <span>Collections</span>
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#FDC600] rounded-full" />
+                  )}
+                </>
+              )}
+            </Link>
 
             <Link to="/new-arrivals" className="relative py-2 hover:text-black transition-colors">
               {({ isActive }) => (
                 <>
                   <span>New Arrivals</span>
                   {isActive && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#FFD000] rounded-full" />
+                    <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#FDC600] rounded-full" />
                   )}
                 </>
               )}
@@ -313,15 +429,31 @@ export function SiteNav() {
                     <SheetClose asChild>
                       <Link
                         to="/new-arrivals"
-                        className="text-base font-bold uppercase tracking-wider text-[#111111] py-3 border-b border-[#E5E5E0] hover:text-[#FFD000] transition-colors"
+                        className="text-base font-bold uppercase tracking-wider text-[#101010] py-3 border-b border-[#E5E5E5] hover:text-[#595959] transition-colors"
                       >
                         New Arrivals
                       </Link>
                     </SheetClose>
                     <SheetClose asChild>
                       <Link
+                        to="/collections"
+                        className="text-base font-bold uppercase tracking-wider text-[#101010] py-3 border-b border-[#E5E5E5] hover:text-[#595959] transition-colors"
+                      >
+                        Collections
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
+                        to="/policies"
+                        className="text-base font-bold uppercase tracking-wider text-[#101010] py-3 border-b border-[#E5E5E5] hover:text-[#595959] transition-colors"
+                      >
+                        Delivery & Policies
+                      </Link>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Link
                         to="/contact"
-                        className="text-base font-bold uppercase tracking-wider text-[#111111] py-3 border-b border-[#E5E5E0] hover:text-[#FFD000] transition-colors"
+                        className="text-base font-bold uppercase tracking-wider text-[#101010] py-3 border-b border-[#E5E5E5] hover:text-[#595959] transition-colors"
                       >
                         Contact & Store
                       </Link>
@@ -377,44 +509,98 @@ export function SiteNav() {
           </div>
         </div>
 
-        {/* Expandable Search Bar */}
+        {/* Expandable Search Bar with Backend Suggestions */}
         {searchOpen && (
-          <div className="border-t border-[#E5E5E0] bg-[#F5F5F2] py-4 px-6 md:px-8 animate-in fade-in slide-in-from-top-2">
-            <div className="max-w-3xl mx-auto flex items-center gap-3">
-              <Search className="w-5 h-5 text-[#777777]" />
-              <input
-                type="text"
-                autoFocus
-                aria-label="Search store products"
-                placeholder="Search streetwear, tees, hoodies, departments..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    setSearchOpen(false);
-                    void navigate({ to: "/new-arrivals", search: { q: searchQuery.trim() } });
-                  }
-                }}
-                className="flex-1 bg-transparent border-0 text-sm font-medium focus:ring-0 text-[#111111] placeholder:text-[#595959] outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  aria-label="Clear search"
-                  onClick={() => setSearchQuery("")}
-                  className="min-h-11 min-w-11 inline-flex items-center justify-center text-[#595959] hover:text-black"
+          <div className="border-t border-[#E5E5E5] bg-[#F5F4F0] py-4 px-6 md:px-8 animate-in fade-in slide-in-from-top-2">
+            <div className="max-w-3xl mx-auto">
+              <div className="flex items-center gap-3">
+                <Search className="w-5 h-5 text-[#595959]" aria-hidden="true" />
+                <input
+                  type="text"
+                  autoFocus
+                  aria-label="Search store products"
+                  placeholder="Search streetwear, tees, hoodies, departments..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      setSearchOpen(false);
+                    } else if (e.key === "Enter") {
+                      setSearchOpen(false);
+                      void navigate({ to: "/new-arrivals", search: { q: searchQuery.trim() } });
+                    }
+                  }}
+                  className="flex-1 bg-transparent border-0 text-sm font-medium focus:ring-0 text-[#101010] placeholder:text-[#595959] outline-none"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => setSearchQuery("")}
+                    className="min-h-11 min-w-11 inline-flex items-center justify-center text-[#595959] hover:text-black cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+                <Link
+                  to="/new-arrivals"
+                  search={{ q: searchQuery.trim() }}
+                  onClick={() => setSearchOpen(false)}
+                  className="inline-flex min-h-11 items-center bg-[#101010] text-[#FDC600] px-5 py-2 text-xs font-bold uppercase tracking-wider rounded hover:bg-black transition-colors"
                 >
-                  <X className="w-4 h-4" />
-                </button>
+                  Search
+                </Link>
+              </div>
+
+              {searchQuery.trim().length >= 2 && (
+                <div className="mt-3 pt-3 border-t border-[#E5E5E5]">
+                  {searchLoading ? (
+                    <p className="text-xs font-display font-bold uppercase tracking-wider text-[#595959] py-2">
+                      Searching catalog...
+                    </p>
+                  ) : searchSuggestions.length > 0 ? (
+                    <ul className="divide-y divide-[#E5E5E5] bg-white rounded-xl border border-[#E5E5E5] overflow-hidden">
+                      {searchSuggestions.map((item) => (
+                        <li key={item.id}>
+                          <Link
+                            to="/product/$slug"
+                            params={{ slug: item.slug }}
+                            onClick={() => setSearchOpen(false)}
+                            className="flex items-center gap-3 px-4 py-2.5 hover:bg-[#F5F4F0] transition-colors min-h-11"
+                          >
+                            {item.img ? (
+                              <img
+                                src={item.img}
+                                alt=""
+                                className="w-10 h-10 rounded-lg object-cover bg-[#F5F4F0] shrink-0"
+                              />
+                            ) : (
+                              <span className="w-10 h-10 rounded-lg bg-[#F5F4F0] flex items-center justify-center text-[#595959] shrink-0">
+                                <ImageOff className="w-4 h-4" aria-hidden="true" />
+                              </span>
+                            )}
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-xs font-display font-bold uppercase text-[#101010] truncate">
+                                {item.name}
+                              </span>
+                              <span className="block text-[11px] uppercase tracking-wider text-[#595959]">
+                                {item.gender} · {item.categorySlug}
+                              </span>
+                            </span>
+                            <span className="text-xs font-display font-black text-[#101010] shrink-0">
+                              {formatPrice(item.price)}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-xs text-[#595959] py-2">
+                      No quick matches for "{searchQuery.trim()}". Press Search to browse full catalog.
+                    </p>
+                  )}
+                </div>
               )}
-              <Link
-                to="/new-arrivals"
-                search={{ q: searchQuery.trim() }}
-                onClick={() => setSearchOpen(false)}
-                className="inline-flex min-h-11 items-center bg-[#111111] text-[#FFD000] px-5 py-2 text-xs font-bold uppercase tracking-wider rounded hover:bg-black transition-colors"
-              >
-                Search
-              </Link>
             </div>
           </div>
         )}

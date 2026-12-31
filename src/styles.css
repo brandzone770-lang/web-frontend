@@ -24,20 +24,21 @@
 
 :root {
   --background: #FFFFFF;
-  --foreground: #111111;
-  --brand-dark: #111111;
-  --brand-black: #080808;
-  --brand-accent: #FFD000;
-  --brand-yellow: #FFD000;
+  --foreground: #101010;
+  --brand-dark: #101010;
+  --brand-black: #101010;
+  --brand-subtle-dark: #191919;
+  --brand-accent: #FDC600;
+  --brand-yellow: #FDC600;
   --brand-muted: #595959;
-  --muted: #F5F5F2;
+  --muted: #F5F4F0;
   --muted-foreground: #595959;
-  --border: #E5E5E0;
+  --border: #E5E5E5;
   --header-background: #FFFFFF;
-  --footer-background: #080808;
-  --button-background: #FFD000;
-  --button-text: #111111;
-  --link-color: #111111;
+  --footer-background: #101010;
+  --button-background: #FDC600;
+  --button-text: #101010;
+  --link-color: #101010;
 }
 
 @layer base {
@@ -110,5 +111,13 @@
 @media (prefers-reduced-motion: reduce) {
   .bz-snow-layer {
     display: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

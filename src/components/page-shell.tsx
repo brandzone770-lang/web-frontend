@@ -13,14 +13,14 @@ export function PageShell({ children }: { children: ReactNode }) {
   const announcementBackground =
     announcement && /^#[\da-f]{6}$/i.test(announcement.background)
       ? announcement.background
-      : "#111111";
+      : "#101010";
   const announcementTextColor =
     announcement && /^#[\da-f]{6}$/i.test(announcement.textColor)
       ? announcement.textColor
-      : "#FFD000";
+      : "#FDC600";
 
   return (
-    <div className="min-h-screen bg-white text-[#111111] flex flex-col font-sans selection:bg-[#FFD000] selection:text-[#111111]">
+    <div className="min-h-screen bg-white text-[#101010] flex flex-col font-sans selection:bg-[#FDC600] selection:text-[#101010]">
       <DecemberSnow />
       {announcement && isAnnouncementVisible(announcement) && (
         <div
@@ -83,11 +83,11 @@ export function PageHero({
   subtitle?: string;
 }) {
   return (
-    <header className="bg-[#111111] text-white py-14 md:py-20 px-6 md:px-8 border-b border-white/10">
+    <header className="bg-[#101010] text-white py-14 md:py-20 px-6 md:px-8 border-b border-white/10">
       <div className="max-w-7xl mx-auto">
-        <div className="w-10 h-1 bg-[#FFD000] mb-4" />
+        <div className="w-10 h-1 bg-[#FDC600] mb-4" />
         {eyebrow && (
-          <p className="text-xs font-display font-bold uppercase tracking-[0.25em] text-[#FFD000] mb-3">
+          <p className="text-xs font-display font-bold uppercase tracking-[0.25em] text-[#FDC600] mb-3">
             {eyebrow}
           </p>
         )}

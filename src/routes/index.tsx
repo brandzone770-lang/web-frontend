@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PageShell } from "@/components/page-shell";
+import { ProductCard } from "@/components/product-card";
 import { getProducts } from "@/lib/products";
-import { formatPrice, type Product } from "@/lib/catalog";
+import { type Product } from "@/lib/catalog";
 import { useStorefrontData } from "@/lib/storefront-state";
 import { isPromotionalBannerVisible } from "@/lib/storefront";
 import { api } from "@/lib/api";
@@ -15,11 +16,8 @@ import {
   Store,
   Truck,
   ShieldCheck,
-  Heart,
-  ImageOff,
   Sparkles,
 } from "lucide-react";
-import { useWishlist, useCart } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -85,7 +83,7 @@ function Home() {
     desktopImageUrl: "/images/brandzone-hero.webp",
     mobileImageUrl: "/images/brandzone-hero.webp",
     heading: "",
-    subtitle: "A curated streetwear destination in Makola.",
+    subtitle: "Discover your style. Explore the latest arrivals and find pieces that feel like you.",
     ctaText: "Shop New Arrivals",
     ctaUrl: "/new-arrivals",
     label: storeName,
@@ -170,8 +168,6 @@ function Home() {
   const [loadingReviews, setLoadingReviews] = useState(true);
   const [reviewsError, setReviewsError] = useState("");
   const [reviewIndex, setReviewIndex] = useState(0);
-
-  const wl = useWishlist();
 
   useEffect(() => {
     setHeroSlideIndex((index) => index % slideCount);
@@ -305,15 +301,15 @@ function Home() {
             )}
 
             {heroCtaText && (
-              <div className="mt-8 flex flex-wrap items-center gap-4 sm:mt-10">
+              <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4 sm:mt-10">
                 <a
                   href={heroCtaUrl}
                   target={/^https?:\/\//i.test(heroCtaUrl) ? "_blank" : undefined}
                   rel={/^https?:\/\//i.test(heroCtaUrl) ? "noopener noreferrer" : undefined}
-                  className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#FFD000] py-1.5 pl-5 pr-1.5 text-xs font-black uppercase tracking-[0.08em] text-[#111111] shadow-[0_12px_35px_rgba(0,0,0,.3)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(0,0,0,.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:min-h-14 sm:gap-4 sm:pl-8 sm:pr-2 sm:tracking-[0.14em]"
+                  className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#FDC600] py-1.5 pl-5 pr-1.5 text-xs font-black uppercase tracking-[0.08em] text-[#101010] shadow-[0_12px_35px_rgba(0,0,0,.3)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(0,0,0,.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:min-h-14 sm:gap-4 sm:pl-8 sm:pr-2 sm:tracking-[0.14em]"
                   style={{
-                    backgroundColor: "#FFD000",
-                    color: "#111111",
+                    backgroundColor: "#FDC600",
+                    color: "#101010",
                   }}
                 >
                   <span>{heroCtaText}</span>
@@ -321,6 +317,14 @@ function Home() {
                     <ArrowRight className="h-4 w-4 stroke-[2.5] transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </a>
+                {currentSlide.id === "brand-zone-home" && (
+                  <Link
+                    to="/collections"
+                    className="inline-flex min-h-12 sm:min-h-14 items-center gap-2 rounded-full border border-white/30 bg-white/10 backdrop-blur-xs px-6 py-3 text-xs font-black uppercase tracking-[0.1em] text-white hover:bg-white hover:text-[#101010] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                  >
+                    Explore Collections
+                  </Link>
+                )}
               </div>
             )}
           </div>
@@ -582,62 +586,9 @@ function Home() {
           {/* Real Products Grid from DB */}
           {!loadingProducts && !productsError && displayProducts.length > 0 && (
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 md:gap-5">
-              {displayProducts.map((item) => {
-                const liked = wl.has(item.id);
-                return (
-                  <div
-                    key={item.id}
-                    className="group relative bg-[#F5F5F2] rounded-lg p-3 flex flex-col justify-between hover:shadow-lg transition-all duration-300 border border-transparent hover:border-[#E5E5E0]"
-                  >
-                    {/* Top Wishlist Heart */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        wl.toggle(item.id);
-                      }}
-                      aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
-                      className="absolute top-2.5 right-2.5 z-10 w-11 h-11 rounded-full bg-white/85 backdrop-blur flex items-center justify-center text-[#111111] hover:bg-[#FFD000] transition-colors cursor-pointer"
-                    >
-                      <Heart className={`w-4 h-4 ${liked ? "fill-[#111111]" : ""}`} />
-                    </button>
-
-                    {/* Clean Product Cutout Image */}
-                    <Link
-                      to="/product/$slug"
-                      params={{ slug: item.slug }}
-                      className="block aspect-square w-full overflow-hidden rounded mb-3 flex items-center justify-center"
-                    >
-                      {item.img ? (
-                        <img
-                          src={item.img}
-                          alt={item.name}
-                          loading="lazy"
-                          className="w-full h-full object-contain group-hover:scale-108 transition-transform duration-500"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-neutral-500">
-                          <ImageOff className="w-8 h-8" />
-                        </div>
-                      )}
-                    </Link>
-
-                    {/* Name & Price */}
-                    <div className="min-w-0">
-                      <Link
-                        to="/product/$slug"
-                        params={{ slug: item.slug }}
-                        className="block text-xs font-bold uppercase text-[#111111] hover:underline decoration-[#FFD000] decoration-2 underline-offset-4 line-clamp-2 transition-colors"
-                      >
-                        {item.name}
-                      </Link>
-                      <p className="mt-1 text-xs font-black text-[#111111]">
-                        {formatPrice(item.price)}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
+              {displayProducts.map((item) => (
+                <ProductCard key={item.id} product={item} variant="compact" />
+              ))}
             </div>
           )}
         </div>
