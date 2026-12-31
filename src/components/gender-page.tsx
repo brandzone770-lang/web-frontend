@@ -6,6 +6,37 @@ import { PageShell, PageHero } from "@/components/page-shell";
 import { ProductGrid } from "@/components/product-card";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ChevronRight, SlidersHorizontal } from "lucide-react";
+
+const genderTitles = {
+  men: "Men's",
+  women: "Women's",
+  kids: "Kids'",
+} as const;
+
+/** Builds canonical, title, description, and Open Graph tags for a department category route. */
+export function buildCategoryHead(gender: "men" | "women" | "kids", categorySlug: string) {
+  const label =
+    categorySlug
+      .replace(new RegExp(`^${gender}-`), "")
+      .split("-")
+      .filter(Boolean)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(" ") || "Collection";
+  const title = `${genderTitles[gender]} ${label} — Brand Zone Makola`;
+  const url = `https://www.brand-zone.lk/${gender}/${categorySlug}`;
+  return {
+    links: [{ rel: "canonical", href: url }],
+    meta: [
+      { title },
+      {
+        name: "description",
+        content: `Shop ${genderTitles[gender].toLowerCase()} ${label.toLowerCase()} at Brand Zone in Makola, Sri Lanka with islandwide delivery.`,
+      },
+      { property: "og:title", content: title },
+      { property: "og:url", content: url },
+    ],
+  };
+}
 import menClothingImg from "@/assets/men-clothing.jpg";
 import menShoesImg from "@/assets/men-shoes.jpg";
 import menAccessoriesImg from "@/assets/men-accessories.jpg";

@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CategoryView } from "@/components/gender-page";
+import { buildCategoryHead, CategoryView } from "@/components/gender-page";
 
 export const Route = createFileRoute("/men/$category")({
-  head: () => ({ meta: [{ title: "Shop — Men — Brand Zone" }] }),
-  component: () => {
-    const params = Route.useParams();
-    return <CategoryView slug="men" categorySlug={params.category} />;
-  },
+  head: ({ params }) => buildCategoryHead("men", params.category),
+  component: MenCategoryPage,
 });
+
+function MenCategoryPage() {
+  const params = Route.useParams();
+  return <CategoryView slug="men" categorySlug={params.category} />;
+}
